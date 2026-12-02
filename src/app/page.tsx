@@ -21,6 +21,7 @@ import {
     BookOpen,
 } from 'lucide-react';
 import Logo from '@/components/Logo';
+import { BRAND } from '@/lib/brand';
 
 export default function LandingPage() {
     const { data: session, status } = useSession();
@@ -104,7 +105,7 @@ export default function LandingPage() {
                     <div className="flex items-center gap-3">
                         <Logo size={40} />
                         <span className="text-xl font-bold bg-gradient-to-r from-emerald-600 to-amber-500 dark:from-emerald-400 dark:to-amber-400 bg-clip-text text-transparent">
-                            NisabFlow
+                            {BRAND.name}
                         </span>
                     </div>
                     <button
@@ -142,7 +143,7 @@ export default function LandingPage() {
                     </div>
 
                     {/* CTA */}
-                    <div className="flex justify-center gap-4 mb-20">
+                    <div className="flex flex-col sm:flex-row justify-center gap-4 mb-20">
                         <button
                             onClick={() => signIn('google', { callbackUrl: '/dashboard' })}
                             className="group flex items-center gap-3 px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-600 to-emerald-700 dark:from-emerald-500 dark:to-emerald-600 text-white font-semibold shadow-xl shadow-emerald-500/20 hover:shadow-emerald-500/30 hover:from-emerald-500 hover:to-emerald-600 transition-all active:scale-[0.98]"
@@ -157,11 +158,11 @@ export default function LandingPage() {
                             <ArrowRight size={18} className="group-hover:translate-x-1 transition-transform" />
                         </button>
                         <a
-                            href="#preview"
+                            href="/try"
                             className="flex items-center gap-2 px-6 py-4 rounded-2xl bg-secondary/50 border border-border text-foreground font-semibold hover:bg-secondary hover:border-border transition-all shadow-sm"
                         >
-                            <BookOpen size={18} className="text-emerald-600 dark:text-emerald-400" />
-                            See How It Works
+                            <BookOpen size={18} className="text-primary" />
+                            Try it without signing in
                         </a>
                     </div>
 
@@ -184,7 +185,7 @@ export default function LandingPage() {
                     {/* Feature grid */}
                     <div id="features" className="mb-32">
                         <div className="text-center mb-16">
-                            <h2 className="text-3xl font-black text-foreground mb-4">Why NisabFlow?</h2>
+                            <h2 className="text-3xl font-black text-foreground mb-4">Why {BRAND.name}?</h2>
                             <p className="text-base text-muted-foreground max-w-xl mx-auto font-medium">
                                 Built by Muslims, for Muslims. Every ruling sourced from scholarly consensus for maximum peace of mind.
                             </p>
@@ -421,7 +422,7 @@ export default function LandingPage() {
             <footer className="relative z-10 px-6 py-10 border-t border-border bg-card">
                 <div className="max-w-6xl mx-auto text-center">
                     <p className="text-sm font-semibold text-muted-foreground">
-                        NisabFlow - Built with sincerity. Your data stays securely in your Google Drive.
+                        {BRAND.name} - Built with sincerity. Your data stays securely in your Google Drive.
                     </p>
                 </div>
             </footer>

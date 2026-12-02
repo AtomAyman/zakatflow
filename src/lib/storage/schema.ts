@@ -23,7 +23,7 @@ import type {
 import { DEFAULT_SETTINGS } from '../types';
 
 /** Bump when the layout changes; older sheets are upgraded on next load. */
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 export type ColumnType = 'string' | 'number' | 'money' | 'percent' | 'year' | 'boolean' | 'enum' | 'date';
 
@@ -128,6 +128,18 @@ export const LIABILITY_TYPE_OPTIONS = opts([
     ['Other', 'Other'],
 ]);
 
+const COUNTRY_OPTIONS = opts([
+    ['CA', 'Canada'],
+    ['US', 'United States'],
+    ['UK', 'United Kingdom'],
+    ['Other', 'Other'],
+]);
+
+const FILINGS_METHOD_OPTIONS = opts([
+    ['Asset_Ratio', 'Asset ratio'],
+    ['Per_Share', 'Per share'],
+]);
+
 const MADHAB_OPTIONS = opts([
     ['Hanafi', 'Hanafi'],
     ['Shafi', "Shafi'i"],
@@ -191,6 +203,13 @@ export const SETTINGS_TAB: TabSchema = {
         { key: 'incomeLevel', header: 'Annual Income', legacy: ['Income_Level'], type: 'money' },
         { key: 'stateProvince', header: 'State / Province', legacy: ['State_Province'], type: 'string' },
         { key: 'isUnderRetirementAge', header: 'Under Retirement Age', legacy: ['Under_Retirement_Age'], type: 'boolean' },
+        // v4: set up in onboarding
+        { key: 'country', header: 'Country', type: 'enum', options: COUNTRY_OPTIONS },
+        { key: 'remindersOptIn', header: 'Email Reminders', type: 'boolean' },
+        { key: 'ownedCategories', header: 'What I Own (setup)', type: 'string' },
+        { key: 'setupCompletedAt', header: 'Setup Completed', type: 'date' },
+        // e.g. "PKR=0.0049; EGP=0.028": the user's own rates, base-currency value of one unit.
+        { key: 'fxRates', header: 'My Exchange Rates', type: 'string' },
     ],
 };
 
@@ -223,6 +242,10 @@ export const ASSETS_TAB: TabSchema = {
         { key: 'netZakatableValue', header: 'Zakatable (base currency)', legacy: ['Net_Zakatable_Value'], type: 'money' },
         { key: 'retirementAccountType', header: 'Retirement Account', legacy: ['Retirement_Account_Type'], type: 'enum', options: RETIREMENT_ACCOUNT_OPTIONS },
         { key: 'earnsInterest', header: 'Earns Interest', type: 'boolean' },
+        // v4: evidence for a figure taken from filings
+        { key: 'filingsMethod', header: 'Filings Method', type: 'enum', options: FILINGS_METHOD_OPTIONS },
+        { key: 'filingPeriodEnd', header: 'Balance Sheet Date', type: 'date' },
+        { key: 'filingAccession', header: 'Filing', type: 'string' },
     ],
 };
 
@@ -474,6 +497,11 @@ export function toSettings(record: Record<string, unknown> | undefined): Setting
         stateProvince: r.stateProvince as string | undefined,
         isUnderRetirementAge:
             (r.isUnderRetirementAge as boolean | undefined) ?? DEFAULT_SETTINGS.isUnderRetirementAge,
+        country: r.country as Settings['country'],
+        remindersOptIn: r.remindersOptIn as boolean | undefined,
+        ownedCategories: r.ownedCategories as string | undefined,
+        setupCompletedAt: r.setupCompletedAt as string | undefined,
+        fxRates: r.fxRates as string | undefined,
     };
 }
 

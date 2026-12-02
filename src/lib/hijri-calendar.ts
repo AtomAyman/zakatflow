@@ -15,7 +15,7 @@ interface HijriDateFull extends HijriDate {
     daysInYear: number;
 }
 
-const HIJRI_MONTHS = [
+export const HIJRI_MONTHS = [
     'Muharram', 'Safar', 'Rabi\' al-Awwal', 'Rabi\' al-Thani',
     'Jumada al-Ula', 'Jumada al-Thani', 'Rajab', 'Sha\'ban',
     'Ramadan', 'Shawwal', 'Dhul Qi\'dah', 'Dhul Hijjah',

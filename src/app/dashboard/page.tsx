@@ -6,6 +6,8 @@ import NisabThermometer from '@/components/NisabThermometer';
 import NisabCard from '@/components/NisabCard';
 import HawlTracker from '@/components/HawlTracker';
 import ZakatPaymentCard from '@/components/donations/ZakatPaymentCard';
+import ZakatYearCard from '@/components/flow/ZakatYearCard';
+import ModuleSlot from '@/components/flow/ModuleSlot';
 import {
     DollarSign,
     TrendingUp,
@@ -52,7 +54,7 @@ export default function DashboardPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Dashboard</h1>
+                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Overview</h1>
                     <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                         {selectedYear}
                         <span className="w-1 h-1 rounded-full bg-border" />
@@ -74,6 +76,9 @@ export default function DashboardPage() {
                     </Link>
                 </div>
             </div>
+
+            {/* Where this year's Zakat stands, and the next step */}
+            <ZakatYearCard />
 
             {/* Summary cards */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -106,9 +111,11 @@ export default function DashboardPage() {
                     title="Zakat Due"
                     value={formatCurrency(dashboard.zakatDue)}
                     subtitle={
-                        dashboard.isAboveNisab
-                            ? '✓ Above Nisab'
-                            : 'Below Nisab — Not due'
+                        (dashboard.pendingHoldings?.length ?? 0) > 0
+                            ? 'At least this: some holdings need a figure'
+                            : dashboard.isAboveNisab
+                              ? 'Above Nisab'
+                              : 'Below Nisab, not due'
                     }
                     icon={Coins}
                     accent="emerald"
@@ -117,6 +124,9 @@ export default function DashboardPage() {
 
             {/* After Zakat is calculated: pay once or in instalments */}
             <ZakatPaymentCard linkToLedger />
+
+            {/* Companion apps (Wasiyyah in V2); empty while every module is off */}
+            <ModuleSlot slot="overview" />
 
             {/* Live prices bar */}
             {prices.lastUpdated && (

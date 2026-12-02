@@ -118,6 +118,7 @@ const defaultDashboard: DashboardSummary = {
     zakatRate: 0.025,
     zakatDue: 0,
     assetBreakdown: [],
+    pendingHoldings: [],
 };
 
 const initialState = {

@@ -95,12 +95,34 @@ export function calculateLiabilityDeduction(
 // ─── Per-Asset Net Zakatable Value ────────────────────────
 // Returns values ALREADY converted to base currency
 
+export interface AssetNetValue {
+    deductible: number;
+    netZakatable: number;
+    computedGrossInBase: number;
+    /**
+     * The Zakatable share of this holding isn't known yet (a long-term stock or
+     * fund whose figure hasn't been looked up or entered). It counts as 0 until
+     * the user resolves it; the dashboard lists it so it can't be missed.
+     */
+    pending?: boolean;
+}
+
+/** A long-term holding set to use filings whose figure hasn't been found or entered. */
+export function isPendingHolding(asset: Asset): boolean {
+    return (
+        asset.type === 'Stock' &&
+        asset.stockHoldingType === 'Long_Term' &&
+        asset.zakatMethod === 'Filings' &&
+        (asset.zakatableAssetPercent === undefined || asset.zakatableAssetPercent === null || Number.isNaN(asset.zakatableAssetPercent))
+    );
+}
+
 export function calculateAssetNetValue(
     asset: Asset,
     settings: Settings,
     exchangeRates: Record<string, number>,
     prices?: PriceData
-): { deductible: number; netZakatable: number; computedGrossInBase: number } {
+): AssetNetValue {
     // ── Gold/Silver with weight → auto-calculate value from live price ──
     let grossInBase: number;
 
@@ -159,9 +181,12 @@ export function calculateAssetNetValue(
                 // Scholar-approved 30% proxy
                 zakatablePercent = 30;
             } else if (asset.zakatMethod === 'Filings') {
-                // From the company's own SEC filings (lib/stock-zakat), already
-                // expressed as % of market value. Proxy if not yet fetched.
-                zakatablePercent = asset.zakatableAssetPercent ?? 30;
+                // From the company's or fund's own filings (lib/zakat-data), as %
+                // of market value. Not found yet: pending, never a silent proxy.
+                if (isPendingHolding(asset)) {
+                    return { deductible: 0, netZakatable: 0, computedGrossInBase: grossInBase, pending: true };
+                }
+                zakatablePercent = asset.zakatableAssetPercent as number;
             } else if (asset.zakatMethod === 'Commodity_ETF') {
                 // Commodity ETFs: 100% of market value
                 zakatablePercent = 100;
@@ -234,6 +259,7 @@ export function calculateDashboard(
     let totalGrossAssets = 0;
     let totalDeductions = 0;
     let totalNetZakatableAssets = 0;
+    const pendingHoldings: DashboardSummary['pendingHoldings'] = [];
 
     const assetBreakdownMap: Record<AssetType, number> = {
         Cash: 0, Bank: 0, Stock: 0, Crypto: 0, Retirement: 0,
@@ -241,9 +267,12 @@ export function calculateDashboard(
     };
 
     for (const asset of assets) {
-        const { deductible, netZakatable, computedGrossInBase } = calculateAssetNetValue(
+        const { deductible, netZakatable, computedGrossInBase, pending } = calculateAssetNetValue(
             asset, settings, prices.exchangeRates, prices
         );
+        if (pending) {
+            pendingHoldings.push({ id: asset.id, name: asset.name, ticker: asset.ticker, value: computedGrossInBase });
+        }
 
         totalGrossAssets += computedGrossInBase;
         totalDeductions += deductible;
@@ -287,6 +316,7 @@ export function calculateDashboard(
         zakatRate,
         zakatDue,
         assetBreakdown,
+        pendingHoldings,
     };
 }
 

@@ -59,7 +59,22 @@ export interface Settings {
   incomeLevel?: number; // annual income for marginal tax estimation
   stateProvince?: string; // US state or Canadian province code
   isUnderRetirementAge?: boolean; // for early withdrawal penalty
+  // Set in onboarding (sheet layout v4)
+  country?: Country;
+  /** Opted in to Zakat-date reminder emails (sent once Phase 3 reminders ship). */
+  remindersOptIn?: boolean;
+  /** Comma-separated OwnedCategory keys picked in "What do you own?". */
+  ownedCategories?: string;
+  /** YYYY-MM-DD; unset means the setup wizard hasn't been finished. */
+  setupCompletedAt?: string;
+  /**
+   * The user's own exchange rates, "PKR=0.0049; EGP=0.028": the base-currency
+   * value of one unit. Used where no published rate exists, and win over it.
+   */
+  fxRates?: string;
 }
+
+export type Country = 'CA' | 'US' | 'UK' | 'Other';
 
 export const DEFAULT_SETTINGS: Settings = {
   madhab: 'Hanafi',
@@ -216,6 +231,11 @@ export interface DashboardSummary {
   zakatRate: number;
   zakatDue: number;
   assetBreakdown: { type: AssetType; value: number; color: string }[];
+  /**
+   * Long-term holdings whose Zakatable share isn't known yet. They count as 0
+   * in the figures above, so Zakat due is a minimum until each is resolved.
+   */
+  pendingHoldings: { id: string; name: string; ticker?: string; value: number }[];
 }
 
 // ─── Price Data ──────────────────────────────────────────

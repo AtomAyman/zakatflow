@@ -1,4 +1,5 @@
 import { type PriceData } from './types';
+import { convertToBase } from './zakat-data/currency';
 
 // ─── Cache ────────────────────────────────────────────────
 
@@ -110,17 +111,8 @@ export function convertToBaseCurrency(
     baseCurrency: string,
     exchangeRates: Record<string, number>
 ): number {
-    if (fromCurrency === baseCurrency) return amount;
-
-    // Convert to USD first, then to base currency
-    const fromToUSD = exchangeRates[fromCurrency] ?? 1;
-    const baseToUSD = exchangeRates[baseCurrency] ?? 1;
-
-    // amount in fromCurrency → USD → baseCurrency
-    const amountInUSD = amount * fromToUSD;
-    const amountInBase = amountInUSD / baseToUSD;
-
-    return amountInBase;
+    // One conversion path for the whole app (multi-currency plugs in there).
+    return convertToBase(amount, fromCurrency, baseCurrency, exchangeRates);
 }
 
 // ─── Stock Price ──────────────────────────────────────────

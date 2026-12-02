@@ -1,12 +1,14 @@
 'use client';
 
 import { signIn, useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import Logo from '@/components/Logo';
 import SyncBanner from '@/components/SyncBanner';
+import SetupPrompt from '@/components/flow/SetupPrompt';
 import { useZakatStore } from '@/lib/store';
+import { setupRoute } from '@/lib/onboarding';
 
 export default function DashboardLayout({
     children,
@@ -19,6 +21,21 @@ export default function DashboardLayout({
     const loadError = useZakatStore((s) => s.loadError);
     const syncStatus = useZakatStore((s) => s.syncStatus);
     const loadData = useZakatStore((s) => s.loadData);
+    const pathname = usePathname();
+    // New users go through setup first; people with data are never forced through it.
+    const route = useZakatStore((s) =>
+        s.loadStatus === 'ready'
+            ? setupRoute(
+                  s.settings,
+                  s.assets.length + s.liabilities.length + s.donations.length + s.history.length > 0
+              )
+            : 'none'
+    );
+    const onSetup = pathname === '/dashboard/setup';
+
+    useEffect(() => {
+        if (route === 'wizard' && !onSetup) router.replace('/dashboard/setup');
+    }, [route, onSetup, router]);
 
     useEffect(() => {
         if (status === 'unauthenticated') {
@@ -84,11 +101,21 @@ export default function DashboardLayout({
                     <p className="text-sm text-muted-foreground">{loadError}</p>
                     <button
                         onClick={() => (reauth ? signIn('google', { callbackUrl: '/dashboard' }) : loadData())}
-                        className="px-5 py-2.5 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                        className="px-5 py-2.5 rounded-xl font-semibold text-sm bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
                     >
                         {reauth ? 'Reconnect Google' : 'Try again'}
                     </button>
                 </div>
+            </div>
+        );
+    }
+
+    // The setup wizard is full screen, without the menu.
+    if (onSetup) {
+        return (
+            <div className="min-h-screen bg-surface">
+                <SyncBanner />
+                {children}
             </div>
         );
     }
@@ -98,7 +125,11 @@ export default function DashboardLayout({
             <Sidebar />
             <main className="lg:ml-72 min-h-screen">
                 <SyncBanner />
-                <div className="p-6 lg:p-8 pt-16 lg:pt-8">{children}</div>
+                {/* Bottom padding leaves room for the phone tab bar. */}
+                <div className="p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8">
+                    {route === 'prompt' && <SetupPrompt />}
+                    {children}
+                </div>
             </main>
         </div>
     );
