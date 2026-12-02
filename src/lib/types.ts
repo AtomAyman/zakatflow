@@ -236,6 +236,8 @@ export interface DashboardSummary {
    * in the figures above, so Zakat due is a minimum until each is resolved.
    */
   pendingHoldings: { id: string; name: string; ticker?: string; value: number }[];
+  /** Currencies in this year's data with no exchange rate (counted as 0 until one is added). */
+  missingRates?: string[];
 }
 
 // ─── Price Data ──────────────────────────────────────────

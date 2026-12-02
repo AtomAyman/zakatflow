@@ -48,6 +48,12 @@ describe("this year's Zakat", () => {
         expect(s.finalizeBlockers).toContain('1 investment still needs a Zakatable figure.');
     });
 
+    it('blocks review and finalize while a currency has no exchange rate', () => {
+        const s = zakatYearStatus(input({ noDebtsConfirmed: true, reviewed: true, dashboard: dash({ missingRates: ['PKR'] }) }));
+        expect(s.steps.review).toBe('blocked');
+        expect(s.finalizeBlockers).toEqual(['Add an exchange rate for PKR first.']);
+    });
+
     it('tracks what is paid and left, counting only Zakat payments', () => {
         const s = zakatYearStatus(input({ noDebtsConfirmed: true, reviewed: true, donations: [pay(200), pay(50, 'Sadaqah')] }));
         expect(s.paid).toBe(200);

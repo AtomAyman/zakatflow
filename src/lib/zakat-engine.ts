@@ -11,6 +11,7 @@ import {
 } from './types';
 import { convertToBaseCurrency } from './price-service';
 import { calculateRetirementNetAccessible } from './tax-data';
+import { checkRates, effectiveRates } from './zakat-data/currency';
 
 // ─── Constants ────────────────────────────────────────────
 
@@ -123,6 +124,8 @@ export function calculateAssetNetValue(
     exchangeRates: Record<string, number>,
     prices?: PriceData
 ): AssetNetValue {
+    // The user's own rates (Settings → My Exchange Rates) count alongside the published ones.
+    exchangeRates = effectiveRates(exchangeRates, settings.fxRates, settings.baseCurrency);
     // ── Gold/Silver with weight → auto-calculate value from live price ──
     let grossInBase: number;
 
@@ -253,7 +256,17 @@ export function calculateDashboard(
     interestToGiveAway = 0
 ): DashboardSummary {
     const zakatRate = getZakatRate(settings.calculationBasis);
+    // Published rates plus the user's own. A currency with neither converts to 0
+    // and is listed in missingRates, so the total is never a 1:1 guess.
+    prices = { ...prices, exchangeRates: effectiveRates(prices.exchangeRates, settings.fxRates, settings.baseCurrency) };
     const nisabThreshold = calculateNisab(settings.nisabStandard, prices, settings.baseCurrency);
+    const usedCurrencies = [
+        ...assets
+            .filter((a) => !((a.type === 'Gold' || a.type === 'Silver') && !a.isETF && a.weightGrams) && a.grossValue)
+            .map((a) => a.currency),
+        ...liabilities.filter((l) => l.totalAmount).map((l) => l.currency),
+    ].filter(Boolean);
+    const { missing: missingRates } = checkRates(usedCurrencies, settings.baseCurrency || 'USD', prices.exchangeRates);
 
     // Calculate each asset's net value (converted to base currency)
     let totalGrossAssets = 0;
@@ -317,6 +330,7 @@ export function calculateDashboard(
         zakatDue,
         assetBreakdown,
         pendingHoldings,
+        missingRates,
     };
 }
 

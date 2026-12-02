@@ -179,7 +179,7 @@ function Lines({ title, lines, currency }: { title: string; lines: (AssetLine | 
     );
 }
 
-function RateInput({ code, base, onSave }: { code: string; base: string; onSave: (v: number) => void }) {
+export function RateInput({ code, base, onSave }: { code: string; base: string; onSave: (v: number) => void }) {
     const [value, setValue] = useState('');
     const n = Number(value);
     const ok = value.trim() !== '' && Number.isFinite(n) && n > 0;

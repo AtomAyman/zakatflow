@@ -62,11 +62,12 @@ export function zakatYearStatus(i: ZakatYearInput): ZakatYearStatus {
     const left = Math.max(0, due - paid);
     // Items the user still has to supply something for (a figure, a rate, a price).
     const pending = e ? e.needsInput.length : (i.dashboard.pendingHoldings?.length ?? 0);
+    const ratesMissing = !e && (i.dashboard.missingRates?.length ?? 0) > 0;
 
     const own: StepState = i.assets.length > 0 ? 'done' : 'todo';
     const owe: StepState = i.liabilities.length > 0 || i.noDebtsConfirmed ? 'done' : own === 'done' ? 'in_progress' : 'todo';
     const review: StepState =
-        own !== 'done' ? 'todo' : pending > 0 ? 'blocked' : i.reviewed ? 'done' : 'in_progress';
+        own !== 'done' ? 'todo' : pending > 0 || ratesMissing ? 'blocked' : i.reviewed ? 'done' : 'in_progress';
     const pay: StepState =
         review !== 'done' && !finalized
             ? 'todo'
@@ -90,6 +91,8 @@ export function zakatYearStatus(i: ZakatYearInput): ZakatYearStatus {
                   ? '1 investment still needs a Zakatable figure.'
                   : `${pending} investments still need a Zakatable figure.`
         );
+    } else if (!e && (i.dashboard.missingRates?.length ?? 0) > 0) {
+        finalizeBlockers.push(`Add an exchange rate for ${i.dashboard.missingRates!.join(', ')} first.`);
     } else if (e && e.outcome.status === 'incomplete') {
         finalizeBlockers.push('The total isn’t final yet. Check the Review step.');
     }

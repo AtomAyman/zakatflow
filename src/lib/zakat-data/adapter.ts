@@ -16,6 +16,7 @@
 import type { Asset, Liability, PriceData, Settings } from '../types';
 import { calculateAssetNetValue } from '../zakat-engine';
 import type { ZakatAssetInput, ZakatInput, ZakatLiabilityInput } from './whole-wealth-types';
+import { parseFxRates } from './currency';
 
 const LABELS: Record<string, string> = {
     Cash: 'Cash',
@@ -29,19 +30,7 @@ const LABELS: Record<string, string> = {
     Debt_Receivable: 'Money owed to me',
 };
 
-const CURRENCY = /^[A-Z]{3}$/;
-
-/** "PKR=0.0049; EGP=0.028" → { PKR: 0.0049, EGP: 0.028 }. Bad entries are dropped. */
-export function parseFxRates(text: string | undefined): Record<string, number> {
-    const out: Record<string, number> = {};
-    for (const part of (text ?? '').split(/[;,\n]/)) {
-        const [code, value] = part.split('=').map((x) => x?.trim());
-        const c = (code ?? '').toUpperCase();
-        const v = Number(value);
-        if (CURRENCY.test(c) && Number.isFinite(v) && v > 0) out[c] = v;
-    }
-    return out;
-}
+export { parseFxRates };
 
 export function serializeFxRates(rates: Record<string, number>): string {
     return Object.keys(rates)

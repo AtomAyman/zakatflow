@@ -10,7 +10,7 @@ import HoldingLookup from '@/components/flow/HoldingLookup';
 import ModuleSlot from '@/components/flow/ModuleSlot';
 import Explain from '@/components/flow/Explain';
 import ZakatPaymentCard from '@/components/donations/ZakatPaymentCard';
-import WholeWealthReview from '@/components/flow/WholeWealthReview';
+import WholeWealthReview, { RateInput } from '@/components/flow/WholeWealthReview';
 import { useWholeWealth } from '@/lib/zakat-data/use-whole-wealth';
 import { parseFxRates, serializeFxRates } from '@/lib/zakat-data/adapter';
 import type { ZakatResult } from '@/lib/zakat-data/whole-wealth-types';
@@ -376,7 +376,10 @@ function ReviewStep({
                   return { id: l.id, name: l.name, ticker: a?.ticker, value: l.value ?? 0 };
               })
         : (d.pendingHoldings ?? []);
-    const blocked = engine ? engine.outcome.status === 'incomplete' : pending.length > 0;
+    // Without the backend engine: currencies with no rate count as 0 until the user adds one.
+    const missingRates = engine ? [] : (d.missingRates ?? []);
+    const baseMissing = missingRates.includes(currency.toUpperCase());
+    const blocked = engine ? engine.outcome.status === 'incomplete' : pending.length > 0 || missingRates.length > 0;
     const estimated = useMemo(
         () => assets.filter((a) => a.type === 'Stock' && a.stockHoldingType === 'Long_Term' && a.zakatMethod === 'Passive_Proxy'),
         [assets]
@@ -423,6 +426,21 @@ function ReviewStep({
                             <HoldingLookup compact ticker={p.ticker} asOf={asOf} onApply={apply(p.id)} />
                         </div>
                     ))}
+                </div>
+            )}
+
+            {missingRates.length > 0 && (
+                <div className="space-y-3 rounded-xl border border-warning/40 bg-warning/5 p-4">
+                    <p className="flex items-start gap-2 text-sm font-medium text-foreground">
+                        <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
+                        {baseMissing
+                            ? `We don’t have an exchange rate for ${currency.toUpperCase()} yet, so totals in it can’t be worked out. Pick another currency in Settings for now.`
+                            : `We don’t have an exchange rate for ${missingRates.join(', ')}. Those amounts count as zero until you add one.`}
+                    </p>
+                    {!baseMissing &&
+                        missingRates.map((code) => (
+                            <RateInput key={code} code={code} base={currency.toUpperCase()} onSave={(v) => onSaveRate(code, v)} />
+                        ))}
                 </div>
             )}
 
