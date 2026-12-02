@@ -152,7 +152,8 @@ export function createZakatDataClient(deps: ClientDeps = {}): ZakatDataClient {
             const history = await loadFx(ctx.manifest);
             const fx = history ? engine.snapshotFor(history, input.settings.asOf) : null;
             try {
-                return { ok: true, result: engine.calculateZakat(input, fx), fxDate: fx?.date ?? null };
+                const valid = engine.parseZakatInput ? engine.parseZakatInput(input) : input;
+                return { ok: true, result: engine.calculateZakat(valid, fx), fxDate: fx?.date ?? null };
             } catch (e) {
                 // The engine validates its input strictly; a rejection is a bug on our side.
                 return { ok: false, code: 'invalid', reason: e instanceof Error ? e.message : String(e) };

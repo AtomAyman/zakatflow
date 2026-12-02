@@ -80,6 +80,12 @@ export interface ZakatEngine {
      * keeps working: the app then falls back to its own calculation.
      */
     calculateZakat?(input: import('./whole-wealth-types').ZakatInput, fx: import('./whole-wealth-types').FxSnapshot | null): import('./whole-wealth-types').ZakatResult;
+    /**
+     * Validates and normalises the input (backend src/zakat/schema, zod):
+     * uppercases currency codes, rejects unknown fields, throws on problems.
+     * calculateZakat assumes its input already passed this.
+     */
+    parseZakatInput?(input: unknown): import('./whole-wealth-types').ZakatInput;
     /** The rates snapshot for a Zakat date (backend src/fx snapshotFor). */
     snapshotFor?(history: import('./whole-wealth-types').FxHistory, date: string): import('./whole-wealth-types').FxSnapshot | null;
 }
