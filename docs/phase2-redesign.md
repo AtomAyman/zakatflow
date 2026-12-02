@@ -84,7 +84,9 @@ is saved to History on Finalize.
   ("1 PKR = [ ] USD"). It's saved in Settings as **My Exchange Rates**
   (`fxRates`, e.g. `PKR=0.0049; EGP=0.028`) and sent as `userRates`.
 - `src/lib/zakat-data/currency.ts` stays the one place the app's own engine
-  converts amounts.
+  converts amounts. A currency with no rate is never treated as 1:1: it
+  counts as 0, the Review step asks for a rate, and Finalize waits. The
+  user's own rates count there too.
 
 ## Brand-neutral
 
