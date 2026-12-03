@@ -9,8 +9,8 @@ import {
     type Madhab,
     type NisabStandard,
 } from './types';
-import { convertToBaseCurrency } from './price-service';
 import { calculateRetirementNetAccessible } from './tax-data';
+import { checkRates, effectiveRates, itemToBase, lockedRateInto } from './zakat-data/currency';
 
 // ─── Constants ────────────────────────────────────────────
 
@@ -73,12 +73,7 @@ export function calculateLiabilityDeduction(
         // Hanafi: deduct 12 months of payments for long-term debts,
         // or total amount for short-term/immediate debts
         return liabilities.reduce((sum, l) => {
-            const converted = convertToBaseCurrency(
-                l.isImmediate ? l.totalAmount : l.monthlyPayment * 12,
-                l.currency,
-                baseCurrency,
-                exchangeRates
-            );
+            const converted = itemToBase(l.isImmediate ? l.totalAmount : l.monthlyPayment * 12, l, baseCurrency, exchangeRates);
             return sum + converted;
         }, 0);
     }
@@ -86,7 +81,7 @@ export function calculateLiabilityDeduction(
     // Shafi/Maliki/Hanbali: only immediate debts
     return liabilities.reduce((sum, l) => {
         if (l.isImmediate) {
-            return sum + convertToBaseCurrency(l.totalAmount, l.currency, baseCurrency, exchangeRates);
+            return sum + itemToBase(l.totalAmount, l, baseCurrency, exchangeRates);
         }
         return sum;
     }, 0);
@@ -95,12 +90,36 @@ export function calculateLiabilityDeduction(
 // ─── Per-Asset Net Zakatable Value ────────────────────────
 // Returns values ALREADY converted to base currency
 
+export interface AssetNetValue {
+    deductible: number;
+    netZakatable: number;
+    computedGrossInBase: number;
+    /**
+     * The Zakatable share of this holding isn't known yet (a long-term stock or
+     * fund whose figure hasn't been looked up or entered). It counts as 0 until
+     * the user resolves it; the dashboard lists it so it can't be missed.
+     */
+    pending?: boolean;
+}
+
+/** A long-term holding set to use filings whose figure hasn't been found or entered. */
+export function isPendingHolding(asset: Asset): boolean {
+    return (
+        asset.type === 'Stock' &&
+        asset.stockHoldingType === 'Long_Term' &&
+        asset.zakatMethod === 'Filings' &&
+        (asset.zakatableAssetPercent === undefined || asset.zakatableAssetPercent === null || Number.isNaN(asset.zakatableAssetPercent))
+    );
+}
+
 export function calculateAssetNetValue(
     asset: Asset,
     settings: Settings,
     exchangeRates: Record<string, number>,
     prices?: PriceData
-): { deductible: number; netZakatable: number; computedGrossInBase: number } {
+): AssetNetValue {
+    // The user's own rates (Settings → My Exchange Rates) count alongside the published ones.
+    exchangeRates = effectiveRates(exchangeRates, settings.fxRates, settings.baseCurrency);
     // ── Gold/Silver with weight → auto-calculate value from live price ──
     let grossInBase: number;
 
@@ -113,13 +132,8 @@ export function calculateAssetNetValue(
         const usdToBase = 1 / (exchangeRates[settings.baseCurrency] ?? 1);
         grossInBase = valueInUSD * usdToBase;
     } else {
-        // Convert gross value to base currency
-        grossInBase = convertToBaseCurrency(
-            asset.grossValue,
-            asset.currency,
-            settings.baseCurrency,
-            exchangeRates
-        );
+        // Convert gross value to base currency, at the rate locked when it was entered
+        grossInBase = itemToBase(asset.grossValue, asset, settings.baseCurrency, exchangeRates);
     }
 
     // ── Retirement accounts (per Guide) ──
@@ -159,9 +173,12 @@ export function calculateAssetNetValue(
                 // Scholar-approved 30% proxy
                 zakatablePercent = 30;
             } else if (asset.zakatMethod === 'Filings') {
-                // From the company's own SEC filings (lib/stock-zakat), already
-                // expressed as % of market value. Proxy if not yet fetched.
-                zakatablePercent = asset.zakatableAssetPercent ?? 30;
+                // From the company's or fund's own filings (lib/zakat-data), as %
+                // of market value. Not found yet: pending, never a silent proxy.
+                if (isPendingHolding(asset)) {
+                    return { deductible: 0, netZakatable: 0, computedGrossInBase: grossInBase, pending: true };
+                }
+                zakatablePercent = asset.zakatableAssetPercent as number;
             } else if (asset.zakatMethod === 'Commodity_ETF') {
                 // Commodity ETFs: 100% of market value
                 zakatablePercent = 100;
@@ -228,12 +245,26 @@ export function calculateDashboard(
     interestToGiveAway = 0
 ): DashboardSummary {
     const zakatRate = getZakatRate(settings.calculationBasis);
+    // Published rates plus the user's own. A currency with neither converts to 0
+    // and is listed in missingRates, so the total is never a 1:1 guess.
+    prices = { ...prices, exchangeRates: effectiveRates(prices.exchangeRates, settings.fxRates, settings.baseCurrency) };
     const nisabThreshold = calculateNisab(settings.nisabStandard, prices, settings.baseCurrency);
+    const usedCurrencies = [
+        ...assets
+            .filter((a) => !((a.type === 'Gold' || a.type === 'Silver') && !a.isETF && a.weightGrams) && a.grossValue)
+            .filter((a) => lockedRateInto(a, settings.baseCurrency) === undefined)
+            .map((a) => a.currency),
+        ...liabilities
+            .filter((l) => l.totalAmount && lockedRateInto(l, settings.baseCurrency) === undefined)
+            .map((l) => l.currency),
+    ].filter(Boolean);
+    const { missing: missingRates } = checkRates(usedCurrencies, settings.baseCurrency || 'USD', prices.exchangeRates);
 
     // Calculate each asset's net value (converted to base currency)
     let totalGrossAssets = 0;
     let totalDeductions = 0;
     let totalNetZakatableAssets = 0;
+    const pendingHoldings: DashboardSummary['pendingHoldings'] = [];
 
     const assetBreakdownMap: Record<AssetType, number> = {
         Cash: 0, Bank: 0, Stock: 0, Crypto: 0, Retirement: 0,
@@ -241,9 +272,12 @@ export function calculateDashboard(
     };
 
     for (const asset of assets) {
-        const { deductible, netZakatable, computedGrossInBase } = calculateAssetNetValue(
+        const { deductible, netZakatable, computedGrossInBase, pending } = calculateAssetNetValue(
             asset, settings, prices.exchangeRates, prices
         );
+        if (pending) {
+            pendingHoldings.push({ id: asset.id, name: asset.name, ticker: asset.ticker, value: computedGrossInBase });
+        }
 
         totalGrossAssets += computedGrossInBase;
         totalDeductions += deductible;
@@ -253,7 +287,7 @@ export function calculateDashboard(
 
     // Liability deduction (converted to base currency)
     const totalLiabilities = liabilities.reduce((s, l) =>
-        s + convertToBaseCurrency(l.totalAmount, l.currency, settings.baseCurrency, prices.exchangeRates), 0
+        s + itemToBase(l.totalAmount, l, settings.baseCurrency, prices.exchangeRates), 0
     );
     const liabilityDeduction = calculateLiabilityDeduction(
         liabilities, settings.madhab, settings.baseCurrency, prices.exchangeRates
@@ -287,6 +321,8 @@ export function calculateDashboard(
         zakatRate,
         zakatDue,
         assetBreakdown,
+        pendingHoldings,
+        missingRates,
     };
 }
 

@@ -5,8 +5,13 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --color-surface: #ffffff;
-  --color-elevated: #f8f9fa;
+  --color-surface: var(--surface);
+  --color-elevated: var(--elevated);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-highlight: var(--highlight);
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   
   --color-background: var(--background);
@@ -41,8 +46,22 @@
   --radius-xl: calc(var(--radius) + 4px);
 }
 
-/* ── Emerald + Gold brand — light-first (Cream/Warm Off-White) ────────────── */
+/*
+ * ── Theme tokens ─────────────────────────────────────────────────────────
+ * The brand (name, colours, type) is still being chosen. New screens use ONLY
+ * these tokens (bg-primary, text-success, bg-surface, ...), never raw colour
+ * classes, so the chosen brand drops in by editing this block alone.
+ * Current values: the interim emerald + gold palette.
+ */
 :root {
+  --surface: #f7f5ef;          /* page behind cards */
+  --elevated: #ffffff;
+  --success: #059669;
+  --success-foreground: #ffffff;
+  --warning: #b45309;
+  --warning-foreground: #ffffff;
+  --highlight: #d4a017;        /* secondary brand accent */
+
   --background: #fdfcf8;      /* Light cream off-white */
   --foreground: #2d2a26;      /* Deep warm text */
   --card: #ffffff;
@@ -83,6 +102,13 @@
 
 /* ── Dark mode ────────────── */
 .dark {
+  --surface: #0a0a14;
+  --elevated: #14141e;
+  --success: #34d399;
+  --success-foreground: #04140d;
+  --warning: #fbbf24;
+  --warning-foreground: #1a1200;
+  --highlight: #eab308;
   --background: #0a0a14;
   --foreground: #f8fafc;
   --card: #14141e;
@@ -128,7 +154,7 @@ body {
 ::-webkit-scrollbar-thumb:hover { background: hsl(0 0% 50% / 0.25); }
 
 select option {
-  background: var(--bg-elevated);
+  background: var(--elevated);
   color: var(--foreground);
 }
 

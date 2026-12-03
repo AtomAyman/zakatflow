@@ -2,6 +2,9 @@
 
 import { useState, useMemo } from 'react';
 import { useZakatStore } from '@/lib/store';
+import HoldingLookup from '@/components/flow/HoldingLookup';
+import { lookupDate } from '@/lib/format';
+import { describeLock } from '@/lib/zakat-data/currency';
 import {
     DollarSign,
     Plus,
@@ -126,6 +129,10 @@ export default function AssetsPage() {
     const [retirementType, setRetirementType] = useState<RetirementType>('Voluntary');
     const [retirementAccountType, setRetirementAccountType] = useState<RetirementAccountType>('Taxable_401k');
     const [zakatMethod, setZakatMethod] = useState<ZakatMethod>('Market');
+    // Long-term holdings: ticker and the filings evidence behind the figure (if any)
+    const [ticker, setTicker] = useState('');
+    const [filings, setFilings] = useState<Pick<Asset, 'filingsMethod' | 'filingPeriodEnd' | 'filingAccession'>>({});
+    const [filingsPercent, setFilingsPercent] = useState<number | undefined>(undefined);
     const [cryptoIntent, setCryptoIntent] = useState<CryptoIntent>('Currency');
     const [debtStrength, setDebtStrength] = useState<'Strong' | 'Weak' | 'Intermediate'>('Strong');
     // Interest earned on this account (recorded in the Interest tab; must be given away)
@@ -175,6 +182,9 @@ export default function AssetsPage() {
         setRetirementType('Voluntary');
         setRetirementAccountType('Taxable_401k');
         setZakatMethod('Market');
+        setTicker('');
+        setFilings({});
+        setFilingsPercent(undefined);
         setCryptoIntent('Currency');
         setDebtStrength('Strong');
         setEarnsInterest(false);
@@ -204,6 +214,9 @@ export default function AssetsPage() {
         setRetirementType(asset.retirementType || 'Voluntary');
         setRetirementAccountType(asset.retirementAccountType || 'Taxable_401k');
         setZakatMethod(asset.zakatMethod || 'Market');
+        setTicker(asset.ticker || '');
+        setFilings({ filingsMethod: asset.filingsMethod, filingPeriodEnd: asset.filingPeriodEnd, filingAccession: asset.filingAccession });
+        setFilingsPercent(asset.zakatMethod === 'Filings' ? asset.zakatableAssetPercent : undefined);
         setCryptoIntent(asset.cryptoIntent || 'Currency');
         setDebtStrength(asset.debtStrength || 'Strong');
         setEarnsInterest(asset.earnsInterest || false);
@@ -254,7 +267,8 @@ export default function AssetsPage() {
                 : newType === 'Stock' ? 'Market' : 'Market',
             valuationPercent:
                 newType === 'Stock' && stockHoldingType === 'Long_Term'
-                    ? zakatMethod === 'Passive_Proxy' ? 30
+                    ? zakatMethod === 'Filings' ? 100
+                    : zakatMethod === 'Passive_Proxy' ? 30
                         : zakatMethod === 'Commodity_ETF' ? 100
                             : Number(newValuation) || 100
                     : Number(newValuation) || 100,
@@ -264,9 +278,13 @@ export default function AssetsPage() {
             weightUnit: isGoldSilver && !isETF ? weightUnit : undefined,
             goldPurity: newType === 'Gold' ? goldPurity : undefined,
             stockHoldingType: newType === 'Stock' ? stockHoldingType : undefined,
+            ticker: newType === 'Stock' && ticker.trim() ? ticker.trim().toUpperCase() : undefined,
+            ...(newType === 'Stock' && stockHoldingType === 'Long_Term' && zakatMethod === 'Filings' ? filings : {}),
             zakatableAssetPercent:
                 (newType === 'Stock' && stockHoldingType === 'Long_Term')
-                    ? (zakatMethod === 'Passive_Proxy' ? 30
+                    // Filings with no figure yet stays empty: the holding shows as pending, never a guess.
+                    ? (zakatMethod === 'Filings' ? filingsPercent
+                    : zakatMethod === 'Passive_Proxy' ? 30
                         : zakatMethod === 'Commodity_ETF' ? 100
                             : Number(zakatableAssetPercent) || 40)
                     : (newType === 'Retirement' && retirementType === 'Voluntary')
@@ -458,8 +476,19 @@ export default function AssetsPage() {
                                             <span className="text-primary font-medium">Zakat: {formatCurrency(assetZakat)}</span>
                                         )}
                                         {asset.valuationPercent < 100 && <span>{asset.valuationPercent}% zakatable</span>}
-                                        {asset.stockHoldingType === 'Long_Term' && <span>Long-term ({asset.zakatableAssetPercent ?? 40}%)</span>}
+                                        {asset.stockHoldingType === 'Long_Term' && (
+                                            <span>
+                                                {asset.zakatableAssetPercent === undefined || asset.zakatableAssetPercent === null
+                                                    ? 'Long-term (needs a figure)'
+                                                    : `Long-term (${asset.zakatableAssetPercent}%${asset.zakatMethod === 'Filings' ? ', from filings' : ''})`}
+                                            </span>
+                                        )}
                                         {asset.debtStrength && <span>{asset.debtStrength} debt</span>}
+                                        {describeLock(asset, settings.baseCurrency) && (
+                                            <span title="Converted once, when you entered it. Edit the value or currency to use a new rate.">
+                                                {asset.currency} {asset.grossValue.toLocaleString()} at {describeLock(asset, settings.baseCurrency)}
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all">
@@ -720,6 +749,11 @@ export default function AssetsPage() {
                                                 >{cur}</button>
                                             ))}
                                         </div>
+                                        {newCurrency !== settings.baseCurrency && (
+                                            <p className="mt-2 text-xs text-muted-foreground">
+                                                Converted to {settings.baseCurrency} once, at today&apos;s rate, and kept. It only changes if you edit the amount or currency.
+                                            </p>
+                                        )}
                                     </div>
                                     <div>
                                         <label className="block text-xs text-muted-foreground mb-2 font-medium">Value ({newCurrency})</label>
@@ -740,7 +774,7 @@ export default function AssetsPage() {
                                                 ? 'bg-orange-500/15 text-orange-600 dark:text-orange-400 border border-orange-500/30'
                                                 : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
                                         >Active (&lt;1 year)</button>
-                                        <button type="button" onClick={() => setStockHoldingType('Long_Term')}
+                                        <button type="button" onClick={() => { setStockHoldingType('Long_Term'); if (zakatMethod === 'Market') setZakatMethod('Filings'); }}
                                             className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${stockHoldingType === 'Long_Term'
                                                 ? 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30'
                                                 : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
@@ -756,8 +790,9 @@ export default function AssetsPage() {
                                     {stockHoldingType === 'Long_Term' && (
                                         <>
                                             <label className="block text-xs text-muted-foreground mt-2 font-medium">Zakat Calculation Method</label>
-                                            <div className="grid grid-cols-3 gap-2">
+                                            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                                 {([
+                                                    { val: 'Filings' as ZakatMethod, label: 'From filings', desc: 'Exact, from the company’s balance sheet' },
                                                     { val: 'Manual' as ZakatMethod, label: 'Manual %', desc: 'Enter exact current assets ratio' },
                                                     { val: 'Passive_Proxy' as ZakatMethod, label: 'Proxy 30%', desc: 'Scholar-approved approximation' },
                                                     { val: 'Commodity_ETF' as ZakatMethod, label: 'Commodity ETF', desc: '100% of market value' },
@@ -776,6 +811,35 @@ export default function AssetsPage() {
                                                 ))}
                                             </div>
 
+                                            {zakatMethod === 'Filings' && (
+                                                <div className="space-y-2">
+                                                    {filingsPercent !== undefined ? (
+                                                        <p className="text-xs text-foreground bg-success/5 border border-success/30 p-2 rounded-lg">
+                                                            Using <strong>{filingsPercent}%</strong>
+                                                            {filings.filingPeriodEnd ? ` from the balance sheet of ${filings.filingPeriodEnd}` : ''}. Look it up again to refresh it.
+                                                        </p>
+                                                    ) : (
+                                                        <p className="text-xs text-muted-foreground">
+                                                            Look up the ticker to get the exact figure. Until then this holding counts as zero and is flagged for review.
+                                                        </p>
+                                                    )}
+                                                    <HoldingLookup
+                                                        compact
+                                                        ticker={ticker}
+                                                        asOf={lookupDate(selectedYear)}
+                                                        onApply={(patch) => {
+                                                            if (patch.ticker) setTicker(patch.ticker);
+                                                            if (patch.zakatMethod) setZakatMethod(patch.zakatMethod);
+                                                            if (patch.zakatMethod === 'Filings') {
+                                                                setFilingsPercent(patch.zakatableAssetPercent);
+                                                                setFilings({ filingsMethod: patch.filingsMethod, filingPeriodEnd: patch.filingPeriodEnd, filingAccession: patch.filingAccession });
+                                                            } else if (patch.zakatMethod === 'Manual' && patch.zakatableAssetPercent !== undefined) {
+                                                                setZakatableAssetPercent(String(patch.zakatableAssetPercent));
+                                                            }
+                                                        }}
+                                                    />
+                                                </div>
+                                            )}
                                             {zakatMethod === 'Manual' && (
                                                 <div>
                                                     <label className="block text-xs text-muted-foreground mb-2 font-medium">Zakatable Current Assets %</label>

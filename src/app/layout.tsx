@@ -4,6 +4,7 @@ import "./globals.css";
 import { Providers } from "@/components/Providers";
 import RouteLoader from "@/components/RouteLoader";
 import { cn } from "@/lib/utils";
+import { BRAND } from "@/lib/brand";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
@@ -11,7 +12,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "NisabFlow — The private, precise Zakat dashboard.",
+  title: `${BRAND.name} — ${BRAND.tagline}`,
   description:
     "Calculate your Zakat with precision using Islamic fiqh rules, retirement deductions, and live market data. Sheet-backed for full transparency.",
   keywords: ["zakat", "calculator", "islamic", "finance", "halal"],

@@ -3,6 +3,7 @@ import { FakeGoogle } from './fake-google';
 import { GoogleSheetsProvider } from './provider';
 import { ASSETS_TAB, SUMMARY_TITLE } from '../schema';
 import { META_LAST_BACKUP, META_SCHEMA_VERSION } from './requests';
+import { SCHEMA_VERSION } from '../schema';
 import type { Asset } from '../../types';
 
 let google: FakeGoogle;
@@ -60,7 +61,7 @@ describe('load', () => {
         expect(result.data.settings.madhab).toBe('Hanafi');
         expect(result.data.assets).toEqual([]);
         expect(result.summaryStale).toBe(true);
-        expect(file.metadata.find((m) => m.metadataKey === META_SCHEMA_VERSION)?.metadataValue).toBe('3');
+        expect(file.metadata.find((m) => m.metadataKey === META_SCHEMA_VERSION)?.metadataValue).toBe(String(SCHEMA_VERSION));
 
         // Every data tab is protected with a warning, and the ID column is hidden.
         expect(google.sheet(result.file.id, 'Assets')!.protectedRanges).toHaveLength(1);

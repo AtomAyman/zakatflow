@@ -9,6 +9,20 @@ import { ScrollText } from 'lucide-react';
 
 export type ModuleId = 'wasiyyah';
 
+/**
+ * Places in the Zakat app where a companion module can show a card.
+ *   overview  – on the Overview page, under the Zakat summary
+ *   finalize  – on the last step of This Year's Zakat, after the year is finalized
+ */
+export type ModuleSlotId = 'overview' | 'finalize';
+
+export interface ModuleSlotCard {
+    title: string;
+    body: string;
+    /** Button text. The button goes to the module's href. */
+    cta: string;
+}
+
 export interface CompanionModule {
     id: ModuleId;
     /** Sidebar label. */
@@ -21,6 +35,8 @@ export interface CompanionModule {
     href: string;
     /** True only when the module's flag is set at build time. */
     enabled: boolean;
+    /** Cards this module shows in the Zakat app's slots. */
+    slots?: Partial<Record<ModuleSlotId, ModuleSlotCard>>;
 }
 
 // NEXT_PUBLIC_* values are inlined at build time, so they must be read with
@@ -34,6 +50,18 @@ export const COMPANION_MODULES: CompanionModule[] = [
         icon: ScrollText,
         href: process.env.NEXT_PUBLIC_WASIYYAH_URL || '/dashboard/wasiyyah',
         enabled: flag(process.env.NEXT_PUBLIC_MODULE_WASIYYAH),
+        slots: {
+            overview: {
+                title: 'Your Islamic will',
+                body: 'Wasiyyah uses the same picture of what you own to plan a will that follows the rules of inheritance.',
+                cta: 'Open Wasiyyah',
+            },
+            finalize: {
+                title: 'Keep your will up to date',
+                body: 'You’ve just recorded what you own this year. Check that your will in Wasiyyah still matches it.',
+                cta: 'Review my will',
+            },
+        },
     },
 ];
 
@@ -64,4 +92,17 @@ export function withModuleNavItems<T extends NavItem>(items: T[]): NavItem[] {
     const settingsAt = items.findIndex((i) => i.href === '/dashboard/settings');
     const at = settingsAt === -1 ? items.length : settingsAt;
     return [...items.slice(0, at), ...extra, ...items.slice(at)];
+}
+
+/** Enabled modules' cards for one slot. Empty when every module is off (V1). */
+export function moduleSlotCards(slot: ModuleSlotId): (ModuleSlotCard & { id: ModuleId; href: string; external: boolean; icon: LucideIcon })[] {
+    return enabledModules()
+        .filter((m) => m.slots?.[slot])
+        .map((m) => ({
+            ...(m.slots![slot] as ModuleSlotCard),
+            id: m.id,
+            href: m.href,
+            icon: m.icon,
+            external: /^https?:\/\//.test(m.href),
+        }));
 }
