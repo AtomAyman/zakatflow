@@ -45,16 +45,11 @@ const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFi
 function lockOf(item: RateLockFields & { currency: string }, base: string): { locked: LockedRate } | Record<string, never> {
     const rate = lockedRateInto(item, base);
     if (rate === undefined || !item.lockedRateDate || !/^\d{4}-\d{2}-\d{2}$/.test(item.lockedRateDate)) return {};
-    const user = item.lockedRateSource === USER_RATE_SOURCE;
+    // Locks saved before these fields existed: the user's own rate counts as official, a market quote doesn't.
+    const official = item.lockedRateOfficial ?? item.lockedRateSource === USER_RATE_SOURCE;
+    const note = (item.lockedRateNote ?? '').slice(0, 300);
     return {
-        locked: {
-            rate,
-            to: base.toUpperCase(),
-            date: item.lockedRateDate,
-            // A rate the user typed counts as official (it's what they converted at); a market quote doesn't.
-            official: user,
-            note: user ? 'your rate' : 'market rate',
-        },
+        locked: { rate, to: base.toUpperCase(), date: item.lockedRateDate, official, ...(note ? { note } : {}) },
     };
 }
 

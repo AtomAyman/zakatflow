@@ -94,12 +94,16 @@ An amount in another currency converts to the home currency **once, when it's
 entered**, and keeps that rate. Opening the app later doesn't change its value.
 
 - The lock is saved on the item (Assets and Liabilities sheet columns
-  **Locked Rate**, **Locked Into**, **Rate Date**, **Rate Source**) and sent to
+  **Locked Rate**, **Locked Into**, **Rate Date**, **Rate Source**,
+  **Official Rate**, **Rate Note**) and sent to
   the backend engine as `Money.locked`. `currencyValuation` isn't sent, so the
   engine uses its default, `locked`.
 - It's set by the store on add, and on edit only when the amount or currency
-  changed (`withRateLock`). The user's own rate is used first, then the live
-  market rate. No rate means no lock: the item asks for a rate, never 1:1.
+  changed (`withRateLock`). Order: the user's own rate; then the backend's
+  published rate via the engine's `lockRate` (Bank of Canada, ECB, central-bank
+  pegs: official, with its source in **Rate Note**); then the app's live market
+  feed, marked unofficial. No rate means no lock: the item asks for a rate,
+  never 1:1.
 - Re-locked automatically only when the home currency changes (at that day's
   rate) or the user changes their own rate for that currency. Items saved
   before locking existed are locked once, after the first load with live rates.

@@ -132,7 +132,9 @@ export interface Asset {
   lockedRate?: number;        // home-currency units per 1 unit of `currency`
   lockedRateTo?: string;      // home currency when locked
   lockedRateDate?: string;    // YYYY-MM-DD
-  lockedRateSource?: string;  // 'Market rate' | 'Your rate'
+  lockedRateSource?: string;  // 'Published rate' | 'Market rate' | 'Your rate'
+  lockedRateOfficial?: boolean;
+  lockedRateNote?: string;    // e.g. "GBP 1 = CAD 1.7857 (European Central Bank reference rate, 2026-12-02)"
 
   // Computed (in base currency)
   deductibleTaxPenalty: number;
@@ -155,6 +157,8 @@ export interface Liability {
   lockedRateTo?: string;
   lockedRateDate?: string;
   lockedRateSource?: string;
+  lockedRateOfficial?: boolean;
+  lockedRateNote?: string;
 }
 
 // ─── Donation Entry ──────────────────────────────────────

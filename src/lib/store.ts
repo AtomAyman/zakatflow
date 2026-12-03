@@ -16,7 +16,8 @@ import {
 } from './types';
 import { calculateDashboard, calculateAssetNetValue } from './zakat-engine';
 import { interestBalance, type Allocation } from './donations';
-import { needsRelock, withRateLock } from './zakat-data/currency';
+import { needsRelock, setPublishedLocker, withRateLock } from './zakat-data/currency';
+import { zakatData } from './zakat-data/client';
 import type { ChangeOp, RepairReport, StorageFile, SummaryPayload, UserData, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
 
@@ -535,6 +536,13 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 loadStatus: 'ready',
             });
             get().recalculate();
+            // Lock at the backend's published (official) rates when they're out,
+            // else at the live market rate. Waits briefly for the published ones.
+            const locker = await Promise.race([
+                zakatData().officialLocker(),
+                new Promise<null>((r) => setTimeout(() => r(null), 4000)),
+            ]);
+            if (locker) setPublishedLocker(locker);
             lockUnlockedItems();
 
             if (summaryStale) {

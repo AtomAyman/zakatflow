@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest';
-import { describeLock, itemToBase, lockFor, needsRelock, withRateLock } from './currency';
+import { describeLock, itemToBase, lockFor, needsRelock, setPublishedLocker, withRateLock } from './currency';
 import { toZakatAsset, toZakatLiability } from './adapter';
 import { calculateDashboard } from '../zakat-engine';
 import { useZakatStore } from '../store';
@@ -107,7 +107,7 @@ describe('the engines use the locked rate', () => {
         expect(toZakatAsset(locked, settings, rates).value).toEqual({
             amount: 1000,
             currency: 'GBP',
-            locked: { rate: locked.lockedRate, to: 'CAD', date: '2026-12-03', official: false, note: 'market rate' },
+            locked: { rate: locked.lockedRate, to: 'CAD', date: '2026-12-03', official: false, note: 'GBP 1 = CAD 1.7778 (market rate, 2026-12-03)' },
         });
         const debt: Liability = { id: 'l1', zakatYear: '2026', type: 'Personal_Loan', name: 'Loan', currency: 'GBP', totalAmount: 500, monthlyPayment: 50 };
         const lockedDebt = withRateLock(debt, undefined, (l) => [l.totalAmount, l.monthlyPayment], ctx);
@@ -142,5 +142,34 @@ describe('the store locks on save', () => {
         useZakatStore.setState({ settings: { ...DEFAULT_SETTINGS, baseCurrency: 'CAD' }, prices: DEFAULT_PRICES });
         useZakatStore.getState().addAsset(asset());
         expect(useZakatStore.getState().assets[0].lockedRate).toBeUndefined();
+    });
+});
+
+describe('published (official) rates', () => {
+    afterEach(() => setPublishedLocker(null));
+
+    it('locks at the backend\'s published rate when it has one, and keeps its source', () => {
+        setPublishedLocker((from, to) =>
+            from === 'GBP' && to === 'CAD'
+                ? { rate: 1.7857, to: 'CAD', date: '2026-12-02', official: true, note: 'GBP 1 = CAD 1.7857 (European Central Bank reference rate, 2026-12-02)' }
+                : null
+        );
+        const a = withRateLock(asset(), undefined, amounts, ctx);
+        expect(a).toMatchObject({ lockedRate: 1.7857, lockedRateDate: '2026-12-02', lockedRateSource: 'Published rate', lockedRateOfficial: true });
+        const sent = toZakatAsset(a, { ...DEFAULT_SETTINGS, baseCurrency: 'CAD' }, rates).value?.locked;
+        expect(sent).toEqual({ rate: 1.7857, to: 'CAD', date: '2026-12-02', official: true, note: 'GBP 1 = CAD 1.7857 (European Central Bank reference rate, 2026-12-02)' });
+        expect(describeLock(a, 'CAD')).toBe('1 GBP = 1.7857 CAD, locked 2026-12-02 (published rate)');
+    });
+
+    it('falls back to the market rate, marked unofficial, where nothing is published', () => {
+        setPublishedLocker(() => null);
+        const a = withRateLock(asset(), undefined, amounts, ctx);
+        expect(a).toMatchObject({ lockedRateSource: 'Market rate', lockedRateOfficial: false });
+    });
+
+    it('the user\'s own rate still comes first', () => {
+        setPublishedLocker(() => ({ rate: 9, to: 'CAD', date: '2026-12-02', official: true }));
+        const a = withRateLock(asset({ currency: 'PKR' }), undefined, amounts, { ...ctx, fxRates: 'PKR=0.0049' });
+        expect(a).toMatchObject({ lockedRate: 0.0049, lockedRateSource: 'Your rate', lockedRateOfficial: true });
     });
 });

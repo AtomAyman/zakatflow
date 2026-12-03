@@ -97,14 +97,30 @@ export interface RateLockFields {
     lockedRateTo?: string;
     /** Day of the rate, YYYY-MM-DD. */
     lockedRateDate?: string;
-    /** 'Market rate' or 'Your rate'. */
+    /** 'Published rate' (backend dataset), 'Market rate' (app price feed) or 'Your rate'. */
     lockedRateSource?: string;
+    /** From an official source (central bank, or the user's own rate). */
+    lockedRateOfficial?: boolean;
+    /** Where the rate came from, e.g. "CAD 1 = USD 0.7310 (Bank of Canada daily rate, 2026-12-01)". */
+    lockedRateNote?: string;
 }
 
 export const USER_RATE_SOURCE = 'Your rate';
 export const MARKET_RATE_SOURCE = 'Market rate';
+export const PUBLISHED_RATE_SOURCE = 'Published rate';
+
+/** Locks at the backend's published rates; set once its engine and rates load. */
+type PublishedLocker = (from: string, to: string) => { rate: number; to: string; date: string; official: boolean; note?: string } | null;
+let publishedLocker: PublishedLocker | null = null;
+export function setPublishedLocker(fn: PublishedLocker | null): void {
+    publishedLocker = fn;
+}
 
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function fmtRate(r: number): string {
+    return r >= 100 ? r.toFixed(2) : r >= 1 ? r.toFixed(4) : r.toPrecision(4);
+}
 
 function dayOf(asOf: string | undefined): string {
     const d = (asOf ?? '').slice(0, 10);
@@ -127,11 +143,41 @@ export function lockFor(
     const b = (base || 'USD').toUpperCase();
     if (c === b) return null;
     const user = parseFxRates(fxRatesSetting)[c];
-    if (user > 0) return { lockedRate: user, lockedRateTo: b, lockedRateDate: dayOf(asOf), lockedRateSource: USER_RATE_SOURCE };
+    if (user > 0) {
+        return {
+            lockedRate: user,
+            lockedRateTo: b,
+            lockedRateDate: dayOf(asOf),
+            lockedRateSource: USER_RATE_SOURCE,
+            lockedRateOfficial: true,
+            lockedRateNote: `${c} 1 = ${b} ${fmtRate(user)} (your rate)`,
+        };
+    }
+    // The backend's published rates first: official sources, with their source named.
+    const pub = publishedLocker?.(c, b);
+    if (pub && pub.rate > 0 && Number.isFinite(pub.rate) && pub.to.toUpperCase() === b && ISO_DAY.test(pub.date)) {
+        return {
+            lockedRate: pub.rate,
+            lockedRateTo: b,
+            lockedRateDate: pub.date,
+            lockedRateSource: PUBLISHED_RATE_SOURCE,
+            lockedRateOfficial: pub.official,
+            lockedRateNote: pub.note ?? '',
+        };
+    }
+    // Otherwise the app's live market feed: not an official rate, and marked so.
     if (!hasRate(c, rates) || !hasRate(b, rates)) return null;
     const rate = convertToBase(1, c, b, rates);
     if (!(rate > 0) || !Number.isFinite(rate)) return null;
-    return { lockedRate: rate, lockedRateTo: b, lockedRateDate: dayOf(asOf), lockedRateSource: MARKET_RATE_SOURCE };
+    const date = dayOf(asOf);
+    return {
+        lockedRate: rate,
+        lockedRateTo: b,
+        lockedRateDate: date,
+        lockedRateSource: MARKET_RATE_SOURCE,
+        lockedRateOfficial: false,
+        lockedRateNote: `${c} 1 = ${b} ${fmtRate(rate)} (market rate, ${date})`,
+    };
 }
 
 /** The item's locked rate into `base`, or undefined when it has none that applies. */
@@ -160,6 +206,8 @@ const NO_LOCK: RateLockFields = {
     lockedRateTo: undefined,
     lockedRateDate: undefined,
     lockedRateSource: undefined,
+    lockedRateOfficial: undefined,
+    lockedRateNote: undefined,
 };
 
 /**
@@ -189,6 +237,8 @@ export function withRateLock<T extends RateLockFields & { currency: string }>(
             lockedRateTo: prev.lockedRateTo,
             lockedRateDate: prev.lockedRateDate,
             lockedRateSource: prev.lockedRateSource,
+            lockedRateOfficial: prev.lockedRateOfficial,
+            lockedRateNote: prev.lockedRateNote,
         };
     }
     const lock = lockFor(item.currency, base, ctx.rates, ctx.fxRates, ctx.asOf);
@@ -221,8 +271,9 @@ export function needsRelock(
 export function describeLock(item: RateLockFields & { currency: string }, base: string): string | null {
     const r = lockedRateInto(item, base);
     if (r === undefined) return null;
-    const rate = r >= 100 ? r.toFixed(2) : r >= 1 ? r.toFixed(4) : r.toPrecision(4);
-    const src = item.lockedRateSource === USER_RATE_SOURCE ? 'your rate' : 'market rate';
+    const rate = fmtRate(r);
+    const src =
+        item.lockedRateSource === USER_RATE_SOURCE ? 'your rate' : item.lockedRateSource === PUBLISHED_RATE_SOURCE ? 'published rate' : 'market rate';
     const when = item.lockedRateDate ? ` ${item.lockedRateDate}` : '';
     return `1 ${item.currency.toUpperCase()} = ${rate} ${base.toUpperCase()}, locked${when} (${src})`;
 }

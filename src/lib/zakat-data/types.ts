@@ -90,6 +90,13 @@ export interface ZakatEngine {
     parseZakatInput?(input: unknown): import('./whole-wealth-types').ZakatInput;
     /** The rates snapshot for a Zakat date (backend src/fx snapshotFor). */
     snapshotFor?(history: import('./whole-wealth-types').FxHistory, date: string): import('./whole-wealth-types').FxSnapshot | null;
+    /** The rate to lock for an item being entered (backend src/fx lockRate). */
+    lockRate?(
+        from: string,
+        to: string,
+        snapshot: import('./whole-wealth-types').FxSnapshot | null,
+        userRates?: Record<string, number>
+    ): { ok: true; lock: import('./whole-wealth-types').LockedRate } | { ok: false; reason: string };
 }
 
 // ─── What the app works with ─────────────────────────────

@@ -101,7 +101,16 @@ export interface ZakatDataClient {
     calculate(input: ZakatInput): Promise<WholeWealthResult>;
     /** Whether the dataset could be loaded; never throws. */
     status(): Promise<{ ok: true; generatedAt: string } | { ok: false; reason: string }>;
+    /**
+     * The backend's rate locker over today's published rates (Bank of Canada,
+     * ECB, central-bank pegs), or null when the engine or rates aren't
+     * published. Never throws.
+     */
+    officialLocker(): Promise<OfficialLocker | null>;
 }
+
+/** Locks `from` into `to` at today's published rate; null when there's none. */
+export type OfficialLocker = (from: string, to: string) => import('./whole-wealth-types').LockedRate | null;
 
 export function createZakatDataClient(deps: ClientDeps = {}): ZakatDataClient {
     const base = deps.baseUrl ?? datasetBaseUrl();
@@ -182,6 +191,28 @@ export function createZakatDataClient(deps: ClientDeps = {}): ZakatDataClient {
             } catch (e) {
                 // The engine validates its input strictly; a rejection is a bug on our side.
                 return { ok: false, code: 'invalid', reason: e instanceof Error ? e.message : String(e) };
+            }
+        },
+
+        async officialLocker() {
+            try {
+                const ctx = await load();
+                const { engine } = ctx;
+                if (!engine.lockRate || !engine.snapshotFor) return null;
+                const history = await loadFx(ctx.manifest);
+                if (!history) return null;
+                const snap = engine.snapshotFor(history, now().toISOString().slice(0, 10));
+                if (!snap) return null;
+                return (from: string, to: string) => {
+                    try {
+                        const r = engine.lockRate!(from, to, snap);
+                        return r.ok ? r.lock : null;
+                    } catch {
+                        return null;
+                    }
+                };
+            } catch {
+                return null;
             }
         },
 

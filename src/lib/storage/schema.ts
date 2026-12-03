@@ -251,6 +251,8 @@ export const ASSETS_TAB: TabSchema = {
         { key: 'lockedRateTo', header: 'Locked Into', type: 'string' },
         { key: 'lockedRateDate', header: 'Rate Date', type: 'date' },
         { key: 'lockedRateSource', header: 'Rate Source', type: 'string' },
+        { key: 'lockedRateOfficial', header: 'Official Rate', type: 'boolean' },
+        { key: 'lockedRateNote', header: 'Rate Note', type: 'string' },
     ],
 };
 
@@ -272,6 +274,8 @@ export const LIABILITIES_TAB: TabSchema = {
         { key: 'lockedRateTo', header: 'Locked Into', type: 'string' },
         { key: 'lockedRateDate', header: 'Rate Date', type: 'date' },
         { key: 'lockedRateSource', header: 'Rate Source', type: 'string' },
+        { key: 'lockedRateOfficial', header: 'Official Rate', type: 'boolean' },
+        { key: 'lockedRateNote', header: 'Rate Note', type: 'string' },
     ],
 };
 
@@ -547,6 +551,8 @@ export function toLiability(r: Record<string, unknown>): Liability {
         lockedRateTo: r.lockedRateTo as string | undefined,
         lockedRateDate: r.lockedRateDate as string | undefined,
         lockedRateSource: r.lockedRateSource as string | undefined,
+        lockedRateOfficial: r.lockedRateOfficial as boolean | undefined,
+        lockedRateNote: r.lockedRateNote as string | undefined,
     };
 }
 
