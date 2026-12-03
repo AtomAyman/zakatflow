@@ -31,8 +31,8 @@ export function datasetBaseUrl(): string {
 export interface ClientDeps {
     baseUrl?: string;
     fetchJson?: (url: string) => Promise<unknown>;
-    /** Loads the engine module. Tests pass a local engine. */
-    importEngine?: (url: string) => Promise<ZakatEngine>;
+    /** Loads the engine module, checking it against `sha256` when given. Tests pass a local engine. */
+    importEngine?: (url: string, sha256?: string) => Promise<ZakatEngine>;
     /** Today, for deciding when a history shard is needed. */
     now?: () => Date;
 }
@@ -46,9 +46,34 @@ const defaultFetchJson = async (url: string) => {
     return res.json();
 };
 
-const defaultImportEngine = async (url: string): Promise<ZakatEngine> =>
+/** Hex SHA-256 of `bytes`. */
+export async function sha256Hex(bytes: ArrayBuffer): Promise<string> {
+    const digest = await crypto.subtle.digest('SHA-256', bytes);
+    return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+const importModule = async (url: string): Promise<ZakatEngine> =>
     // Loaded at run time from the dataset site, not bundled into the app.
     (await import(/* webpackIgnore: true */ /* turbopackIgnore: true */ url)) as ZakatEngine;
+
+const defaultImportEngine = async (url: string, sha256?: string): Promise<ZakatEngine> => {
+    if (!sha256) return importModule(url);
+    // Check the exact bytes we run: fetch, compare with the manifest, then import
+    // those bytes (the engine is one self-contained file with no imports).
+    const res = await fetch(url, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+    const bytes = await res.arrayBuffer();
+    const actual = await sha256Hex(bytes);
+    if (actual !== sha256.toLowerCase()) {
+        throw new Error('The published calculator doesn’t match its checksum, so it wasn’t loaded.');
+    }
+    const blobUrl = URL.createObjectURL(new Blob([bytes], { type: 'text/javascript' }));
+    try {
+        return await importModule(blobUrl);
+    } finally {
+        URL.revokeObjectURL(blobUrl);
+    }
+};
 
 export function normalizeTicker(input: string): string {
     return input.trim().toUpperCase().replace(/[./]/g, '-');
@@ -94,7 +119,7 @@ export function createZakatDataClient(deps: ClientDeps = {}): ZakatDataClient {
                 const manifest = (await fetchJson(`${base}manifest.json`)) as DatasetManifest;
                 const [ds, engine] = await Promise.all([
                     fetchJson(`${base}${manifest.files.latest}`) as Promise<StockDataset>,
-                    importEngine(`${base}${manifest.files.engine ?? 'engine.mjs'}`),
+                    importEngine(`${base}${manifest.files.engine ?? 'engine.mjs'}`, manifest.engine?.sha256),
                 ]);
                 if (engine.DATASET_VERSION !== ds.version) {
                     throw new Error(

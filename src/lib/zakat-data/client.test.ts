@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { createZakatDataClient, fundResult, normalizeTicker, stockResult } from './client';
+import { createZakatDataClient, fundResult, normalizeTicker, sha256Hex, stockResult } from './client';
 import type { EngineStockProfile, StockDataset, ZakatEngine } from './types';
 
 const base = 'https://data.example/dataset/';
@@ -124,7 +124,7 @@ describe('zakat data client', () => {
         const { client, fetchJson, importEngine } = setup();
         await Promise.all([client.lookup('AAPL', '2026-03-20'), client.lookup('DE', '2026-03-20'), client.lookup('SPUS', '2026-03-20')]);
         expect(importEngine).toHaveBeenCalledTimes(1);
-        expect(importEngine).toHaveBeenCalledWith(`${base}engine.mjs`);
+        expect(importEngine).toHaveBeenCalledWith(`${base}engine.mjs`, undefined);
         expect(fetchJson.mock.calls.filter(([u]) => u.endsWith('stocks-latest.json')).length).toBe(1);
     });
 
@@ -204,5 +204,12 @@ describe('whole-wealth calculation', () => {
         });
         const client = createZakatDataClient({ baseUrl: base, fetchJson, importEngine: async () => engine });
         expect(await client.calculate(input)).toMatchObject({ ok: false, code: 'invalid' });
+    });
+});
+
+describe('engine checksum', () => {
+    it('hashes bytes as lowercase hex SHA-256', async () => {
+        const bytes = new TextEncoder().encode('abc').buffer as ArrayBuffer;
+        expect(await sha256Hex(bytes)).toBe('ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
     });
 });

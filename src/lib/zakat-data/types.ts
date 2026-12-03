@@ -24,6 +24,8 @@ export interface DatasetManifest {
         /** Daily exchange rates and metal prices; defaults to fx/history.json. */
         fxHistory?: string;
     };
+    /** Checksum of the engine file; the app refuses an engine that doesn't match. */
+    engine?: { sha256: string; bytes?: number };
 }
 
 /** Pre-computed fund look-through (dataset.funds[ticker]). */
