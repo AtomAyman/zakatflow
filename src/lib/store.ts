@@ -16,6 +16,7 @@ import {
 } from './types';
 import { calculateDashboard, calculateAssetNetValue } from './zakat-engine';
 import { interestBalance, type Allocation } from './donations';
+import { needsRelock, withRateLock } from './zakat-data/currency';
 import type { ChangeOp, RepairReport, StorageFile, SummaryPayload, UserData, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
 
@@ -246,6 +247,32 @@ export function outstandingInterest(
         .outstanding;
 }
 
+/** Gold or silver entered by weight: valued from the metal price, not converted from an amount. */
+const valuedByWeight = (a: Asset) => (a.type === 'Gold' || a.type === 'Silver') && !a.isETF && !!a.weightGrams;
+const assetAmounts = (a: Asset) => [a.grossValue];
+const liabilityAmounts = (l: Liability) => [l.totalAmount, l.monthlyPayment];
+
+/**
+ * Lock context: today's published rates and the user's own. Null until prices
+ * have loaded, so nothing is locked against the built-in USD-only defaults.
+ */
+function lockContext(s: Pick<ZakatStore, 'settings' | 'prices'>) {
+    if (!s.prices.lastUpdated) return null;
+    return { base: s.settings.baseCurrency || 'USD', rates: s.prices.exchangeRates, fxRates: s.settings.fxRates, asOf: s.prices.lastUpdated };
+}
+
+export function lockAsset(asset: Asset, prev: Asset | undefined, s: Pick<ZakatStore, 'settings' | 'prices'>): Asset {
+    const ctx = lockContext(s);
+    if (!ctx || valuedByWeight(asset)) return asset;
+    return withRateLock(asset, prev, assetAmounts, ctx);
+}
+
+export function lockLiability(l: Liability, prev: Liability | undefined, s: Pick<ZakatStore, 'settings' | 'prices'>): Liability {
+    const ctx = lockContext(s);
+    if (!ctx) return l;
+    return withRateLock(l, prev, liabilityAmounts, ctx);
+}
+
 export const useZakatStore = create<ZakatStore>((set, get) => {
     const scheduleFlush = () => {
         if (timer) clearTimeout(timer);
@@ -264,6 +291,35 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
         scheduleFlush();
     };
 
+    /**
+     * Lock items that have no rate into the home currency yet (added before
+     * locking existed, before a rate was available, or before the home currency
+     * changed), and re-lock items locked at a rate the user has since changed.
+     * Market-rate locks are left alone, so values don't move when the app opens.
+     */
+    const lockUnlockedItems = () => {
+        const state = get();
+        const ctx = lockContext(state);
+        if (!ctx) return;
+        const ops: ChangeOp[] = [];
+        const assets = state.assets.map((a) => {
+            if (valuedByWeight(a) || !needsRelock(a, ctx)) return a;
+            const next = withRateLock(a, undefined, assetAmounts, ctx);
+            ops.push({ entity: 'assets', action: 'upsert', record: next });
+            return next;
+        });
+        const liabilities = state.liabilities.map((l) => {
+            if (!needsRelock(l, ctx)) return l;
+            const next = withRateLock(l, undefined, liabilityAmounts, ctx);
+            ops.push({ entity: 'liabilities', action: 'upsert', record: next });
+            return next;
+        });
+        if (ops.length === 0) return;
+        set({ assets, liabilities });
+        get().recalculate();
+        enqueue(...ops);
+    };
+
     return {
         ...initialState,
 
@@ -278,12 +334,14 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
         },
 
         // ── Edits ──
-        addAsset: (asset) => {
+        addAsset: (input) => {
+            const asset = lockAsset(input, undefined, get());
             set((s) => ({ assets: [...s.assets, asset] }));
             get().recalculate();
             enqueue({ entity: 'assets', action: 'upsert', record: asset });
         },
-        updateAsset: (asset) => {
+        updateAsset: (input) => {
+            const asset = lockAsset(input, get().assets.find((a) => a.id === input.id), get());
             set((s) => ({ assets: s.assets.map((a) => (a.id === asset.id ? asset : a)) }));
             get().recalculate();
             enqueue({ entity: 'assets', action: 'upsert', record: asset });
@@ -293,12 +351,14 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
             get().recalculate();
             enqueue({ entity: 'assets', action: 'delete', key: id });
         },
-        addLiability: (liability) => {
+        addLiability: (input) => {
+            const liability = lockLiability(input, undefined, get());
             set((s) => ({ liabilities: [...s.liabilities, liability] }));
             get().recalculate();
             enqueue({ entity: 'liabilities', action: 'upsert', record: liability });
         },
-        updateLiability: (liability) => {
+        updateLiability: (input) => {
+            const liability = lockLiability(input, get().liabilities.find((l) => l.id === input.id), get());
             set((s) => ({ liabilities: s.liabilities.map((l) => (l.id === liability.id ? liability : l)) }));
             get().recalculate();
             enqueue({ entity: 'liabilities', action: 'upsert', record: liability });
@@ -396,6 +456,8 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
         },
         saveCurrentSettings: async () => {
             enqueue({ entity: 'settings', action: 'upsert', record: get().settings });
+            // A new home currency or a changed rate of the user's: lock items to it.
+            lockUnlockedItems();
             await get().flush();
         },
 
@@ -473,6 +535,7 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 loadStatus: 'ready',
             });
             get().recalculate();
+            lockUnlockedItems();
 
             if (summaryStale) {
                 summaryDirty = true;

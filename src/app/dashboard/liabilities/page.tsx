@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { describeLock, effectiveRates, itemToBase } from '@/lib/zakat-data/currency';
 import { useZakatStore } from '@/lib/store';
 import {
     Plus,
@@ -72,7 +73,7 @@ const gradientMap: Record<string, string> = {
 // ─── Component ────────────────────────────────────────────
 
 export default function LiabilitiesPage() {
-    const { addLiability, updateLiability, removeLiability, settings, dashboard, selectedYear, getLiabilitiesForYear } =
+    const { addLiability, updateLiability, removeLiability, settings, dashboard, prices, selectedYear, getLiabilitiesForYear } =
         useZakatStore();
     const yearLiabilities = getLiabilitiesForYear(selectedYear);
     const [activeTab, setActiveTab] = useState<LiabilityTab>('Bills');
@@ -183,9 +184,12 @@ export default function LiabilitiesPage() {
         return acc;
     }, {} as Record<LiabilityTab, number>);
 
-    const tabTotal = filteredLiabilities.reduce((s, l) => s + l.totalAmount, 0);
-    const totalDebt = yearLiabilities.reduce((s, l) => s + l.totalAmount, 0);
-    const totalMonthly = yearLiabilities.reduce((s, l) => s + l.monthlyPayment, 0);
+    // Each debt in the home currency, at the rate locked when it was entered.
+    const rates = effectiveRates(prices.exchangeRates, settings.fxRates, settings.baseCurrency);
+    const inBase = (amount: number, l: Liability) => itemToBase(amount, l, settings.baseCurrency, rates);
+    const tabTotal = filteredLiabilities.reduce((s, l) => s + inBase(l.totalAmount, l), 0);
+    const totalDebt = yearLiabilities.reduce((s, l) => s + inBase(l.totalAmount, l), 0);
+    const totalMonthly = yearLiabilities.reduce((s, l) => s + inBase(l.monthlyPayment, l), 0);
 
     return (
         <div className="space-y-6">
@@ -337,6 +341,11 @@ export default function LiabilitiesPage() {
                                         </p>
                                     </div>
                                 </div>
+                                {describeLock(liability, settings.baseCurrency) && (
+                                    <p className="mt-3 text-xs text-muted-foreground" title="Converted once, when you entered it. Edit the amount or currency to use a new rate.">
+                                        {formatCurrency(inBase(liability.totalAmount, liability))} at {describeLock(liability, settings.baseCurrency)}
+                                    </p>
+                                )}
                             </div>
                         </div>
                     );
@@ -452,6 +461,11 @@ export default function LiabilitiesPage() {
                                             </button>
                                         ))}
                                     </div>
+                                    {newCurrency !== settings.baseCurrency && (
+                                            <p className="mt-2 text-xs text-muted-foreground">
+                                                Converted to {settings.baseCurrency} once, at today&apos;s rate, and kept. It only changes if you edit the amount or currency.
+                                            </p>
+                                        )}
                                 </div>
 
                                 <div>

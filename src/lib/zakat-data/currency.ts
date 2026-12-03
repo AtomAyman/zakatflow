@@ -81,3 +81,148 @@ export function checkRates(currencies: Iterable<string>, base: string, rates: Ex
 export function effectiveRates(rates: ExchangeRates, fxRatesSetting: string | undefined, base: string): ExchangeRates {
     return withUserRates(rates, parseFxRates(fxRatesSetting), base || 'USD');
 }
+
+// ─── Locked rates ─────────────────────────────────────────
+//
+// An amount in another currency converts once, when the user enters it, and
+// keeps that rate: its value in the home currency doesn't move each time the
+// app opens. The lock changes only when the amount or currency is edited, the
+// home currency changes, or (for a rate the user typed) the user changes it.
+
+/** The lock stored on an asset or debt (sheet columns "Locked Rate" …). */
+export interface RateLockFields {
+    /** Units of `lockedRateTo` per one unit of the item's currency. */
+    lockedRate?: number;
+    /** Home currency when the rate was locked. */
+    lockedRateTo?: string;
+    /** Day of the rate, YYYY-MM-DD. */
+    lockedRateDate?: string;
+    /** 'Market rate' or 'Your rate'. */
+    lockedRateSource?: string;
+}
+
+export const USER_RATE_SOURCE = 'Your rate';
+export const MARKET_RATE_SOURCE = 'Market rate';
+
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+function dayOf(asOf: string | undefined): string {
+    const d = (asOf ?? '').slice(0, 10);
+    return ISO_DAY.test(d) ? d : new Date().toISOString().slice(0, 10);
+}
+
+/**
+ * The rate to lock for `currency` into `base`: the user's own rate first, then
+ * the published one. Null when neither exists (the app asks for a rate, never
+ * guesses) or the item is already in the home currency.
+ */
+export function lockFor(
+    currency: string,
+    base: string,
+    rates: ExchangeRates,
+    fxRatesSetting: string | undefined,
+    asOf?: string
+): Required<RateLockFields> | null {
+    const c = (currency || base).toUpperCase();
+    const b = (base || 'USD').toUpperCase();
+    if (c === b) return null;
+    const user = parseFxRates(fxRatesSetting)[c];
+    if (user > 0) return { lockedRate: user, lockedRateTo: b, lockedRateDate: dayOf(asOf), lockedRateSource: USER_RATE_SOURCE };
+    if (!hasRate(c, rates) || !hasRate(b, rates)) return null;
+    const rate = convertToBase(1, c, b, rates);
+    if (!(rate > 0) || !Number.isFinite(rate)) return null;
+    return { lockedRate: rate, lockedRateTo: b, lockedRateDate: dayOf(asOf), lockedRateSource: MARKET_RATE_SOURCE };
+}
+
+/** The item's locked rate into `base`, or undefined when it has none that applies. */
+export function lockedRateInto(item: RateLockFields & { currency: string }, base: string): number | undefined {
+    const b = (base || 'USD').toUpperCase();
+    if ((item.currency || b).toUpperCase() === b) return undefined;
+    const r = item.lockedRate;
+    if (!(typeof r === 'number' && r > 0 && Number.isFinite(r))) return undefined;
+    return (item.lockedRateTo ?? '').toUpperCase() === b ? r : undefined;
+}
+
+/** `amount` (in the item's currency) in `base`: at the locked rate when there is one, else at today's rate. */
+export function itemToBase(
+    amount: number,
+    item: RateLockFields & { currency: string },
+    base: string,
+    rates: ExchangeRates
+): number {
+    const lr = lockedRateInto(item, base);
+    if (lr !== undefined) return amount * lr;
+    return convertToBase(amount, item.currency || base, base, rates);
+}
+
+const NO_LOCK: RateLockFields = {
+    lockedRate: undefined,
+    lockedRateTo: undefined,
+    lockedRateDate: undefined,
+    lockedRateSource: undefined,
+};
+
+/**
+ * The item as it should be saved. A new item, or one whose currency or amount
+ * changed, gets today's rate; otherwise the lock it has stays. Items in the
+ * home currency carry no lock. With no rate to lock, any old lock is dropped
+ * and the screens ask for a rate.
+ */
+export function withRateLock<T extends RateLockFields & { currency: string }>(
+    item: T,
+    prev: T | undefined,
+    amountsOf: (x: T) => number[],
+    ctx: { base: string; rates: ExchangeRates; fxRates?: string; asOf?: string }
+): T {
+    const base = (ctx.base || 'USD').toUpperCase();
+    if ((item.currency || base).toUpperCase() === base) {
+        return item.lockedRate === undefined && item.lockedRateTo === undefined ? item : { ...item, ...NO_LOCK };
+    }
+    const unchanged =
+        prev !== undefined &&
+        (prev.currency || base).toUpperCase() === (item.currency || base).toUpperCase() &&
+        amountsOf(prev).every((v, i) => v === amountsOf(item)[i]);
+    if (unchanged && lockedRateInto(prev, base) !== undefined) {
+        return {
+            ...item,
+            lockedRate: prev.lockedRate,
+            lockedRateTo: prev.lockedRateTo,
+            lockedRateDate: prev.lockedRateDate,
+            lockedRateSource: prev.lockedRateSource,
+        };
+    }
+    const lock = lockFor(item.currency, base, ctx.rates, ctx.fxRates, ctx.asOf);
+    return lock ? { ...item, ...lock } : { ...item, ...NO_LOCK };
+}
+
+/**
+ * Whether a saved item needs a (new) lock: it has none into the home currency
+ * though a rate exists, or it was locked at the user's own rate and they've
+ * since changed that rate. Used after loading and after settings change; a
+ * market-rate lock is never refreshed here, so values don't move on open.
+ */
+export function needsRelock(
+    item: RateLockFields & { currency: string },
+    ctx: { base: string; rates: ExchangeRates; fxRates?: string }
+): boolean {
+    const base = (ctx.base || 'USD').toUpperCase();
+    const c = (item.currency || base).toUpperCase();
+    if (c === base) return false;
+    const current = lockedRateInto(item, base);
+    if (current === undefined) return lockFor(c, base, ctx.rates, ctx.fxRates) !== null;
+    if (item.lockedRateSource === USER_RATE_SOURCE) {
+        const user = parseFxRates(ctx.fxRates)[c];
+        return user > 0 && user !== current;
+    }
+    return false;
+}
+
+/** Human line for a lock, e.g. "1 GBP = 1.7857 CAD, locked 2026-12-03 (market rate)". */
+export function describeLock(item: RateLockFields & { currency: string }, base: string): string | null {
+    const r = lockedRateInto(item, base);
+    if (r === undefined) return null;
+    const rate = r >= 100 ? r.toFixed(2) : r >= 1 ? r.toFixed(4) : r.toPrecision(4);
+    const src = item.lockedRateSource === USER_RATE_SOURCE ? 'your rate' : 'market rate';
+    const when = item.lockedRateDate ? ` ${item.lockedRateDate}` : '';
+    return `1 ${item.currency.toUpperCase()} = ${rate} ${base.toUpperCase()}, locked${when} (${src})`;
+}

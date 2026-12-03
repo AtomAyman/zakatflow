@@ -7,7 +7,7 @@
 
 import type { Asset, AssetType, Liability, LiabilityType, PriceData, Settings } from '../types';
 import { calculateAssetNetValue } from '../zakat-engine';
-import { convertToBaseCurrency } from '../price-service';
+import { itemToBase } from '../zakat-data/currency';
 
 export const WEALTH_SNAPSHOT_VERSION = 1 as const;
 
@@ -72,7 +72,7 @@ export function buildWealthSnapshot(input: {
                 id: l.id,
                 type: l.type,
                 name: l.name,
-                amountInBase: convertToBaseCurrency(l.totalAmount || 0, l.currency || base, base, prices.exchangeRates),
+                amountInBase: itemToBase(l.totalAmount || 0, { ...l, currency: l.currency || base }, base, prices.exchangeRates),
             }))
         : [];
 

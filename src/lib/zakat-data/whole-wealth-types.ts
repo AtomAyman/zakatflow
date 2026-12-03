@@ -10,9 +10,23 @@
 export type WWMadhab = 'Hanafi' | 'Shafi' | 'Maliki' | 'Hanbali';
 export type WWCalendar = 'Hijri' | 'Gregorian';
 
+/** A rate fixed when the user entered the item (backend fx/convert LockedRate). */
+export interface LockedRate {
+    /** Units of `to` per one unit of the item's currency. */
+    rate: number;
+    /** The user's home currency when the rate was locked. */
+    to: string;
+    /** YYYY-MM-DD. */
+    date: string;
+    official: boolean;
+    note?: string;
+}
+
 export interface Money {
     amount: number;
     currency: string;
+    /** Used instead of the Zakat-date rate (backend default currencyValuation "locked"). */
+    locked?: LockedRate;
 }
 
 export interface ZakatSettingsInput {
@@ -84,6 +98,8 @@ export interface FxUsed {
     rate: number;
     official: boolean;
     note: string;
+    /** True when the rate locked at entry was used. */
+    locked?: boolean;
 }
 
 export interface AssetLine {

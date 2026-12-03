@@ -127,6 +127,13 @@ export interface Asset {
   // Interest: the account pays interest that must be given away (see InterestEntry)
   earnsInterest?: boolean;
 
+  // Exchange rate locked when the value was entered (see zakat-data/currency
+  // withRateLock): the value in the home currency doesn't move on each open.
+  lockedRate?: number;        // home-currency units per 1 unit of `currency`
+  lockedRateTo?: string;      // home currency when locked
+  lockedRateDate?: string;    // YYYY-MM-DD
+  lockedRateSource?: string;  // 'Market rate' | 'Your rate'
+
   // Computed (in base currency)
   deductibleTaxPenalty: number;
   netZakatableValue: number;
@@ -143,6 +150,11 @@ export interface Liability {
   totalAmount: number;
   monthlyPayment: number;
   isImmediate?: boolean;     // for short-term/immediate debts
+  // Exchange rate locked when the amount was entered (same as Asset).
+  lockedRate?: number;
+  lockedRateTo?: string;
+  lockedRateDate?: string;
+  lockedRateSource?: string;
 }
 
 // ─── Donation Entry ──────────────────────────────────────

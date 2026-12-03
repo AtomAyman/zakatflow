@@ -15,8 +15,8 @@
 
 import type { Asset, Liability, PriceData, Settings } from '../types';
 import { calculateAssetNetValue } from '../zakat-engine';
-import type { ZakatAssetInput, ZakatInput, ZakatLiabilityInput } from './whole-wealth-types';
-import { parseFxRates } from './currency';
+import type { LockedRate, Money, ZakatAssetInput, ZakatInput, ZakatLiabilityInput } from './whole-wealth-types';
+import { lockedRateInto, parseFxRates, USER_RATE_SOURCE, type RateLockFields } from './currency';
 
 const LABELS: Record<string, string> = {
     Cash: 'Cash',
@@ -41,8 +41,25 @@ export function serializeFxRates(rates: Record<string, number>): string {
 
 const finite = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n);
 
-function money(a: { grossValue: number; currency: string }, base: string) {
-    return { amount: finite(a.grossValue) ? a.grossValue : 0, currency: (a.currency || base).toUpperCase() };
+/** The item's locked rate in the engine's shape, when it has one into the home currency. */
+function lockOf(item: RateLockFields & { currency: string }, base: string): { locked: LockedRate } | Record<string, never> {
+    const rate = lockedRateInto(item, base);
+    if (rate === undefined || !item.lockedRateDate || !/^\d{4}-\d{2}-\d{2}$/.test(item.lockedRateDate)) return {};
+    const user = item.lockedRateSource === USER_RATE_SOURCE;
+    return {
+        locked: {
+            rate,
+            to: base.toUpperCase(),
+            date: item.lockedRateDate,
+            // A rate the user typed counts as official (it's what they converted at); a market quote doesn't.
+            official: user,
+            note: user ? 'your rate' : 'market rate',
+        },
+    };
+}
+
+function money(a: { grossValue: number; currency: string } & RateLockFields, base: string): Money {
+    return { amount: finite(a.grossValue) ? a.grossValue : 0, currency: (a.currency || base).toUpperCase(), ...lockOf(a, base) };
 }
 
 export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string, number>, prices?: PriceData): ZakatAssetInput {
@@ -108,7 +125,7 @@ export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string,
                 kind: 'Account',
                 value,
                 account: {
-                    zakatable: { amount: Math.max(0, value.amount * ratio), currency: value.currency },
+                    zakatable: { amount: Math.max(0, value.amount * ratio), currency: value.currency, ...(value.locked ? { locked: value.locked } : {}) },
                     due: true,
                     approximate: true,
                 },
@@ -124,7 +141,7 @@ export function toZakatLiability(l: Liability, base: string): ZakatLiabilityInpu
         id: l.id.slice(0, 100),
         name: (l.name?.trim() || l.type.replace(/_/g, ' ')).slice(0, 200),
         kind: l.type,
-        total: { amount: finite(l.totalAmount) ? l.totalAmount : 0, currency: (l.currency || base).toUpperCase() },
+        total: { amount: finite(l.totalAmount) ? l.totalAmount : 0, currency: (l.currency || base).toUpperCase(), ...lockOf(l, base) },
         dueNow: !!l.isImmediate,
         ...(finite(l.monthlyPayment) && l.monthlyPayment > 0 ? { monthlyPayment: l.monthlyPayment } : {}),
     };

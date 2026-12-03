@@ -88,6 +88,27 @@ is saved to History on Finalize.
   counts as 0, the Review step asks for a rate, and Finalize waits. The
   user's own rates count there too.
 
+### Locked rates
+
+An amount in another currency converts to the home currency **once, when it's
+entered**, and keeps that rate. Opening the app later doesn't change its value.
+
+- The lock is saved on the item (Assets and Liabilities sheet columns
+  **Locked Rate**, **Locked Into**, **Rate Date**, **Rate Source**) and sent to
+  the backend engine as `Money.locked`. `currencyValuation` isn't sent, so the
+  engine uses its default, `locked`.
+- It's set by the store on add, and on edit only when the amount or currency
+  changed (`withRateLock`). The user's own rate is used first, then the live
+  market rate. No rate means no lock: the item asks for a rate, never 1:1.
+- Re-locked automatically only when the home currency changes (at that day's
+  rate) or the user changes their own rate for that currency. Items saved
+  before locking existed are locked once, after the first load with live rates.
+- Live rates that fail to load stay missing. The old hard-coded fallback rates
+  (and their 1:1 default) are gone, because a lock would have kept the guess.
+- Open question for Ayman: whether the yearly Zakat calculation should revalue
+  at the Zakat date instead. The backend supports it (`currencyValuation:
+  'zakat_date'`); the app doesn't offer it yet.
+
 ## Brand-neutral
 
 The name isn't picked yet, so the name and tagline live in `src/lib/brand.ts`

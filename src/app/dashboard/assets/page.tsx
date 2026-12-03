@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { useZakatStore } from '@/lib/store';
 import HoldingLookup from '@/components/flow/HoldingLookup';
 import { lookupDate } from '@/lib/format';
+import { describeLock } from '@/lib/zakat-data/currency';
 import {
     DollarSign,
     Plus,
@@ -483,6 +484,11 @@ export default function AssetsPage() {
                                             </span>
                                         )}
                                         {asset.debtStrength && <span>{asset.debtStrength} debt</span>}
+                                        {describeLock(asset, settings.baseCurrency) && (
+                                            <span title="Converted once, when you entered it. Edit the value or currency to use a new rate.">
+                                                {asset.currency} {asset.grossValue.toLocaleString()} at {describeLock(asset, settings.baseCurrency)}
+                                            </span>
+                                        )}
                                     </div>
                                 </div>
                                 <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-all">
@@ -743,6 +749,11 @@ export default function AssetsPage() {
                                                 >{cur}</button>
                                             ))}
                                         </div>
+                                        {newCurrency !== settings.baseCurrency && (
+                                            <p className="mt-2 text-xs text-muted-foreground">
+                                                Converted to {settings.baseCurrency} once, at today&apos;s rate, and kept. It only changes if you edit the amount or currency.
+                                            </p>
+                                        )}
                                     </div>
                                     <div>
                                         <label className="block text-xs text-muted-foreground mb-2 font-medium">Value ({newCurrency})</label>

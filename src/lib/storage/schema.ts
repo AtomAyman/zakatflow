@@ -246,6 +246,11 @@ export const ASSETS_TAB: TabSchema = {
         { key: 'filingsMethod', header: 'Filings Method', type: 'enum', options: FILINGS_METHOD_OPTIONS },
         { key: 'filingPeriodEnd', header: 'Balance Sheet Date', type: 'date' },
         { key: 'filingAccession', header: 'Filing', type: 'string' },
+        // Rate locked when the amount was entered (home-currency value of 1 unit)
+        { key: 'lockedRate', header: 'Locked Rate', type: 'number' },
+        { key: 'lockedRateTo', header: 'Locked Into', type: 'string' },
+        { key: 'lockedRateDate', header: 'Rate Date', type: 'date' },
+        { key: 'lockedRateSource', header: 'Rate Source', type: 'string' },
     ],
 };
 
@@ -262,6 +267,11 @@ export const LIABILITIES_TAB: TabSchema = {
         { key: 'totalAmount', header: 'Total Owed', legacy: ['Total_Amount'], type: 'money' },
         { key: 'monthlyPayment', header: 'Monthly Payment', legacy: ['Monthly_Payment'], type: 'money' },
         { key: 'isImmediate', header: 'Due Now', legacy: ['Is_Immediate'], type: 'boolean' },
+        // Rate locked when the amount was entered (home-currency value of 1 unit)
+        { key: 'lockedRate', header: 'Locked Rate', type: 'number' },
+        { key: 'lockedRateTo', header: 'Locked Into', type: 'string' },
+        { key: 'lockedRateDate', header: 'Rate Date', type: 'date' },
+        { key: 'lockedRateSource', header: 'Rate Source', type: 'string' },
     ],
 };
 
@@ -533,6 +543,10 @@ export function toLiability(r: Record<string, unknown>): Liability {
         totalAmount: (r.totalAmount as number) ?? 0,
         monthlyPayment: (r.monthlyPayment as number) ?? 0,
         isImmediate: (r.isImmediate as boolean) ?? false,
+        lockedRate: r.lockedRate as number | undefined,
+        lockedRateTo: r.lockedRateTo as string | undefined,
+        lockedRateDate: r.lockedRateDate as string | undefined,
+        lockedRateSource: r.lockedRateSource as string | undefined,
     };
 }
 

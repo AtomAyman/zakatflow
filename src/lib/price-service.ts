@@ -65,18 +65,8 @@ async function fetchExchangeRates(): Promise<Record<string, number>> {
 
     await Promise.all(promises);
 
-    // If some rates failed, use reasonable fallbacks
-    const fallbacks: Record<string, number> = {
-        CAD: 0.74, GBP: 1.27, EUR: 1.08, PKR: 0.0036, INR: 0.012,
-        SAR: 0.267, AED: 0.272, BDT: 0.0084, EGP: 0.020, TRY: 0.029, MYR: 0.22,
-    };
-
-    for (const cur of FOREX_PAIRS) {
-        if (!rates[cur]) {
-            rates[cur] = fallbacks[cur] ?? 1;
-        }
-    }
-
+    // A rate that didn't load stays missing. Never fill it with an old figure or
+    // 1:1: the app asks for a rate instead, and a locked rate would keep the guess.
     return rates;
 }
 

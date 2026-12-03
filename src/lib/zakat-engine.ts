@@ -9,9 +9,8 @@ import {
     type Madhab,
     type NisabStandard,
 } from './types';
-import { convertToBaseCurrency } from './price-service';
 import { calculateRetirementNetAccessible } from './tax-data';
-import { checkRates, effectiveRates } from './zakat-data/currency';
+import { checkRates, effectiveRates, itemToBase, lockedRateInto } from './zakat-data/currency';
 
 // ─── Constants ────────────────────────────────────────────
 
@@ -74,12 +73,7 @@ export function calculateLiabilityDeduction(
         // Hanafi: deduct 12 months of payments for long-term debts,
         // or total amount for short-term/immediate debts
         return liabilities.reduce((sum, l) => {
-            const converted = convertToBaseCurrency(
-                l.isImmediate ? l.totalAmount : l.monthlyPayment * 12,
-                l.currency,
-                baseCurrency,
-                exchangeRates
-            );
+            const converted = itemToBase(l.isImmediate ? l.totalAmount : l.monthlyPayment * 12, l, baseCurrency, exchangeRates);
             return sum + converted;
         }, 0);
     }
@@ -87,7 +81,7 @@ export function calculateLiabilityDeduction(
     // Shafi/Maliki/Hanbali: only immediate debts
     return liabilities.reduce((sum, l) => {
         if (l.isImmediate) {
-            return sum + convertToBaseCurrency(l.totalAmount, l.currency, baseCurrency, exchangeRates);
+            return sum + itemToBase(l.totalAmount, l, baseCurrency, exchangeRates);
         }
         return sum;
     }, 0);
@@ -138,13 +132,8 @@ export function calculateAssetNetValue(
         const usdToBase = 1 / (exchangeRates[settings.baseCurrency] ?? 1);
         grossInBase = valueInUSD * usdToBase;
     } else {
-        // Convert gross value to base currency
-        grossInBase = convertToBaseCurrency(
-            asset.grossValue,
-            asset.currency,
-            settings.baseCurrency,
-            exchangeRates
-        );
+        // Convert gross value to base currency, at the rate locked when it was entered
+        grossInBase = itemToBase(asset.grossValue, asset, settings.baseCurrency, exchangeRates);
     }
 
     // ── Retirement accounts (per Guide) ──
@@ -263,8 +252,11 @@ export function calculateDashboard(
     const usedCurrencies = [
         ...assets
             .filter((a) => !((a.type === 'Gold' || a.type === 'Silver') && !a.isETF && a.weightGrams) && a.grossValue)
+            .filter((a) => lockedRateInto(a, settings.baseCurrency) === undefined)
             .map((a) => a.currency),
-        ...liabilities.filter((l) => l.totalAmount).map((l) => l.currency),
+        ...liabilities
+            .filter((l) => l.totalAmount && lockedRateInto(l, settings.baseCurrency) === undefined)
+            .map((l) => l.currency),
     ].filter(Boolean);
     const { missing: missingRates } = checkRates(usedCurrencies, settings.baseCurrency || 'USD', prices.exchangeRates);
 
@@ -295,7 +287,7 @@ export function calculateDashboard(
 
     // Liability deduction (converted to base currency)
     const totalLiabilities = liabilities.reduce((s, l) =>
-        s + convertToBaseCurrency(l.totalAmount, l.currency, settings.baseCurrency, prices.exchangeRates), 0
+        s + itemToBase(l.totalAmount, l, settings.baseCurrency, prices.exchangeRates), 0
     );
     const liabilityDeduction = calculateLiabilityDeduction(
         liabilities, settings.madhab, settings.baseCurrency, prices.exchangeRates
