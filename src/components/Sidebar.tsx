@@ -17,7 +17,7 @@ import {
     MoreHorizontal,
     X,
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Logo from '@/components/Logo';
 import { useTheme } from 'next-themes';
 import { withModuleNavItems, type NavItem } from '@/lib/modules/registry';
@@ -60,6 +60,8 @@ const toolItems: Item[] = [
 // Companion apps (Wasiyyah, V2) appear just above Settings when their flag is on.
 const bottomItems: Item[] = withModuleNavItems([{ href: '/dashboard/settings', label: 'Settings', icon: Settings }]);
 
+const noopSubscribe = () => () => {};
+
 function isActive(pathname: string | null, item: Item): boolean {
     if (!pathname) return false;
     if (item.href === '/dashboard') return pathname === '/dashboard';
@@ -90,12 +92,9 @@ export default function Sidebar() {
     const pathname = usePathname();
     const { data: session } = useSession();
     const [moreOpen, setMoreOpen] = useState(false);
-    const [mounted, setMounted] = useState(false);
+    // True only in the browser, so the theme button doesn't flash a wrong icon on the server render.
+    const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
     const { theme, setTheme } = useTheme();
-
-    useEffect(() => {
-        setMounted(true);
-    }, []);
 
     const close = () => setMoreOpen(false);
 

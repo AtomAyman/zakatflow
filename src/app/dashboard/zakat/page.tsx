@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import { ArrowRight, CheckCircle2, AlertTriangle, Lock, Plus } from 'lucide-react';
 import { useZakatStore } from '@/lib/store';
@@ -19,25 +19,45 @@ import { parseOwned, suggestedAssetTypes } from '@/lib/onboarding';
 import { ASSET_TYPE_LABELS, lookupDate, money } from '@/lib/format';
 import type { Asset, AssetType } from '@/lib/types';
 
-/** Small per-year confirmations kept in this browser only (no figures). */
+// Small per-year confirmations kept in this browser only (no figures).
+// Read through useSyncExternalStore so the server render and the browser agree.
+const flagListeners = new Set<() => void>();
+const memoryFlags = new Map<string, boolean>();
+
+function readFlag(storageKey: string): boolean {
+    try {
+        return localStorage.getItem(storageKey) === '1';
+    } catch {
+        // Storage may be blocked; the flag then lasts for this visit only.
+        return memoryFlags.get(storageKey) ?? false;
+    }
+}
+
+function subscribeFlags(cb: () => void) {
+    flagListeners.add(cb);
+    window.addEventListener('storage', cb);
+    return () => {
+        flagListeners.delete(cb);
+        window.removeEventListener('storage', cb);
+    };
+}
+
 function useYearFlag(key: string, year: string): [boolean, (v: boolean) => void] {
     const storageKey = `zf:${key}:${year}`;
-    const [value, setValue] = useState(false);
-    useEffect(() => {
-        try {
-            setValue(localStorage.getItem(storageKey) === '1');
-        } catch {
-            setValue(false);
-        }
-    }, [storageKey]);
+    const value = useSyncExternalStore(
+        subscribeFlags,
+        () => readFlag(storageKey),
+        () => false
+    );
     const update = (v: boolean) => {
-        setValue(v);
+        memoryFlags.set(storageKey, v);
         try {
             if (v) localStorage.setItem(storageKey, '1');
             else localStorage.removeItem(storageKey);
         } catch {
-            // Storage may be blocked; the flag then lasts for this visit only.
+            // Kept in memoryFlags instead.
         }
+        flagListeners.forEach((l) => l());
     };
     return [value, update];
 }
