@@ -105,7 +105,7 @@ entered**, and keeps that rate. Opening the app later doesn't change its value.
   before locking existed are locked once, after the first load with live rates.
 - Live rates that fail to load stay missing. The old hard-coded fallback rates
   (and their 1:1 default) are gone, because a lock would have kept the guess.
-- Open question for Ayman: whether the yearly Zakat calculation should revalue
+- Open question: whether the yearly Zakat calculation should revalue
   at the Zakat date instead. The backend supports it (`currencyValuation:
   'zakat_date'`); the app doesn't offer it yet.
 
