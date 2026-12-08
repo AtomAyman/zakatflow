@@ -13,8 +13,8 @@ const NAV = [
     { href: '/#demo', label: 'See it work' },
     { href: '/how-it-works', label: 'How it works' },
     { href: '/#madhabs', label: 'Madhabs' },
-    { href: '/privacy', label: 'Privacy' },
-    { href: '/#faq', label: 'FAQ' },
+    { href: '/help', label: 'Help' },
+    { href: '/about', label: 'About' },
 ];
 
 export function ThemeToggle({ className }: { className?: string }) {

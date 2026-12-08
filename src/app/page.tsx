@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { BRAND } from '@/lib/brand';
 import { SiteHeader } from '@/components/marketing/SiteHeader';
 import { SiteFooter } from '@/components/marketing/SiteFooter';
+import { CookieNotice } from '@/components/marketing/CookieNotice';
 import { SignedInRedirect } from '@/components/marketing/SignInButton';
 import { Landing } from '@/components/marketing/Landing';
 import { FAQ_ITEMS } from '@/components/marketing/faq';
@@ -46,6 +47,7 @@ export default function LandingPage() {
                 <Landing />
             </main>
             <SiteFooter />
+            <CookieNotice />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
         </>
     );

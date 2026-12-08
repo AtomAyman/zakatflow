@@ -9,6 +9,7 @@ const COLS = [
             { href: '/try', label: 'Try it without signing up' },
             { href: '/#demo', label: 'See it work' },
             { href: '/how-it-works', label: 'How it works' },
+            { href: '/help', label: 'Help' },
         ],
     },
     {
@@ -20,10 +21,19 @@ const COLS = [
         ],
     },
     {
-        title: 'Trust',
+        title: 'Company',
         links: [
-            { href: '/privacy', label: 'Privacy' },
-            { href: '/#privacy', label: 'Where your data lives' },
+            { href: '/about', label: 'About' },
+            { href: '/newsroom', label: 'Newsroom' },
+            { href: '/contact', label: 'Contact' },
+        ],
+    },
+    {
+        title: 'Legal',
+        links: [
+            { href: '/privacy', label: 'Privacy policy' },
+            { href: '/terms', label: 'Terms of service' },
+            { href: '/cookies', label: 'Cookie policy' },
         ],
     },
 ];
@@ -31,7 +41,7 @@ const COLS = [
 export function SiteFooter() {
     return (
         <footer className="mk-site border-t border-border bg-card">
-            <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_2fr]">
+            <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 lg:grid-cols-[1fr_2fr]">
                 <div>
                     <Logo variant="lockup" size={32} />
                     <p className="mt-5 font-display text-[1.75rem] leading-tight text-foreground">
@@ -39,7 +49,7 @@ export function SiteFooter() {
                     </p>
                     <p className="mt-2 max-w-[38ch] text-[15px] text-muted-foreground">{BRAND.promise}</p>
                 </div>
-                <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">
+                <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
                     {COLS.map((c) => (
                         <div key={c.title}>
                             <p className="text-label font-semibold uppercase text-muted-foreground">{c.title}</p>
