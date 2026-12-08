@@ -22,6 +22,7 @@ import Logo from '@/components/Logo';
 import { useTheme } from 'next-themes';
 import { withModuleNavItems, type NavItem } from '@/lib/modules/registry';
 import SyncStatus from '@/components/SyncStatus';
+import PersonSwitcher from '@/components/PersonSwitcher';
 import { useZakatStore } from '@/lib/store';
 import { BRAND } from '@/lib/brand';
 import { cn } from '@/lib/utils';
@@ -122,6 +123,8 @@ export default function Sidebar() {
                     )}
                 </div>
             </div>
+
+            <PersonSwitcher />
 
             <nav className="flex-1 px-4 py-6 overflow-y-auto" aria-label="Main menu">
                 <div className="space-y-1">

@@ -3,6 +3,8 @@
 import { useState } from 'react';
 import { describeLock, effectiveRates, itemToBase } from '@/lib/zakat-data/currency';
 import { useZakatStore } from '@/lib/store';
+import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
+import { ownershipFraction, resolveRules } from '@/lib/zakat-engine';
 import {
     Plus,
     Trash2,
@@ -89,6 +91,7 @@ export default function LiabilitiesPage() {
     const [newMonthly, setNewMonthly] = useState('');
     const [newCurrency, setNewCurrency] = useState(settings.baseCurrency);
     const [newIsImmediate, setNewIsImmediate] = useState(false);
+    const [joint, setJoint] = useState<JointOwnershipValue>(EMPTY_JOINT_OWNERSHIP);
 
     const formatCurrency = (n: number) =>
         new Intl.NumberFormat('en-US', {
@@ -110,6 +113,7 @@ export default function LiabilitiesPage() {
         setNewTotal('');
         setNewMonthly('');
         setNewIsImmediate(false);
+        setJoint(EMPTY_JOINT_OWNERSHIP);
     };
 
     const openFormForTab = () => {
@@ -128,6 +132,7 @@ export default function LiabilitiesPage() {
         setNewMonthly(liability.monthlyPayment.toString());
         setNewCurrency(liability.currency);
         setNewIsImmediate(liability.isImmediate || false);
+        setJoint(jointOwnershipFrom(liability));
         setShowForm(true);
     };
 
@@ -141,6 +146,7 @@ export default function LiabilitiesPage() {
             totalAmount: Number(newTotal) || 0,
             monthlyPayment: Number(newMonthly) || 0,
             isImmediate: newIsImmediate,
+            ...jointOwnershipFields(joint, false),
         };
 
         addLiability(liability);
@@ -160,6 +166,7 @@ export default function LiabilitiesPage() {
             totalAmount: Number(newTotal) || 0,
             monthlyPayment: Number(newMonthly) || 0,
             isImmediate: newIsImmediate,
+            ...jointOwnershipFields(joint, false),
         };
 
         updateLiability(liability);
@@ -184,9 +191,9 @@ export default function LiabilitiesPage() {
         return acc;
     }, {} as Record<LiabilityTab, number>);
 
-    // Each debt in the home currency, at the rate locked when it was entered.
+    // Each debt in the home currency, at the rate locked when it was entered; your share of joint debts only.
     const rates = effectiveRates(prices.exchangeRates, settings.fxRates, settings.baseCurrency);
-    const inBase = (amount: number, l: Liability) => itemToBase(amount, l, settings.baseCurrency, rates);
+    const inBase = (amount: number, l: Liability) => itemToBase(amount, l, settings.baseCurrency, rates) * ownershipFraction(l);
     const tabTotal = filteredLiabilities.reduce((s, l) => s + inBase(l.totalAmount, l), 0);
     const totalDebt = yearLiabilities.reduce((s, l) => s + inBase(l.totalAmount, l), 0);
     const totalMonthly = yearLiabilities.reduce((s, l) => s + inBase(l.monthlyPayment, l), 0);
@@ -250,8 +257,8 @@ export default function LiabilitiesPage() {
                     </div>
                     <div>
                         <p className="text-sm font-medium text-foreground">
-                            <strong className="text-blue-600 dark:text-blue-500">{settings.madhab} school:</strong>{' '}
-                            {settings.madhab === 'Hanafi'
+                            <strong className="text-blue-600 dark:text-blue-500">{settings.debtRule ? 'Your setting' : `${settings.madhab} school`}:</strong>{' '}
+                            {resolveRules(settings).debtRule === 'Twelve_Months'
                                 ? 'Deducting 12 months of payments for long-term debts + full amount of immediate debts.'
                                 : 'Only immediately due debts are deductible from your zakatable wealth.'}
                         </p>
@@ -333,6 +340,11 @@ export default function LiabilitiesPage() {
                                         <p className="text-sm font-semibold text-foreground truncate">
                                             {liability.currency} {liability.totalAmount.toLocaleString()}
                                         </p>
+                                        {liability.ownership === 'Joint' && (
+                                            <p className="text-[11px] text-teal-700 dark:text-teal-400 mt-0.5">
+                                                Joint · my share {Math.round(ownershipFraction(liability) * 100)}%{liability.coOwnerName ? ` · with ${liability.coOwnerName}` : ''}
+                                            </p>
+                                        )}
                                     </div>
                                     <div>
                                         <p className="text-xs font-medium text-muted-foreground mb-1 uppercase">Monthly</p>
@@ -490,6 +502,9 @@ export default function LiabilitiesPage() {
                                     />
                                 </div>
                             </div>
+
+                            {/* Ownership: only me / joint */}
+                            <JointOwnershipFields value={joint} onChange={setJoint} kind="liability" />
 
                             {/* Immediate toggle */}
                             <div className="flex items-center gap-3 p-4 rounded-lg border border-border bg-secondary/30 mt-2">

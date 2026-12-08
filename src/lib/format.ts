@@ -26,6 +26,7 @@ export const ASSET_TYPE_LABELS: Record<AssetType, string> = {
     Silver: 'Silver',
     Merchandise: 'Business stock',
     Debt_Receivable: 'Money owed to you',
+    Real_Estate: 'Property',
 };
 
 /** The date to look a holding up at: the end of the Zakat year, or today if that's still ahead. */

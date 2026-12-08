@@ -5,7 +5,10 @@ import {
     calculateLiabilityDeduction,
     calculateNisab,
     getZakatRate,
+    ownershipFraction,
+    resolveRules,
 } from './zakat-engine';
+import { applyPreset, departsFromPreset, PRESET_LIST } from './presets';
 import type { Asset, Liability, PriceData, Settings } from './types';
 
 const prices: PriceData = {
@@ -244,5 +247,194 @@ describe('calculateDashboard', () => {
             prices
         );
         expect(result.netZakatableWealth).toBe(0);
+    });
+});
+
+// Gold Nisab in these tests: 87.48 g × $100 = $8,748.
+describe('joint ownership', () => {
+    const dash = (assets: Asset[], liabilities: Liability[] = [], s: Settings = hanafi) =>
+        calculateDashboard(assets, liabilities, s, prices);
+
+    it('treats assets with no ownership set as fully yours', () => {
+        const d = dash([asset({ grossValue: 20_000 })]);
+        expect(d.netZakatableWealth).toBe(20_000);
+        expect(d.onBehalf).toEqual([]);
+    });
+
+    it('counts 50% of a joint asset when no share is entered (the Guide)', () => {
+        const d = dash([asset({ grossValue: 20_000, ownership: 'Joint' })]);
+        expect(d.totalGrossAssets).toBe(10_000);
+        expect(d.netZakatableWealth).toBe(10_000);
+        expect(d.zakatDue).toBeCloseTo(250);
+    });
+
+    it('uses the share entered', () => {
+        const d = dash([asset({ grossValue: 20_000, ownership: 'Joint', ownershipShare: 70 })]);
+        expect(d.netZakatableWealth).toBe(14_000);
+    });
+
+    it('checks Nisab against your share only', () => {
+        // $15,000 in full is above Nisab; your $7,500 half is not.
+        const d = dash([asset({ grossValue: 15_000, ownership: 'Joint' })]);
+        expect(d.isAboveNisab).toBe(false);
+        expect(d.zakatDue).toBe(0);
+    });
+
+    it('applies the share after the per-asset rules (e.g. 30% stock proxy)', () => {
+        const d = dash([asset({
+            type: 'Stock', grossValue: 100_000, stockHoldingType: 'Long_Term',
+            zakatMethod: 'Passive_Proxy', ownership: 'Joint', ownershipShare: 50,
+        })]);
+        expect(d.netZakatableWealth).toBe(15_000);
+    });
+
+    it('clamps shares outside 0-100 and falls back to 50 for bad values', () => {
+        expect(ownershipFraction({ ownership: 'Joint', ownershipShare: 150 })).toBe(1);
+        expect(ownershipFraction({ ownership: 'Joint', ownershipShare: -10 })).toBe(0);
+        expect(ownershipFraction({ ownership: 'Joint', ownershipShare: NaN })).toBe(0.5);
+        expect(ownershipFraction({ ownership: 'Sole', ownershipShare: 30 })).toBe(1);
+    });
+
+    it("adds the co-owner's Zakat as its own line, never toward your Nisab", () => {
+        const d = dash([asset({
+            grossValue: 15_000, ownership: 'Joint', coOwnerName: 'Sara',
+            payForCoOwner: true, coOwnerZakatStatus: 'Due',
+        })]);
+        expect(d.netZakatableWealth).toBe(7_500);
+        expect(d.zakatDue).toBe(0); // your half is below Nisab
+        expect(d.onBehalf).toEqual([
+            { coOwnerName: 'Sara', status: 'Due', zakatableValue: 7_500, amount: 187.5 },
+        ]);
+        expect(d.onBehalfZakatDue).toBeCloseTo(187.5);
+        expect(d.onBehalfOptional).toBe(0);
+    });
+
+    it("shows the co-owner's part as optional when their Zakat isn't confirmed", () => {
+        const d = dash([asset({
+            grossValue: 20_000, ownership: 'Joint', coOwnerName: 'Sara', payForCoOwner: true,
+        })]);
+        expect(d.onBehalf[0].status).toBe('Unsure');
+        expect(d.onBehalfZakatDue).toBe(0);
+        expect(d.onBehalfOptional).toBeCloseTo(250);
+    });
+
+    it('groups several joint assets with the same co-owner', () => {
+        const d = dash([
+            asset({ grossValue: 10_000, ownership: 'Joint', coOwnerName: 'Sara', payForCoOwner: true, coOwnerZakatStatus: 'Due' }),
+            asset({ grossValue: 30_000, ownership: 'Joint', ownershipShare: 75, coOwnerName: 'sara ', payForCoOwner: true, coOwnerZakatStatus: 'Due' }),
+        ]);
+        expect(d.onBehalf).toHaveLength(1);
+        expect(d.onBehalf[0].zakatableValue).toBe(5_000 + 7_500);
+    });
+
+    it('adds no line for a co-owner share that is not Zakatable', () => {
+        const d = dash([asset({
+            type: 'Crypto', cryptoIntent: 'Platform_Token', grossValue: 10_000,
+            ownership: 'Joint', payForCoOwner: true, coOwnerZakatStatus: 'Due',
+        })]);
+        expect(d.onBehalf).toEqual([]);
+    });
+
+    it('deducts only your share of a joint debt', () => {
+        const mortgage = liability({ monthlyPayment: 2_000, totalAmount: 300_000, ownership: 'Joint' });
+        expect(calculateLiabilityDeduction([mortgage], 'Hanafi', 'USD', prices.exchangeRates)).toBe(12_000);
+        const card = liability({ totalAmount: 4_000, isImmediate: true, ownership: 'Joint', ownershipShare: 25 });
+        expect(calculateLiabilityDeduction([card], 'Shafi', 'USD', prices.exchangeRates)).toBe(1_000);
+        const d = dash([asset({ grossValue: 50_000 })], [mortgage]);
+        expect(d.totalLiabilities).toBe(150_000);
+        expect(d.netZakatableWealth).toBe(38_000);
+    });
+});
+
+describe('real estate', () => {
+    it('is Zakatable at full value only when held to sell', () => {
+        expect(net(asset({ type: 'Real_Estate', grossValue: 400_000, isForSale: true }))).toBe(400_000);
+    });
+
+    it('is not Zakatable when kept (home or rental), but still counts as an asset you own', () => {
+        const home = asset({ type: 'Real_Estate', grossValue: 600_000 });
+        expect(net(home)).toBe(0);
+        const d = calculateDashboard([home], [], hanafi, prices);
+        expect(d.totalGrossAssets).toBe(600_000);
+        expect(d.netZakatableWealth).toBe(0);
+    });
+
+    it('applies your share to a joint property held for sale', () => {
+        const d = calculateDashboard(
+            [asset({ type: 'Real_Estate', grossValue: 300_000, isForSale: true, ownership: 'Joint' })],
+            [], hanafi, prices,
+        );
+        expect(d.netZakatableWealth).toBe(150_000);
+        expect(d.assetBreakdown).toEqual([{ type: 'Real_Estate', value: 150_000, color: '#f97316' }]);
+    });
+});
+
+describe('calculation rules', () => {
+    const ira = (o: Partial<Asset> = {}) => asset({
+        type: 'Retirement', retirementType: 'Voluntary', retirementAccountType: 'NonTaxable_Roth',
+        grossValue: 100_000, zakatableAssetPercent: 40, ...o,
+    });
+
+    it('follows the madhab when rules are unset', () => {
+        expect(resolveRules(hanafi)).toEqual({ retirementApproach: 'Yearly', retirementBasis: 'Holdings', jewelryRule: 'Zakatable', debtRule: 'Twelve_Months' });
+        expect(resolveRules(shafi)).toMatchObject({ jewelryRule: 'Exempt', debtRule: 'Due_Now' });
+    });
+
+    it('lets jewelry and debts be set apart from the madhab', () => {
+        const ring = asset({ type: 'Gold', grossValue: 5_000, isJewelry: true, isETF: true });
+        expect(net(ring, { ...hanafi, jewelryRule: 'Exempt' })).toBe(0);
+        expect(net(ring, { ...shafi, jewelryRule: 'Zakatable' })).toBe(5_000);
+        const mortgage = liability({ monthlyPayment: 1_000, totalAmount: 200_000 });
+        const d = calculateDashboard([asset({ grossValue: 50_000 })], [mortgage], { ...hanafi, debtRule: 'Due_Now' }, prices);
+        expect(d.liabilityDeduction).toBe(0);
+    });
+
+    it('retirement basis: holdings (the Guide) vs accessible cash value (AMJA)', () => {
+        expect(net(ira())).toBe(40_000);
+        expect(net(ira(), { ...hanafi, retirementBasis: 'Accessible' })).toBe(100_000);
+    });
+
+    it('approach C: nothing due under penalty-free age, due after', () => {
+        const c: Settings = { ...hanafi, retirementApproach: 'Penalty_Free' };
+        expect(net(ira(), c)).toBe(0);
+        expect(net(ira(), { ...c, isUnderRetirementAge: false })).toBe(40_000);
+    });
+
+    it('approach B: worked out and shown, but not added to Zakat due', () => {
+        const d = calculateDashboard([ira(), asset({ grossValue: 20_000 })], [], { ...hanafi, retirementApproach: 'Deferred' }, prices);
+        expect(d.netZakatableWealth).toBe(20_000);
+        expect(d.zakatDue).toBeCloseTo(500);
+        expect(d.deferredZakat).toBeCloseTo(1_000);
+    });
+
+    it('employer pensions stay exempt under every approach', () => {
+        const pension = ira({ retirementType: 'Mandatory' });
+        for (const retirementApproach of ['Yearly', 'Deferred', 'Penalty_Free'] as const) {
+            expect(net(pension, { ...hanafi, retirementApproach, retirementBasis: 'Accessible' })).toBe(0);
+        }
+    });
+});
+
+describe('presets', () => {
+    it('set only their sourced rules and keep everything else', () => {
+        const s = applyPreset({ ...shafi, nisabStandard: 'Silver' }, 'AMJA');
+        expect(s).toMatchObject({ preset: 'AMJA', retirementApproach: 'Yearly', retirementBasis: 'Accessible', madhab: 'Shafi', nisabStandard: 'Silver' });
+        expect(applyPreset(hanafi, 'Joe_Bradford').retirementApproach).toBe('Penalty_Free');
+    });
+
+    it('notice when the user changes a setting the preset sets', () => {
+        const s = applyPreset(hanafi, 'Joe_Bradford');
+        expect(departsFromPreset(s, 'retirementApproach')).toBe(false);
+        expect(departsFromPreset({ ...s, retirementApproach: 'Yearly' }, 'retirementApproach')).toBe(true);
+        expect(departsFromPreset({ ...s, jewelryRule: 'Exempt' }, 'jewelryRule')).toBe(false);
+    });
+
+    it('every rule has a source, and no setting is both set and left to confirm', () => {
+        for (const p of PRESET_LIST) {
+            for (const r of p.rules) {
+                expect(r.source.label.length).toBeGreaterThan(0);
+                expect(p.toConfirm).not.toContain(r.setting);
+            }
+        }
     });
 });

@@ -21,6 +21,7 @@ import { AlertTriangle, CheckCircle2, Download, FileSpreadsheet, Image as ImageI
 const ASSET_LABELS: Record<AssetType, string> = {
     Cash: 'Cash', Bank: 'Bank account', Stock: 'Stocks', Crypto: 'Crypto', Retirement: 'Retirement',
     Gold: 'Gold', Silver: 'Silver', Merchandise: 'Merchandise', Debt_Receivable: 'Money owed to you',
+    Real_Estate: 'Real estate',
 };
 const LIABILITY_LABELS: Record<LiabilityType, string> = {
     Mortgage: 'Mortgage', Utility_Bills: 'Bills', Medical_Bills: 'Medical bills', Credit_Balance: 'Credit card',

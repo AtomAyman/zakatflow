@@ -25,6 +25,23 @@ interface FakeFile {
     trashed: boolean;
     sheets: FakeSheet[];
     metadata: { metadataId: number; metadataKey: string; metadataValue: string }[];
+    /** Someone else's file shared with the user; undefined = the user's own. */
+    owner?: { displayName: string; emailAddress: string };
+    /** False when shared view-only. */
+    canEdit?: boolean;
+}
+
+/** The Drive metadata the provider asks for. */
+function info(f: FakeFile) {
+    return {
+        id: f.id,
+        name: f.name,
+        mimeType: 'application/vnd.google-apps.spreadsheet',
+        ownedByMe: !f.owner,
+        owners: [f.owner ?? { displayName: 'Me', emailAddress: 'me@example.com' }],
+        capabilities: { canEdit: f.canEdit ?? true },
+        appProperties: f.appProperties,
+    };
 }
 
 let counter = 1000;
@@ -45,6 +62,16 @@ export class FakeGoogle {
             metadata: [],
             sheets: Object.entries(tabs).map(([title, values], index) => this.newSheet(title, index, values)),
         });
+        return id;
+    }
+
+    /** A ZakatFlow sheet someone else owns and shared with the user. */
+    addSharedSpreadsheet(owner: string, opts: { canEdit: boolean; tag?: string; tabs?: Record<string, Cell[][]> }): string {
+        const id = this.addLegacySpreadsheet('Zakat Dashboard', opts.tabs ?? {});
+        const f = this.files.get(id)!;
+        f.owner = { displayName: owner, emailAddress: `${owner.toLowerCase()}@example.com` };
+        f.canEdit = opts.canEdit;
+        if (opts.tag !== undefined) f.appProperties.zakatApp = opts.tag;
         return id;
     }
 
@@ -97,15 +124,18 @@ export class FakeGoogle {
 
             if (!id && method === 'GET') {
                 const q = url.searchParams.get('q') ?? '';
-                const tag = q.match(/key='(\w+)' and value='(\w+)'/);
+                // Several tag clauses joined with "or" match any of them.
+                const tags = [...q.matchAll(/key='(\w+)' and value='(\w+)'/g)];
                 const name = q.match(/name='([^']+)'/);
+                const mineOnly = q.includes("'me' in owners");
                 const files = [...this.files.values()].filter(
                     (f) =>
                         !f.trashed &&
-                        (!tag || f.appProperties[tag[1]] === tag[2]) &&
-                        (!name || f.name === name[1])
+                        (tags.length === 0 || tags.some((t) => f.appProperties[t[1]] === t[2])) &&
+                        (!name || f.name === name[1]) &&
+                        (!mineOnly || !f.owner)
                 );
-                return { files: files.map((f) => ({ id: f.id })) };
+                return { files: files.map(info) };
             }
             if (!id && method === 'POST') {
                 const newId = `file_${nextId()}`;
@@ -117,7 +147,12 @@ export class FakeGoogle {
                     metadata: [],
                     sheets: [this.newSheet('Sheet1', 0)],
                 });
-                return { id: newId };
+                return info(this.files.get(newId)!);
+            }
+            if (id && !copy && method === 'GET') {
+                const f = this.files.get(id);
+                if (!f || f.trashed) throw Object.assign(new Error('File not found'), { status: 404 });
+                return info(f);
             }
             if (id && copy) {
                 const source = this.file(id);
@@ -146,6 +181,9 @@ export class FakeGoogle {
         const file = this.file(m[1]);
         const action = m[2];
         const isValues = path.includes('/values');
+        if (method !== 'GET' && file.canEdit === false) {
+            throw Object.assign(new Error('The caller does not have permission'), { status: 403 });
+        }
 
         if (!action && method === 'GET') {
             return {

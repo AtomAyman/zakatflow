@@ -19,7 +19,8 @@ export type AssetType =
   | 'Gold'
   | 'Silver'
   | 'Merchandise'
-  | 'Debt_Receivable';
+  | 'Debt_Receivable'
+  | 'Real_Estate';
 
 export type StockHoldingType = 'Short_Term' | 'Long_Term';
 export type RetirementType = 'Mandatory' | 'Voluntary';
@@ -50,8 +51,25 @@ export type LiabilityType =
 
 // ─── Settings ─────────────────────────────────────────────
 
+// ─── Calculation rules ────────────────────────────────────
+// Each rule can be set on its own. Unset means "follow my madhab" (jewelry,
+// debts) or the Guide's default (retirement). Presets set several at once.
+
+/** When retirement Zakat is due (methodology/accounts.md §2: A, B, C). */
+export type RetirementApproach = 'Yearly' | 'Deferred' | 'Penalty_Free';
+/** What retirement Zakat is paid on. */
+export type RetirementBasis = 'Holdings' | 'Accessible';
+export type JewelryRule = 'Zakatable' | 'Exempt';
+export type DebtRule = 'Twelve_Months' | 'Due_Now';
+export type PresetId = 'AMJA' | 'Joe_Bradford';
+
 export interface Settings {
   madhab: Madhab;
+  retirementApproach?: RetirementApproach; // default Yearly (the Guide)
+  retirementBasis?: RetirementBasis;       // default Holdings (the Guide)
+  jewelryRule?: JewelryRule;               // default from madhab
+  debtRule?: DebtRule;                     // default from madhab
+  preset?: PresetId;                       // the scholar/body the user follows
   nisabStandard: NisabStandard;
   calculationBasis: CalcBasis;
   baseCurrency: string; // any currency code
@@ -86,7 +104,25 @@ export const DEFAULT_SETTINGS: Settings = {
 
 // ─── Assets ───────────────────────────────────────────────
 
-export interface Asset {
+// ─── Joint ownership ──────────────────────────────────────
+// Zakat follows ownership, not the name on the account (the Guide): each
+// co-owner owes on their own share, against their own Nisab. When the split
+// can't be told apart, the Guide uses 50/50.
+
+export type Ownership = 'Sole' | 'Joint';
+
+/** Whether the co-owner has Zakat due this year (their own wealth reaches Nisab). */
+export type CoOwnerZakatStatus = 'Due' | 'Not_Due' | 'Unsure';
+
+export const DEFAULT_JOINT_SHARE = 50;
+
+export interface JointOwnership {
+  ownership?: Ownership;      // default 'Sole'
+  ownershipShare?: number;    // your share, 0-100, when Joint (default 50)
+  coOwnerName?: string;
+}
+
+export interface Asset extends JointOwnership {
   id: string;
   zakatYear: string;          // e.g. "2025" — which Zakat year this asset belongs to
   type: AssetType;
@@ -121,6 +157,10 @@ export interface Asset {
   // Crypto-specific
   cryptoIntent?: CryptoIntent;
 
+  // Real estate: Zakatable only when held to sell. A home or rental isn't;
+  // saved rent is already counted in cash and bank balances.
+  isForSale?: boolean;
+
   // Debt receivable
   debtStrength?: 'Strong' | 'Weak' | 'Intermediate';
 
@@ -135,6 +175,10 @@ export interface Asset {
   lockedRateSource?: string;  // 'Published rate' | 'Market rate' | 'Your rate'
   lockedRateOfficial?: boolean;
   lockedRateNote?: string;    // e.g. "GBP 1 = CAD 1.7857 (European Central Bank reference rate, 2026-12-02)"
+  // Joint accounts: you also pay the co-owner's Zakat on their share,
+  // with their permission. Never counted toward your own Nisab.
+  payForCoOwner?: boolean;
+  coOwnerZakatStatus?: CoOwnerZakatStatus;
 
   // Computed (in base currency)
   deductibleTaxPenalty: number;
@@ -143,7 +187,7 @@ export interface Asset {
 
 // ─── Liabilities ──────────────────────────────────────────
 
-export interface Liability {
+export interface Liability extends JointOwnership {
   id: string;
   zakatYear: string;          // e.g. "2025"
   type: LiabilityType;
@@ -233,6 +277,13 @@ export interface HistoryEntry {
 
 // ─── Dashboard Summary ───────────────────────────────────
 
+export interface OnBehalfLine {
+  coOwnerName: string;
+  status: CoOwnerZakatStatus;
+  zakatableValue: number;      // their share, base currency
+  amount: number;              // zakatableValue × Zakat rate
+}
+
 export interface DashboardSummary {
   totalGrossAssets: number;
   totalDeductions: number;
@@ -245,7 +296,13 @@ export interface DashboardSummary {
   nisabThreshold: number;
   isAboveNisab: boolean;
   zakatRate: number;
-  zakatDue: number;
+  zakatDue: number;            // your own Zakat only
+  /** Retirement Zakat worked out this year but paid on access (approach B). Not in zakatDue. */
+  deferredZakat: number;
+  /** Zakat you pay for co-owners of joint accounts, one line per co-owner. */
+  onBehalf: OnBehalfLine[];
+  onBehalfZakatDue: number;    // lines whose co-owner has Zakat due
+  onBehalfOptional: number;    // lines marked Not_Due/Unsure: optional giving
   assetBreakdown: { type: AssetType; value: number; color: string }[];
   /**
    * Long-term holdings whose Zakatable share isn't known yet. They count as 0

@@ -21,6 +21,7 @@ import {
 import {
     type ChangeOp,
     type LoadResult,
+    type Person,
     type RepairReport,
     type StorageProvider,
     type SummaryPayload,
@@ -58,6 +59,10 @@ const FILE_TITLE = 'Zakat Dashboard';
 const LEGACY_TITLES = ['My_Zakat_Dashboard'];
 /** Drive appProperties tag, so the sheet is found even if the user renames it. */
 const APP_TAG_KEY = 'zakatApp';
+
+/** appProperties key holding a managed person's name (on 'person' sheets). */
+const PERSON_NAME_KEY = 'zakatAppPerson';
+const MAX_PERSON_NAME = 60;
 
 const BACKUP_INTERVAL_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -122,6 +127,36 @@ interface LayoutResult extends SpreadsheetState {
     report: RepairReport;
 }
 
+const DRIVE_INFO_FIELDS = 'id,name,ownedByMe,owners(displayName,emailAddress),capabilities(canEdit),appProperties,mimeType';
+
+interface DriveFileInfo {
+    id: string;
+    name: string;
+    ownedByMe?: boolean;
+    owners?: { displayName?: string; emailAddress?: string }[];
+    capabilities?: { canEdit?: boolean };
+    appProperties?: Record<string, string>;
+    mimeType?: string;
+}
+
+/** Who a Zakat sheet belongs to, or null if it isn't one. */
+export function toPerson(f: DriveFileInfo): Person | null {
+    if (f.mimeType && f.mimeType !== SPREADSHEET_MIME) return null;
+    const tag = f.appProperties?.[APP_TAG_KEY];
+    const legacyTitle = f.name === FILE_TITLE || LEGACY_TITLES.includes(f.name);
+    if (tag !== 'primary' && tag !== 'person' && !(legacyTitle && !tag)) return null;
+
+    const owner = f.owners?.[0];
+    const canEdit = f.capabilities?.canEdit ?? false;
+    if (tag === 'person') {
+        const name = f.appProperties?.[PERSON_NAME_KEY] || f.name;
+        return { fileId: f.id, kind: f.ownedByMe ? 'managed' : 'shared', name, canEdit, ownerEmail: owner?.emailAddress };
+    }
+    if (f.ownedByMe) return { fileId: f.id, kind: 'me', name: 'Me', canEdit: true };
+    const name = owner?.displayName || owner?.emailAddress || f.name;
+    return { fileId: f.id, kind: 'shared', name, canEdit, ownerEmail: owner?.emailAddress };
+}
+
 export class GoogleSheetsProvider implements StorageProvider {
     constructor(private readonly token: string) {}
 
@@ -138,7 +173,9 @@ export class GoogleSheetsProvider implements StorageProvider {
     }
 
     private async findPrimary(): Promise<string | null> {
-        const base = `mimeType='${SPREADSHEET_MIME}' and trashed=false`;
+        // 'me' in owners: a sheet someone shared (and the user opened) is
+        // tagged 'primary' by its owner's copy of the app; it isn't ours.
+        const base = `mimeType='${SPREADSHEET_MIME}' and trashed=false and 'me' in owners`;
         const tagged = await this.listFiles(
             `${base} and appProperties has { key='${APP_TAG_KEY}' and value='primary' }`
         );
@@ -225,7 +262,7 @@ export class GoogleSheetsProvider implements StorageProvider {
      * Read the whole file and bring it up to the current layout if needed.
      * When nothing needs fixing this costs two API calls (metadata + values).
      */
-    private async ensureLayout(id: string, opts: { force?: boolean; created?: boolean } = {}): Promise<LayoutResult> {
+    private async ensureLayout(id: string, opts: { force?: boolean; created?: boolean; readOnly?: boolean } = {}): Promise<LayoutResult> {
         const state = await this.getState(id);
         const values = await this.readTabs(id, DATA_TABS, state.sheets);
 
@@ -252,10 +289,14 @@ export class GoogleSheetsProvider implements StorageProvider {
             rowsFixed > 0 ||
             plans.some((p) => !hasAllColumns(p.tab, p.headerRow) || hasLegacyHeaders(p.tab, p.headerRow));
 
-        if (!needsUpgrade) {
+        // A sheet shared view-only is read as it is, never written.
+        if (!needsUpgrade || opts.readOnly) {
             const tabs: Partial<Record<EntityName, TabState>> = {};
             for (const p of plans) {
-                tabs[p.tab.entity] = { sheetId: state.sheets[p.tab.title].sheetId, map: p.map, rows: p.rawRows };
+                const meta = state.sheets[p.tab.title];
+                // Read-only sheets may lack a tab we'd normally add: read it as empty.
+                if (!meta) continue;
+                tabs[p.tab.entity] = { sheetId: meta.sheetId, map: p.map, rows: p.rawRows };
             }
             return { ...state, tabs, upgraded: false, report: { tabsCreated: [], columnsAdded: [], rowsFixed: 0 } };
         }
@@ -389,7 +430,9 @@ export class GoogleSheetsProvider implements StorageProvider {
 
     // ── StorageProvider ──
 
-    async load(): Promise<LoadResult> {
+    async load(fileId?: string): Promise<LoadResult> {
+        if (fileId) return this.loadOther(fileId);
+
         let id = await this.findPrimary();
         let created = false;
         if (!id) {
@@ -411,7 +454,70 @@ export class GoogleSheetsProvider implements StorageProvider {
             },
             data: toUserData(layout.tabs),
             summaryStale: layout.upgraded,
+            person: { kind: 'me', name: 'Me', canEdit: true },
         };
+    }
+
+    /** Open a sheet that isn't the user's own: someone they manage, or one shared with them. */
+    private async loadOther(fileId: string): Promise<LoadResult> {
+        const file = await this.getFileInfo(fileId);
+        const person = toPerson(file);
+        if (!person) {
+            throw new StorageError('INVALID', 'That spreadsheet is not a ZakatFlow sheet.');
+        }
+        const layout = await this.ensureLayout(fileId, { readOnly: !person.canEdit });
+        return {
+            file: {
+                id: fileId,
+                url: layout.url || `https://docs.google.com/spreadsheets/d/${fileId}`,
+                providerName: 'Google Sheets',
+            },
+            data: toUserData(layout.tabs),
+            summaryStale: layout.upgraded,
+            person: { kind: person.kind, name: person.name, canEdit: person.canEdit },
+        };
+    }
+
+    private async getFileInfo(fileId: string): Promise<DriveFileInfo> {
+        return this.call(`${DRIVE_API}/${encodeURIComponent(fileId)}?fields=${encodeURIComponent(DRIVE_INFO_FIELDS)}`);
+    }
+
+    /** Everyone whose Zakat this user can open: themselves, people they manage, sheets shared with them. */
+    async listPeople(): Promise<Person[]> {
+        const q = `mimeType='${SPREADSHEET_MIME}' and trashed=false and (` +
+            `appProperties has { key='${APP_TAG_KEY}' and value='primary' } or ` +
+            `appProperties has { key='${APP_TAG_KEY}' and value='person' })`;
+        const params = new URLSearchParams({ q, orderBy: 'name', fields: `files(${DRIVE_INFO_FIELDS})`, pageSize: '50' });
+        const data = await this.call(`${DRIVE_API}?${params}`);
+        const people = ((data?.files ?? []) as DriveFileInfo[])
+            .map(toPerson)
+            .filter((p): p is Person => !!p && p.kind !== 'me');
+        return people;
+    }
+
+    /** A new sheet for someone this user manages (e.g. a parent who doesn't use the app). */
+    async createPerson(name: string): Promise<Person> {
+        const clean = name.trim().slice(0, MAX_PERSON_NAME);
+        if (!clean) throw new StorageError('INVALID', 'Please enter a name.');
+        const created = await this.call(`${DRIVE_API}?fields=${encodeURIComponent(DRIVE_INFO_FIELDS)}`, {
+            method: 'POST',
+            body: JSON.stringify({
+                name: `${FILE_TITLE} – ${clean}`,
+                mimeType: SPREADSHEET_MIME,
+                appProperties: { [APP_TAG_KEY]: 'person', [PERSON_NAME_KEY]: clean },
+            }),
+        });
+        await this.ensureLayout(created.id, { force: true, created: true });
+        return toPerson(created as DriveFileInfo)!;
+    }
+
+    /** Check a sheet the user just picked in Google's file picker. */
+    async checkPicked(fileId: string): Promise<Person> {
+        const person = toPerson(await this.getFileInfo(fileId));
+        if (!person || person.kind === 'me') {
+            throw new StorageError('INVALID', person ? 'That is your own sheet.' : 'That spreadsheet is not a ZakatFlow sheet.');
+        }
+        return person;
     }
 
     async applyChanges(fileId: string, ops: ChangeOp[], summary?: SummaryPayload): Promise<void> {

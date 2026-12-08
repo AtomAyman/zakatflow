@@ -23,7 +23,8 @@ import type {
 import { DEFAULT_SETTINGS } from '../types';
 
 /** Bump when the layout changes; older sheets are upgraded on next load. */
-export const SCHEMA_VERSION = 4;
+/** v5 = v4 (onboarding, rate locks, filings) + v3 from the rules branch (ownership, calculation rules). */
+export const SCHEMA_VERSION = 5;
 
 export type ColumnType = 'string' | 'number' | 'money' | 'percent' | 'year' | 'boolean' | 'enum' | 'date';
 
@@ -70,6 +71,7 @@ export const ASSET_TYPE_OPTIONS = opts([
     ['Silver', 'Silver'],
     ['Merchandise', 'Business Inventory'],
     ['Debt_Receivable', 'Money Owed to You'],
+    ['Real_Estate', 'Real Estate'],
 ]);
 
 const ZAKAT_METHOD_OPTIONS = opts([
@@ -114,6 +116,50 @@ const WEIGHT_UNIT_OPTIONS = opts([
     ['troy_oz', 'Troy oz'],
     ['tola', 'Tola'],
 ]);
+
+const RETIREMENT_APPROACH_OPTIONS = opts([
+    ['Yearly', 'Pay yearly'],
+    ['Deferred', 'Note yearly, pay on access'],
+    ['Penalty_Free', 'Not due until penalty-free'],
+]);
+
+const RETIREMENT_BASIS_OPTIONS = opts([
+    ['Holdings', 'Zakatable holdings'],
+    ['Accessible', 'Accessible cash value'],
+]);
+
+const JEWELRY_RULE_OPTIONS = opts([
+    ['Zakatable', 'Zakatable'],
+    ['Exempt', 'Exempt if worn'],
+]);
+
+const DEBT_RULE_OPTIONS = opts([
+    ['Twelve_Months', '12 months of payments'],
+    ['Due_Now', 'Only debts due now'],
+]);
+
+const PRESET_OPTIONS = opts([
+    ['AMJA', 'AMJA'],
+    ['Joe_Bradford', 'Sh. Joe Bradford'],
+]);
+
+const OWNERSHIP_OPTIONS = opts([
+    ['Sole', 'Mine'],
+    ['Joint', 'Joint'],
+]);
+
+const CO_OWNER_ZAKAT_OPTIONS = opts([
+    ['Due', 'Yes, Zakat is due'],
+    ['Not_Due', 'No Zakat due'],
+    ['Unsure', 'Not sure'],
+]);
+
+/** Joint ownership columns, shared by Assets and Liabilities (schema v3). */
+const OWNERSHIP_COLUMNS: Column[] = [
+    { key: 'ownership', header: 'Ownership', type: 'enum', options: OWNERSHIP_OPTIONS },
+    { key: 'ownershipShare', header: 'My Share %', type: 'percent' },
+    { key: 'coOwnerName', header: 'Co-owner', type: 'string' },
+];
 
 export const LIABILITY_TYPE_OPTIONS = opts([
     ['Mortgage', 'Mortgage'],
@@ -210,6 +256,12 @@ export const SETTINGS_TAB: TabSchema = {
         { key: 'setupCompletedAt', header: 'Setup Completed', type: 'date' },
         // e.g. "PKR=0.0049; EGP=0.028": the user's own rates, base-currency value of one unit.
         { key: 'fxRates', header: 'My Exchange Rates', type: 'string' },
+        // v3: calculation rules (blank = follow madhab / the Guide)
+        { key: 'preset', header: 'Following', type: 'enum', options: PRESET_OPTIONS },
+        { key: 'retirementApproach', header: 'Retirement: When', type: 'enum', options: RETIREMENT_APPROACH_OPTIONS },
+        { key: 'retirementBasis', header: 'Retirement: On What', type: 'enum', options: RETIREMENT_BASIS_OPTIONS },
+        { key: 'jewelryRule', header: 'Worn Jewelry', type: 'enum', options: JEWELRY_RULE_OPTIONS },
+        { key: 'debtRule', header: 'Debts Deducted', type: 'enum', options: DEBT_RULE_OPTIONS },
     ],
 };
 
@@ -253,6 +305,10 @@ export const ASSETS_TAB: TabSchema = {
         { key: 'lockedRateSource', header: 'Rate Source', type: 'string' },
         { key: 'lockedRateOfficial', header: 'Official Rate', type: 'boolean' },
         { key: 'lockedRateNote', header: 'Rate Note', type: 'string' },
+        { key: 'isForSale', header: 'For Sale', type: 'boolean' },
+        ...OWNERSHIP_COLUMNS,
+        { key: 'payForCoOwner', header: "I Pay Co-owner's Zakat", type: 'boolean' },
+        { key: 'coOwnerZakatStatus', header: 'Co-owner Has Zakat Due', type: 'enum', options: CO_OWNER_ZAKAT_OPTIONS },
     ],
 };
 
@@ -276,6 +332,7 @@ export const LIABILITIES_TAB: TabSchema = {
         { key: 'lockedRateSource', header: 'Rate Source', type: 'string' },
         { key: 'lockedRateOfficial', header: 'Official Rate', type: 'boolean' },
         { key: 'lockedRateNote', header: 'Rate Note', type: 'string' },
+        ...OWNERSHIP_COLUMNS,
     ],
 };
 
@@ -516,6 +573,11 @@ export function toSettings(record: Record<string, unknown> | undefined): Setting
         ownedCategories: r.ownedCategories as string | undefined,
         setupCompletedAt: r.setupCompletedAt as string | undefined,
         fxRates: r.fxRates as string | undefined,
+        preset: r.preset as Settings['preset'],
+        retirementApproach: r.retirementApproach as Settings['retirementApproach'],
+        retirementBasis: r.retirementBasis as Settings['retirementBasis'],
+        jewelryRule: r.jewelryRule as Settings['jewelryRule'],
+        debtRule: r.debtRule as Settings['debtRule'],
     };
 }
 
@@ -534,6 +596,8 @@ export function toAsset(r: Record<string, unknown>): Asset {
         isETF: (r.isETF as boolean) ?? false,
         deductibleTaxPenalty: (r.deductibleTaxPenalty as number) ?? 0,
         netZakatableValue: (r.netZakatableValue as number) ?? 0,
+        ownership: (r.ownership as Asset['ownership']) ?? 'Sole',
+        payForCoOwner: (r.payForCoOwner as boolean) ?? false,
     };
 }
 
@@ -553,6 +617,9 @@ export function toLiability(r: Record<string, unknown>): Liability {
         lockedRateSource: r.lockedRateSource as string | undefined,
         lockedRateOfficial: r.lockedRateOfficial as boolean | undefined,
         lockedRateNote: r.lockedRateNote as string | undefined,
+        ownership: (r.ownership as Liability['ownership']) ?? 'Sole',
+        ownershipShare: r.ownershipShare as number | undefined,
+        coOwnerName: r.coOwnerName as string | undefined,
     };
 }
 
