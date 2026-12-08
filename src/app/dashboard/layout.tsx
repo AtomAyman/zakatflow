@@ -19,6 +19,9 @@ export default function DashboardLayout({
     const loadError = useZakatStore((s) => s.loadError);
     const syncStatus = useZakatStore((s) => s.syncStatus);
     const loadData = useZakatStore((s) => s.loadData);
+    const activeFileId = useZakatStore((s) => s.activeFileId);
+    const person = useZakatStore((s) => s.person);
+    const switchPerson = useZakatStore((s) => s.switchPerson);
 
     useEffect(() => {
         if (status === 'unauthenticated') {
@@ -63,7 +66,7 @@ export default function DashboardLayout({
                         <Logo size={56} />
                     </div>
                     <p className="text-sm font-medium text-muted-foreground">
-                        {loadStatus === 'loading' ? 'Opening your spreadsheet…' : 'Loading…'}
+                        {loadStatus === 'loading' ? (activeFileId ? 'Opening their spreadsheet…' : 'Opening your spreadsheet…') : 'Loading…'}
                     </p>
                 </div>
             </div>
@@ -88,6 +91,11 @@ export default function DashboardLayout({
                     >
                         {reauth ? 'Reconnect Google' : 'Try again'}
                     </button>
+                    {activeFileId && !reauth && (
+                        <button onClick={() => switchPerson(null)} className="block mx-auto text-sm text-emerald-700 dark:text-emerald-400 hover:underline">
+                            Back to my Zakat
+                        </button>
+                    )}
                 </div>
             </div>
         );
@@ -98,6 +106,15 @@ export default function DashboardLayout({
             <Sidebar />
             <main className="lg:ml-72 min-h-screen">
                 <SyncBanner />
+                {activeFileId && person && (
+                    <div className="mx-6 lg:mx-8 mt-16 lg:mt-6 -mb-10 lg:-mb-2 rounded-xl border border-teal-500/30 bg-teal-500/10 px-4 py-2.5 text-sm text-teal-900 dark:text-teal-200 flex items-center justify-between gap-3 flex-wrap">
+                        <span>
+                            Viewing <strong>{person.name}</strong>&rsquo;s Zakat
+                            {person.canEdit ? '. Changes save to their sheet.' : ' (view only: changes aren’t saved).'}
+                        </span>
+                        <button onClick={() => switchPerson(null)} className="text-xs font-semibold underline">Back to my Zakat</button>
+                    </div>
+                )}
                 <div className="p-6 lg:p-8 pt-16 lg:pt-8">{children}</div>
             </main>
         </div>

@@ -225,3 +225,70 @@ describe('backups', () => {
         expect((await provider.load()).file.id).toBe(file.id);
     });
 });
+
+describe('other people’s sheets', () => {
+    const sharedTabs = {
+        Settings: [['Madhab', 'Nisab_Standard', 'Calculation_Basis', 'Base_Currency'], ['Hanafi', 'Gold', 'Hijri', 'USD']],
+        Assets: [
+            ['ID', 'Zakat_Year', 'Type', 'Name', 'Currency', 'Gross_Value', 'Zakat_Method', 'Valuation_Percent', 'Is_Jewelry'],
+            ['s1', '2026', 'Bank', 'Sara savings', 'USD', 12000, 'Market', 100, 'false'],
+        ],
+    };
+
+    it('never mistakes a sheet shared with the user for their own', async () => {
+        google.addSharedSpreadsheet('Sara', { canEdit: true, tag: 'primary', tabs: sharedTabs });
+        const mine = await provider.load();
+        expect(mine.person).toEqual({ kind: 'me', name: 'Me', canEdit: true });
+        expect(mine.data.assets).toEqual([]);
+        expect(google.files.get(mine.file.id)!.owner).toBeUndefined();
+    });
+
+    it('lists shared and managed people, not the user', async () => {
+        await provider.load();
+        google.addSharedSpreadsheet('Sara', { canEdit: false, tag: 'primary' });
+        await provider.createPerson('Mum');
+        const people = await provider.listPeople();
+        expect(people.map((p) => [p.kind, p.name, p.canEdit]).sort()).toEqual([
+            ['managed', 'Mum', true],
+            ['shared', 'Sara', false],
+        ]);
+    });
+
+    it('opens a shared editable sheet and saves to it', async () => {
+        const id = google.addSharedSpreadsheet('Sara', { canEdit: true, tag: 'primary', tabs: sharedTabs });
+        const loaded = await provider.load(id);
+        expect(loaded.person).toEqual({ kind: 'shared', name: 'Sara', canEdit: true });
+        expect(loaded.data.assets.map((a) => a.name)).toEqual(['Sara savings']);
+        await provider.applyChanges(id, [{ entity: 'assets', action: 'upsert', record: asset('n1', { name: 'Gold coin' }) }]);
+        expect((await provider.load(id)).data.assets.map((a) => a.name).sort()).toEqual(['Gold coin', 'Sara savings']);
+    });
+
+    it('reads a view-only sheet without writing anything, even when it needs upgrading', async () => {
+        const id = google.addSharedSpreadsheet('Sara', { canEdit: false, tag: 'primary', tabs: sharedTabs });
+        const before = google.calls.length;
+        const loaded = await provider.load(id);
+        expect(loaded.person.canEdit).toBe(false);
+        expect(loaded.data.assets.map((a) => a.name)).toEqual(['Sara savings']);
+        expect(loaded.data.settings.madhab).toBe('Hanafi');
+        const writes = google.calls.slice(before).filter((c) => !c.startsWith('GET'));
+        expect(writes).toEqual([]);
+    });
+
+    it('refuses a spreadsheet that is not a ZakatFlow sheet', async () => {
+        const id = google.addSharedSpreadsheet('Sara', { canEdit: true });
+        google.files.get(id)!.name = 'Wedding budget';
+        await expect(provider.load(id)).rejects.toMatchObject({ code: 'INVALID' });
+        await expect(provider.checkPicked(id)).rejects.toMatchObject({ code: 'INVALID' });
+        const sheet = google.files.get(id)!.sheets;
+        expect(sheet.map((s) => s.title)).not.toContain('Assets');
+    });
+
+    it('creates a managed person’s sheet with the full layout', async () => {
+        const person = await provider.createPerson('  Mum  ');
+        expect(person).toMatchObject({ kind: 'managed', name: 'Mum', canEdit: true });
+        const loaded = await provider.load(person.fileId);
+        expect(loaded.person.kind).toBe('managed');
+        expect(google.sheet(person.fileId, ASSETS_TAB.title)).toBeDefined();
+        await expect(provider.createPerson('   ')).rejects.toMatchObject({ code: 'INVALID' });
+    });
+});

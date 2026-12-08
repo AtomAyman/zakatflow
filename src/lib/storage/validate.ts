@@ -47,3 +47,8 @@ export function parseChanges(body: unknown): { fileId: string; ops: ChangeOp[]; 
 
     return { fileId, ops: ops as ChangeOp[], summary: parsedSummary };
 }
+
+/** A Drive file ID from the browser, or null if it doesn't look like one. */
+export function parseFileId(value: unknown): string | null {
+    return typeof value === 'string' && /^[\w-]{10,200}$/.test(value) ? value : null;
+}

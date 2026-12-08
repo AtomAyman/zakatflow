@@ -105,9 +105,8 @@ export default function DashboardPage() {
                     title="Zakat Due"
                     value={formatCurrency(dashboard.zakatDue)}
                     subtitle={
-                        dashboard.isAboveNisab
-                            ? '✓ Above Nisab'
-                            : 'Below Nisab — Not due'
+                        (dashboard.isAboveNisab ? '✓ Above Nisab' : 'Below Nisab — Not due') +
+                        (dashboard.onBehalfZakatDue > 0 ? ` · + ${formatCurrency(dashboard.onBehalfZakatDue)} for co-owners` : '')
                     }
                     icon={Coins}
                     accent="emerald"

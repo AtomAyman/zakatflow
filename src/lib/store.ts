@@ -13,7 +13,7 @@ import {
     DEFAULT_PRICES,
 } from './types';
 import { calculateDashboard, calculateAssetNetValue, ownershipFraction } from './zakat-engine';
-import type { ChangeOp, RepairReport, StorageFile, SummaryPayload, UserData, YearSummary } from './storage/types';
+import type { ChangeOp, LoadResult, Person, RepairReport, StorageFile, SummaryPayload, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
 
 /**
@@ -49,6 +49,13 @@ interface ZakatStore {
     pendingChanges: number;
     lastSavedAt: number | null;
 
+    // Whose Zakat is open
+    /** null = the user's own sheet. */
+    activeFileId: string | null;
+    person: LoadResult['person'] | null;
+    /** People this user manages or who shared their sheet (not the user). */
+    people: Person[];
+
     // Local-only setters
     setSettings: (settings: Settings) => void;
     setSelectedYear: (year: string) => void;
@@ -75,6 +82,12 @@ interface ZakatStore {
     // Lifecycle
     /** `background` reloads without showing the full-screen loading state. */
     loadData: (opts?: { background?: boolean }) => Promise<void>;
+    loadPeople: () => Promise<void>;
+    /** Save pending edits, then open someone else's sheet (null = your own). */
+    switchPerson: (fileId: string | null) => Promise<void>;
+    addPerson: (name: string) => Promise<void>;
+    /** After Google's picker: check the sheet, remember it, open it. */
+    openPickedSheet: (fileId: string) => Promise<void>;
     flush: () => Promise<void>;
     retrySync: () => Promise<void>;
     repairFile: () => Promise<RepairReport>;
@@ -117,6 +130,9 @@ const initialState = {
     syncError: null as string | null,
     pendingChanges: 0,
     lastSavedAt: null as number | null,
+    activeFileId: null as string | null,
+    person: null as LoadResult['person'] | null,
+    people: [] as Person[],
 };
 
 // ─── Save queue ───────────────────────────────────────────
@@ -225,6 +241,11 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
     };
 
     const enqueue = (...ops: ChangeOp[]) => {
+        // Shared view-only: never written. The banner explains why.
+        if (get().person?.canEdit === false) {
+            set({ syncStatus: 'error', syncError: 'This sheet is shared with you view-only, so changes aren\u2019t saved.' });
+            return;
+        }
         for (const op of ops) queue.set(changeKey(op), op);
         summaryDirty = true;
         set({ pendingChanges: queue.size });
@@ -357,7 +378,7 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
         loadData: async (opts) => {
             if (!opts?.background) set({ loadStatus: 'loading', loadError: null });
             const [loaded, prices] = await Promise.all([
-                callApi<{ file: StorageFile; data: UserData; summaryStale: boolean }>('/api/storage/load'),
+                callApi<LoadResult>('/api/storage/load', { fileId: get().activeFileId }),
                 fetch('/api/prices').then((r) => r.json()).catch(() => ({})),
             ]);
 
@@ -371,9 +392,10 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 return;
             }
 
-            const { file, data, summaryStale } = loaded.data;
+            const { file, data, summaryStale, person } = loaded.data;
             set({
                 file,
+                person,
                 settings: data.settings,
                 assets: data.assets,
                 liabilities: data.liabilities,
@@ -461,6 +483,50 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
             summaryDirty = true;
             await get().flush();
             return result.data;
+        },
+
+        loadPeople: async () => {
+            try {
+                const res = await fetch('/api/storage/people');
+                const json = await res.json().catch(() => ({}));
+                if (res.ok && Array.isArray(json.data)) set({ people: json.data });
+            } catch {
+                /* the switcher just shows "Me" */
+            }
+        },
+
+        switchPerson: async (fileId) => {
+            if (fileId === get().activeFileId) return;
+            // Never drop edits: save first, and stay put if that fails.
+            await get().flush();
+            if (queue.size > 0) throw new Error('Save your changes first (use Retry), then switch.');
+            set({
+                activeFileId: fileId,
+                person: null,
+                file: null,
+                settings: DEFAULT_SETTINGS,
+                assets: [],
+                liabilities: [],
+                history: [],
+                donations: [],
+                syncStatus: 'idle',
+                syncError: null,
+            });
+            await get().loadData();
+        },
+
+        addPerson: async (name) => {
+            const res = await callApi<Person>('/api/storage/people', { name });
+            if (!res.ok || !res.data) throw new Error(res.error || 'Could not create their sheet.');
+            set((st) => ({ people: [...st.people.filter((p) => p.fileId !== res.data!.fileId), res.data!] }));
+            await get().switchPerson(res.data.fileId);
+        },
+
+        openPickedSheet: async (fileId) => {
+            const res = await callApi<Person>('/api/storage/people/picked', { fileId });
+            if (!res.ok || !res.data) throw new Error(res.error || 'Could not open that sheet.');
+            set((st) => ({ people: [...st.people.filter((p) => p.fileId !== res.data!.fileId), res.data!] }));
+            await get().switchPerson(res.data.fileId);
         },
 
         reset: () => {

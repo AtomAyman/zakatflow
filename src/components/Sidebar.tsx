@@ -22,6 +22,7 @@ import Logo from '@/components/Logo';
 import { useTheme } from 'next-themes';
 import { withModuleNavItems } from '@/lib/modules/registry';
 import SyncStatus from '@/components/SyncStatus';
+import PersonSwitcher from '@/components/PersonSwitcher';
 import { useZakatStore } from '@/lib/store';
 
 const navItems = [
@@ -97,6 +98,8 @@ export default function Sidebar() {
                             )}
                         </div>
                     </div>
+
+                    <PersonSwitcher />
 
                     {/* Navigation */}
                     <nav className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">

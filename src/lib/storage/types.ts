@@ -48,11 +48,23 @@ export interface StorageFile {
     providerName: string;
 }
 
+/** Whose Zakat a sheet holds, from this user's point of view. */
+export interface Person {
+    fileId: string;
+    /** me: the user's own sheet. managed: a sheet they created for someone. shared: someone shared theirs. */
+    kind: 'me' | 'managed' | 'shared';
+    name: string;
+    /** False when shared view-only: the sheet is read, never written. */
+    canEdit: boolean;
+    ownerEmail?: string;
+}
+
 export interface LoadResult {
     file: StorageFile;
     data: UserData;
     /** True when the file was just created or upgraded, so the Summary tab needs filling. */
     summaryStale: boolean;
+    person: Pick<Person, 'kind' | 'name' | 'canEdit'>;
 }
 
 export interface RepairReport {
@@ -67,7 +79,13 @@ export interface RepairReport {
  */
 export interface StorageProvider {
     /** Find (or create) the user's file, upgrade it if needed, and read everything. */
-    load(): Promise<LoadResult>;
+    load(fileId?: string): Promise<LoadResult>;
+    /** Sheets of people this user manages or that were shared with them (not their own). */
+    listPeople(): Promise<Person[]>;
+    /** Create a sheet for someone this user manages. */
+    createPerson(name: string): Promise<Person>;
+    /** Validate a sheet picked in Google's file picker. */
+    checkPicked(fileId: string): Promise<Person>;
     /** Apply a batch of changes and refresh the Summary in as few API calls as possible. */
     applyChanges(fileId: string, ops: ChangeOp[], summary?: SummaryPayload): Promise<void>;
     /** Restore missing tabs/columns, formatting and protection without touching data. */

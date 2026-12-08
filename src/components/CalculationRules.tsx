@@ -110,23 +110,27 @@ export default function CalculationRules({ settings, onChange }: { settings: Set
                     <div className="rounded-xl border border-border bg-secondary/30 p-4 space-y-3 text-xs">
                         <p className="font-semibold text-foreground">{preset.name} sets:</p>
                         <ul className="space-y-2">
-                            {preset.rules.map((r) => (
+                            {preset.rules.map((r, i) => {
+                                // Several rules can come from one ruling: show its quote and link once.
+                                const sameSource = i > 0 && preset.rules[i - 1].source.label === r.source.label && preset.rules[i - 1].source.quote === r.source.quote;
+                                return (
                                 <li key={r.setting}>
                                     <span className="font-medium text-foreground">{SETTING_LABELS[r.setting]}:</span>{' '}
                                     <span className="text-muted-foreground">{r.summary}</span>
-                                    {r.source.quote && (
+                                    {r.source.quote && !sameSource && (
                                         <span className="block text-[11px] italic text-muted-foreground mt-0.5">“{r.source.quote}”</span>
                                     )}
-                                    <span className="block text-[11px] text-muted-foreground mt-0.5">
+                                    {!sameSource && <span className="block text-[11px] text-muted-foreground mt-0.5">
                                         {r.source.url ? (
                                             <a href={r.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 underline">
                                                 {r.source.label} <ExternalLink size={10} />
                                             </a>
                                         ) : r.source.label}
                                         {r.sourceType === 'secondary' && ' · reported by others; please check with the original ruling'}
-                                    </span>
+                                    </span>}
                                 </li>
-                            ))}
+                                );
+                            })}
                         </ul>
                         {preset.toConfirm.length > 0 && (
                             <p className="text-muted-foreground">
