@@ -365,7 +365,7 @@ describe('real estate', () => {
             [], hanafi, prices,
         );
         expect(d.netZakatableWealth).toBe(150_000);
-        expect(d.assetBreakdown).toEqual([{ type: 'Real_Estate', value: 150_000, color: '#f97316' }]);
+        expect(d.assetBreakdown).toEqual([{ type: 'Real_Estate', value: 150_000, color: 'var(--seq-6)' }]);
     });
 });
 
