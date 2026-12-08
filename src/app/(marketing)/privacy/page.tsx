@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { FileWarning } from 'lucide-react';
 import { BRAND } from '@/lib/brand';
-import { Eyebrow } from '@/components/marketing/base';
+import { A, Bullets, DocPage, ToBeConfirmed, type DocSection } from '@/components/marketing/DocPage';
+import { LEGAL, SITE, mailto } from '@/components/marketing/site';
 
 export const metadata: Metadata = {
-    title: 'Privacy',
+    title: 'Privacy policy',
     description: `How ${BRAND.name}, the Zakat calculator and tracker, handles your data: your figures live in your own Google Sheet, we never link to your bank, and we keep no copy of your finances.`,
     alternates: { canonical: '/privacy' },
 };
@@ -15,10 +15,31 @@ const SUMMARY = [
     'The app can open only that spreadsheet (and files you choose to open with it), using Google’s drive.file permission.',
     'We never connect to your bank, brokerage or retirement accounts.',
     'We keep no database of your finances. Your figures pass through our server when you save and are not stored there.',
-    'We don’t sell or share your data, and we don’t show ads.',
+    'We don’t sell or share your data, we don’t show ads, and we don’t use analytics or tracking cookies.',
 ];
 
-const SECTIONS: { h: string; body: React.ReactNode }[] = [
+const L = ({ href, children }: { href: string; children: React.ReactNode }) => (
+    <Link href={href} className="font-semibold text-primary underline-offset-4 hover:underline">
+        {children}
+    </Link>
+);
+
+const SECTIONS: DocSection[] = [
+    {
+        h: 'Who we are',
+        body: (
+            <>
+                <p>
+                    {BRAND.name} is a Zakat calculator and tracker. In this policy, &ldquo;we&rdquo; means{' '}
+                    {LEGAL.entity ?? <ToBeConfirmed what="Legal entity and address" />}, which runs {BRAND.name} and is responsible for the personal
+                    information described here.
+                </p>
+                <p>
+                    Questions about privacy go to <A href={mailto('Privacy question')}>{SITE.email}</A>.
+                </p>
+            </>
+        ),
+    },
     {
         h: 'What we receive when you sign in',
         body: (
@@ -29,7 +50,8 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
                     That permission does not let us see, list or open any other file in your Drive.
                 </p>
                 <p>
-                    Your signed-in session is kept in an encrypted cookie in your browser. We don&rsquo;t keep a user database.
+                    Google also gives us a token that lets the app reach your spreadsheet. It is kept, encrypted, in a cookie in your browser. Your
+                    signed-in session lives in that cookie; we don&rsquo;t keep a user database.
                 </p>
             </>
         ),
@@ -39,12 +61,13 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
         body: (
             <>
                 <p>
-                    You type in your own figures. When you save, they are sent from your browser through our server to Google Sheets, and written to
-                    your spreadsheet. Our server passes them on and does not store them.
+                    You type in your own figures. When you save, they are sent from your browser through our server to Google Sheets and written to
+                    your spreadsheet. Our server passes them on and does not store them. While you use the app, your figures are held in the
+                    page&rsquo;s memory; they are not saved in your browser, so closing the tab leaves no copy behind.
                 </p>
                 <p>
-                    Your spreadsheet belongs to you. You can open it in Google Sheets, download it, share it with your scholar or accountant, or delete
-                    it at any time. Once a week the app saves one backup copy of it in your Drive, replacing the previous copy.
+                    Your spreadsheet belongs to you. You can open it in Google Sheets, download it, share it, or delete it at any time. Once a week the
+                    app saves one backup copy of it in your Drive, replacing the previous copy.
                 </p>
             </>
         ),
@@ -53,99 +76,204 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
         h: 'Trying it without signing up',
         body: (
             <p>
-                The <Link href="/try" className="font-semibold text-primary underline-offset-4 hover:underline">try-it calculator</Link> works
-                entirely in your browser. The figures you enter are not saved or sent anywhere. It only asks our server for today&rsquo;s gold,
-                silver and exchange rates.
+                The <L href="/try">try-it calculator</L> works entirely in your browser. The figures you enter are not saved or sent anywhere. It only
+                asks our server for today&rsquo;s gold, silver and exchange rates.
             </p>
         ),
     },
     {
-        h: 'Prices and investment data',
+        h: 'Other information',
+        body: (
+            <>
+                <Bullets
+                    items={[
+                        <>
+                            <strong className="text-foreground">Prices.</strong> Gold, silver and exchange-rate prices come from public market data,
+                            fetched by our server. No personal information is sent.
+                        </>,
+                        <>
+                            <strong className="text-foreground">Investment data.</strong> When you look up a long-term holding, your browser downloads
+                            published company and fund figures from a public dataset hosted on GitHub Pages. GitHub can see your IP address, as with any
+                            website; your amounts are never sent.
+                        </>,
+                        <>
+                            <strong className="text-foreground">Server logs.</strong> Like most websites, our hosting provider keeps short-lived
+                            request logs (such as IP address, browser type and the page requested) to keep the service secure and fix errors. They
+                            never contain your figures.
+                        </>,
+                        <>
+                            <strong className="text-foreground">Email.</strong> If you opt in to reminders before your Zakat date, we will send them to
+                            the address on your Google account through an email delivery provider. They never contain your financial figures. Email
+                            reminders are not switched on yet.
+                        </>,
+                        <>
+                            <strong className="text-foreground">Messages to us.</strong> If you email us, we keep the conversation so we can help you.
+                        </>,
+                    ]}
+                />
+            </>
+        ),
+    },
+    {
+        h: 'How we use information',
+        body: (
+            <>
+                <p>We use the information above only to:</p>
+                <Bullets
+                    items={[
+                        'sign you in and keep you signed in;',
+                        'read and write your Zakatfolio spreadsheet when you ask the app to;',
+                        'send reminders you opted in to;',
+                        'answer your messages; and',
+                        'keep the service secure and working.',
+                    ]}
+                />
+                <p>
+                    We don&rsquo;t sell personal information, use it for advertising, or build profiles. We don&rsquo;t use it to train AI models.
+                </p>
+            </>
+        ),
+    },
+    {
+        h: 'Google user data',
+        body: (
+            <>
+                <p>
+                    {BRAND.name}&rsquo;s use and transfer of information received from Google APIs adheres to the{' '}
+                    <A href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</A>, including
+                    the Limited Use requirements.
+                </p>
+                <p>
+                    In particular, Google user data is used only to provide the features you see in the app. It is not transferred to others except to
+                    provide those features, to comply with the law, or as part of a merger or sale with notice to you; it is not used for advertising;
+                    and no person reads it unless you ask us to (for example, to help with a problem), it is needed for security, or the law requires
+                    it.
+                </p>
+            </>
+        ),
+    },
+    {
+        h: 'Legal bases',
         body: (
             <p>
-                Gold, silver and exchange-rate prices come from public market data, fetched by our server. When you look up a long-term holding, the
-                app downloads published company and fund figures from a public dataset. Neither request includes your amounts.
+                Where data-protection law such as the GDPR or UK GDPR applies, we rely on: <strong className="text-foreground">contract</strong>{' '}
+                to provide the service you asked for; <strong className="text-foreground">legitimate interests</strong> to keep it secure and answer
+                messages; and <strong className="text-foreground">consent</strong> for reminder emails, which you can withdraw at any time.
             </p>
         ),
     },
     {
-        h: 'Email',
+        h: 'Service providers',
+        body: (
+            <>
+                <p>A few companies help us run {BRAND.name}. Each one handles only what it needs:</p>
+                <Bullets
+                    items={[
+                        'Google: sign-in, and your spreadsheet in Google Drive and Sheets.',
+                        'Our hosting provider: runs the website and the server that passes your saves to Google.',
+                        'An email delivery provider: sends reminder emails, once they are switched on.',
+                    ]}
+                />
+                <p>
+                    These providers may process data outside your country, including in the United States. Where the law requires it, we rely on
+                    safeguards such as standard contractual clauses.
+                </p>
+            </>
+        ),
+    },
+    {
+        h: 'Cookies and browser storage',
         body: (
             <p>
-                If you opt in to reminders before your Zakat date, we will send them to the email address on your Google account through an email
-                delivery provider. Reminders say what is coming up and link to the app; they never contain your financial figures. Email reminders
-                are not switched on yet.
+                We use only the cookies needed to sign you in, and a few small settings in your browser such as your light or dark theme. There are
+                no analytics, advertising or tracking cookies. The <L href="/cookies">cookie policy</L> lists each one.
             </p>
         ),
     },
     {
-        h: 'Leaving',
+        h: 'How long we keep information',
+        body: (
+            <Bullets
+                items={[
+                    'Your spreadsheet: in your Drive until you delete it. We don’t hold a copy.',
+                    'Your signed-in session: in your browser until you sign out or it expires (30 days without use).',
+                    'Server logs: kept for a short period by our hosting provider, then deleted.',
+                    'Emails with us: for as long as needed to help you, then deleted.',
+                ]}
+            />
+        ),
+    },
+    {
+        h: 'Your rights and choices',
+        body: (
+            <>
+                <p>
+                    Most of your information is already in your hands: it is your spreadsheet. You can view, correct, export or delete it in Google
+                    Drive at any time.
+                </p>
+                <p>
+                    Depending on where you live, you may also have the right to ask what personal information we hold about you, to have it corrected
+                    or deleted, to object to or restrict its use, and to complain to your data-protection authority. To ask, email{' '}
+                    <A href={mailto('Privacy request')}>{SITE.email}</A>. We will reply within 30 days.
+                </p>
+                <p>
+                    To stop using {BRAND.name}, remove its access in your Google account (Security, then Third-party apps with account access). Your
+                    spreadsheet stays in your Drive until you delete it.
+                </p>
+            </>
+        ),
+    },
+    {
+        h: 'Security',
         body: (
             <p>
-                To stop using {BRAND.name}, remove its access in your Google account&rsquo;s security settings (Third-party apps with account
-                access). Your spreadsheet stays in your Drive until you delete it.
+                Connections to {BRAND.name} use HTTPS. Your session is kept in an encrypted, HTTP-only cookie, and the app&rsquo;s access to Google is
+                limited to its own file. Because we don&rsquo;t keep your figures, there is no database of them to leak. Found a security problem?
+                Email <A href={mailto('Security report')}>{SITE.email}</A>.
+            </p>
+        ),
+    },
+    {
+        h: 'Children',
+        body: (
+            <p>
+                {BRAND.name} is not meant for children under 13, and needs a Google account, which has its own age rules. We don&rsquo;t knowingly
+                collect information from children.
+            </p>
+        ),
+    },
+    {
+        h: 'Changes to this policy',
+        body: (
+            <p>
+                If we change how we handle your information, we will update this page and the date at the top. If the change is significant, for
+                example if your figures would be stored somewhere new, we will tell you in the app before it takes effect.
             </p>
         ),
     },
 ];
 
-const slug = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-
 export default function PrivacyPage() {
     return (
-        <article className="mx-auto grid max-w-[1200px] gap-12 px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,65ch)_1fr]">
-            <div className="max-w-[65ch]">
-                <Eyebrow>Privacy</Eyebrow>
-                <h1 className="mt-3 font-display text-[2.75rem] leading-[1.05] text-foreground sm:text-[3.5rem]">
+        <DocPage
+            eyebrow="Privacy policy"
+            title={
+                <>
                     Your numbers stay in <em className="text-primary">your own spreadsheet.</em>
-                </h1>
-                <p className="mt-5 text-[17px] leading-[1.65] text-muted-foreground">
-                    A plain-language summary of what {BRAND.name} sees, what it keeps, and what it doesn&rsquo;t.
-                </p>
-
-                <div role="note" className="mt-8 flex gap-3 rounded-xl border border-warning bg-brass-soft px-4 py-3 text-[14.5px] text-foreground">
-                    <FileWarning className="mt-0.5 size-5 shrink-0 text-warning" strokeWidth={1.75} aria-hidden />
-                    <p>
-                        <span className="font-semibold">Draft for legal review.</span> This summary describes how the app works today. It is not yet our
-                        formal privacy policy.
-                    </p>
-                </div>
-
+                </>
+            }
+            lead={`What ${BRAND.name} sees, what it keeps, and what it doesn't, in plain language.`}
+            updated={SITE.legalUpdated}
+            draft
+            intro={
                 <section aria-labelledby="summary" className="mt-10 rounded-2xl border border-border bg-card p-6">
                     <h2 id="summary" className="text-h3 font-semibold text-foreground">
                         In short
                     </h2>
-                    <ul className="mt-3 grid gap-2.5 text-[15.5px] leading-relaxed text-foreground">
-                        {SUMMARY.map((s) => (
-                            <li key={s} className="flex gap-3">
-                                <span className="mt-[0.6em] size-1.5 shrink-0 rounded-full bg-brass" aria-hidden />
-                                {s}
-                            </li>
-                        ))}
-                    </ul>
+                    <Bullets items={SUMMARY} className="mt-3 text-[15.5px] leading-relaxed text-foreground" />
                 </section>
-
-                {SECTIONS.map((s) => (
-                    <section key={s.h} id={slug(s.h)} className="mt-10 scroll-mt-24">
-                        <h2 className="font-display text-h2 text-foreground">{s.h}</h2>
-                        <div className="mt-3 grid gap-3 text-[16px] leading-[1.7] text-muted-foreground">{s.body}</div>
-                    </section>
-                ))}
-            </div>
-            <aside className="hidden lg:block">
-                <nav aria-label="On this page" className="sticky top-28 ml-auto w-64 rounded-2xl border border-border bg-card p-5">
-                    <p className="text-label font-semibold uppercase text-muted-foreground">On this page</p>
-                    <ul className="mt-3 grid gap-1">
-                        {SECTIONS.map((s) => (
-                            <li key={s.h}>
-                                <a href={`#${slug(s.h)}`} className="block rounded-md py-1 text-[14.5px] text-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring">
-                                    {s.h}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </nav>
-            </aside>
-        </article>
+            }
+            sections={SECTIONS}
+        />
     );
 }
