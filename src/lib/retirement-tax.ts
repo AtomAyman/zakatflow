@@ -117,9 +117,8 @@ export function estimateRetirementNets(
                 annualIncome: settings.incomeLevel ?? 75000,
             };
             const results = published.estimate(accounts, profile, rates, asOf);
-            const tables = published.tables.filter((t) =>
-                residence.country === 'US' ? t.id.startsWith('US_') : t.id === residence.country,
-            );
+            // e.g. US_FEDERAL + US_STATES, or CA + CA_PROVINCES.
+            const tables = published.tables.filter((t) => t.id === residence.country || t.id.startsWith(`${residence.country}_`));
             const source = tables.length
                 ? tables.map((t) => `${t.label} ${t.taxYear} (${t.source})`).join('; ')
                 : 'Published tax tables';
