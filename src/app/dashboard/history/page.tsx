@@ -30,7 +30,7 @@ function getHistoricalNisab(year: string, standard: 'Gold' | 'Silver'): number |
 }
 
 export default function HistoryPage() {
-    const { history, dashboard, settings, selectedYear, setSelectedYear, getAssetsForYear, getLiabilitiesForYear, getYearsWithData, prices } = useZakatStore();
+    const { history, dashboard, settings, selectedYear, setSelectedYear, getAssetsForYear, getLiabilitiesForYear, getYearsWithData } = useZakatStore();
     const router = useRouter();
     const [showBackfill, setShowBackfill] = useState(false);
     const [showFinalizeModal, setShowFinalizeModal] = useState(false);
@@ -345,7 +345,7 @@ export default function HistoryPage() {
                         No finalized years yet
                     </h3>
                     <p className="text-sm text-muted-foreground max-w-md mx-auto leading-relaxed">
-                        When you finalize a year's calculation, it will be saved here. Use "Quick Add" to record past years with just the zakat amount.
+                        When you finalize a year&rsquo;s calculation, it will be saved here. Use &ldquo;Quick Add&rdquo; to record past years with just the zakat amount.
                     </p>
                 </div>
             )}
@@ -448,7 +448,7 @@ export default function HistoryPage() {
                             </button>
                         </div>
                         <p className="text-sm font-medium text-muted-foreground mb-6">
-                            Record a past year's zakat without needing to enter individual assets.
+                            Record a past year&rsquo;s zakat without needing to enter individual assets.
                         </p>
 
                         <div className="space-y-5">
@@ -560,7 +560,7 @@ export default function HistoryPage() {
                             </button>
                         </div>
                         <p className="text-sm font-medium text-muted-foreground mb-6">
-                            Select a year to add or edit its assets and liabilities. You'll be taken to the Assets page for that year.
+                            Select a year to add or edit its assets and liabilities. You&rsquo;ll be taken to the Assets page for that year.
                         </p>
 
                         <div className="space-y-2 max-h-60 overflow-y-auto pr-2 custom-scrollbar">

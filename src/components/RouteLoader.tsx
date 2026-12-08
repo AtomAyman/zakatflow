@@ -13,27 +13,29 @@ export default function RouteLoader() {
     useEffect(() => {
         if (pathname !== prevPathRef.current) {
             prevPathRef.current = pathname;
-            setLoading(true);
-            setProgress(0);
 
-            // Simulate rapid progress
+            // Simulate rapid progress. State changes run in timer callbacks,
+            // not synchronously in the effect body.
             let p = 0;
             const step = () => {
                 p += Math.random() * 30 + 10;
                 if (p >= 90) p = 90;
                 setProgress(p);
             };
-            step();
             timerRef.current = setTimeout(() => {
+                setLoading(true);
                 step();
                 timerRef.current = setTimeout(() => {
-                    setProgress(100);
+                    step();
                     timerRef.current = setTimeout(() => {
-                        setLoading(false);
-                        setProgress(0);
-                    }, 300);
-                }, 200);
-            }, 150);
+                        setProgress(100);
+                        timerRef.current = setTimeout(() => {
+                            setLoading(false);
+                            setProgress(0);
+                        }, 300);
+                    }, 200);
+                }, 150);
+            }, 0);
         }
 
         return () => {

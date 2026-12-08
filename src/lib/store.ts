@@ -18,7 +18,7 @@ import { calculateDashboard, calculateAssetNetValue, ownershipFraction } from '.
 import { interestBalance, type Allocation } from './donations';
 import { needsRelock, setPublishedLocker, withRateLock } from './zakat-data/currency';
 import { zakatData } from './zakat-data/client';
-import type { ChangeOp, LoadResult, Person, RepairReport, StorageFile, SummaryPayload, UserData, YearSummary } from './storage/types';
+import type { ChangeOp, LoadResult, Person, RepairReport, StorageFile, SummaryPayload, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
 
 /**

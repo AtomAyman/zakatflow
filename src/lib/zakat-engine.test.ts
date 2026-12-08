@@ -231,7 +231,7 @@ describe('calculateDashboard', () => {
         expect(result.zakatDue).toBeCloseTo(475);
     });
 
-    it('interest still held can take wealth below nisab (gold nisab here: 85 g x 100 = 8,500)', () => {
+    it('interest still held can take wealth below nisab (gold nisab here: 87.48 g x 100 = 8,748)', () => {
         expect(calculateDashboard([asset({ grossValue: 9000 })], [], hanafi, prices).zakatDue).toBeCloseTo(225);
         const withInterest = calculateDashboard([asset({ grossValue: 9000 })], [], hanafi, prices, 600);
         expect(withInterest.netZakatableWealth).toBe(8400);

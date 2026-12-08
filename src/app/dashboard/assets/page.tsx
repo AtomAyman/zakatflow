@@ -350,14 +350,14 @@ export default function AssetsPage() {
     }, {} as Record<AssetTab, number>);
 
     // Per-tab zakat breakdown
-    const tabTotal = filteredAssets.reduce((s, a) => s + ((a as any)._computedGross || a.grossValue) * ownershipFraction(a), 0);
+    const tabTotal = filteredAssets.reduce((s, a) => s + ((a as typeof a & { _computedGross?: number })._computedGross || a.grossValue) * ownershipFraction(a), 0);
     const tabNetZakatable = filteredAssets.reduce((s, a) => s + a.netZakatableValue, 0);
     const tabZakatDue = tabNetZakatable > 0 ? tabNetZakatable * 0.025 : 0;
 
     // All-tab zakat breakdown for summary
     const tabBreakdown = ASSET_TABS.map((tab) => {
         const tabAssets = yearAssets.filter((a) => tab.types.includes(a.type));
-        const gross = tabAssets.reduce((s, a) => s + ((a as any)._computedGross || a.grossValue) * ownershipFraction(a), 0);
+        const gross = tabAssets.reduce((s, a) => s + ((a as typeof a & { _computedGross?: number })._computedGross || a.grossValue) * ownershipFraction(a), 0);
         const net = tabAssets.reduce((s, a) => s + a.netZakatableValue, 0);
         return { key: tab.key, label: tab.label, icon: tab.icon, gross, net, zakat: net > 0 ? net * 0.025 : 0 };
     });
@@ -485,7 +485,7 @@ export default function AssetsPage() {
                                         )}
                                     </div>
                                     <div className="flex items-center gap-4 text-sm text-muted-foreground flex-wrap">
-                                        <span className="font-medium text-foreground">{settings.baseCurrency} {((asset as any)._computedGross || asset.grossValue).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
+                                        <span className="font-medium text-foreground">{settings.baseCurrency} {((asset as typeof asset & { _computedGross?: number })._computedGross || asset.grossValue).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
                                         {assetZakat > 0 && (
                                             <span className="text-primary font-medium">Zakat: {formatCurrency(assetZakat)}</span>
                                         )}
