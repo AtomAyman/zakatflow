@@ -9,7 +9,8 @@ import ChoiceCard from '@/components/flow/ChoiceCard';
 import Explain from '@/components/flow/Explain';
 import { useZakatStore } from '@/lib/store';
 import { BRAND } from '@/lib/brand';
-import { CURRENCIES, type Madhab } from '@/lib/types';
+import { CURRENCIES, DEFAULT_SETTINGS, type Madhab } from '@/lib/types';
+import CalculationRules from '@/components/CalculationRules';
 import { HIJRI_MONTHS } from '@/lib/hijri-calendar';
 import { ALL_STATES_PROVINCES } from '@/lib/tax-data';
 import {
@@ -21,6 +22,7 @@ import {
     applyAnswers,
     currencyForCountry,
     stepProblems,
+    pickRules,
     type SetupAnswers,
 } from '@/lib/onboarding';
 
@@ -204,6 +206,17 @@ export default function SetupPage() {
                                     />
                                 ))}
                             </div>
+                        </section>
+                    )}
+
+                    {step.id === 'rules' && (
+                        <section className="space-y-5">
+                            <StepTitle title="Do you follow a particular scholar?" sub="Not sure? Keep “I’ll choose” and the defaults." />
+                            <Explain>{EXPLAIN.rules}</Explain>
+                            <CalculationRules
+                                settings={{ ...DEFAULT_SETTINGS, madhab: answers.madhab, nisabStandard: answers.nisabStandard, ...answers.rules }}
+                                onChange={(s) => set({ rules: pickRules(s) })}
+                            />
                         </section>
                     )}
 

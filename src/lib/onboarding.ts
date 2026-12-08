@@ -7,12 +7,13 @@
 
 import type { AssetType, CalcBasis, Country, Madhab, NisabStandard, Settings } from './types';
 
-export type SetupStepId = 'welcome' | 'location' | 'madhab' | 'nisab' | 'date' | 'reminders' | 'owned' | 'done';
+export type SetupStepId = 'welcome' | 'location' | 'madhab' | 'rules' | 'nisab' | 'date' | 'reminders' | 'owned' | 'done';
 
 export const SETUP_STEPS: { id: SetupStepId; title: string }[] = [
     { id: 'welcome', title: 'Welcome' },
     { id: 'location', title: 'Where you live' },
     { id: 'madhab', title: 'Your madhab' },
+    { id: 'rules', title: 'Scholar and rules' },
     { id: 'nisab', title: 'Nisab' },
     { id: 'date', title: 'Your Zakat date' },
     { id: 'reminders', title: 'Reminders' },
@@ -80,6 +81,21 @@ export interface SetupAnswers {
     stateProvince?: string;
     remindersOptIn: boolean;
     owned: OwnedCategory[];
+    /** The scholar they follow and any rule they set themselves; unset = defaults (the Guide + madhab). */
+    rules: RuleAnswers;
+}
+
+/** Settings the "Scholar and rules" step sets (see presets.ts and resolveRules). */
+export type RuleAnswers = Pick<Settings, 'preset' | 'retirementApproach' | 'retirementBasis' | 'jewelryRule' | 'debtRule'>;
+
+export function pickRules(s: Partial<Settings>): RuleAnswers {
+    return {
+        preset: s.preset,
+        retirementApproach: s.retirementApproach,
+        retirementBasis: s.retirementBasis,
+        jewelryRule: s.jewelryRule,
+        debtRule: s.debtRule,
+    };
 }
 
 export const COUNTRY_OPTIONS: { value: Country; label: string; currency: string }[] = [
@@ -107,6 +123,7 @@ export function answersFromSettings(s: Settings): SetupAnswers {
         stateProvince: s.stateProvince,
         remindersOptIn: s.remindersOptIn ?? false,
         owned: parseOwned(s.ownedCategories),
+        rules: pickRules(s),
     };
 }
 
@@ -124,6 +141,8 @@ export function applyAnswers(s: Settings, a: SetupAnswers, today: string): Setti
         remindersOptIn: a.remindersOptIn,
         ownedCategories: serializeOwned(a.owned),
         setupCompletedAt: today,
+        // Unset rules follow the defaults, so "I'll choose" with nothing changed clears them.
+        ...pickRules(a.rules),
     };
 }
 
@@ -163,6 +182,8 @@ export function suggestedAssetTypes(owned: OwnedCategory[]): AssetType[] {
 // ─── Plain-language explanations ─────────────────────────
 
 export const EXPLAIN = {
+    rules:
+        'Most people can keep the defaults. If you follow a particular scholar or body, pick them and the rules they have ruled on are set for you. You can also set each rule yourself; every choice says who holds it, and you can change it later in Settings.',
     madhab:
         'Schools of Islamic law differ on a few Zakat rules, mainly whether jewellery you wear counts and how debts are deducted. Pick the one you follow; if you are unsure, ask your local scholar.',
     nisab:
