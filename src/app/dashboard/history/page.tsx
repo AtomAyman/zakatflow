@@ -76,7 +76,8 @@ export default function HistoryPage() {
         }
 
         setFNisab(Math.round(nisabDefault).toString());
-        setFZakatPaid(Math.round(dashboard.zakatDue).toString());
+        // What you pay: your Zakat plus any confirmed co-owner Zakat on joint accounts.
+        setFZakatPaid(Math.round(dashboard.zakatDue + dashboard.onBehalfZakatDue).toString());
         setFRecipients('');
         setShowFinalizeModal(true);
     };
@@ -101,7 +102,7 @@ export default function HistoryPage() {
     // ─── Finalize with editable values ────────────────────
     const handleFinalize = async () => {
         const nisab = Number(fNisab) || dashboard.nisabThreshold;
-        const zakatPaid = Number(fZakatPaid) || dashboard.zakatDue;
+        const zakatPaid = Number(fZakatPaid) || dashboard.zakatDue + dashboard.onBehalfZakatDue;
         const netZakatable = dashboard.netZakatableWealth;
 
         const entry = {

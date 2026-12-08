@@ -71,7 +71,25 @@ export const DEFAULT_SETTINGS: Settings = {
 
 // ─── Assets ───────────────────────────────────────────────
 
-export interface Asset {
+// ─── Joint ownership ──────────────────────────────────────
+// Zakat follows ownership, not the name on the account (the Guide): each
+// co-owner owes on their own share, against their own Nisab. When the split
+// can't be told apart, the Guide uses 50/50.
+
+export type Ownership = 'Sole' | 'Joint';
+
+/** Whether the co-owner has Zakat due this year (their own wealth reaches Nisab). */
+export type CoOwnerZakatStatus = 'Due' | 'Not_Due' | 'Unsure';
+
+export const DEFAULT_JOINT_SHARE = 50;
+
+export interface JointOwnership {
+  ownership?: Ownership;      // default 'Sole'
+  ownershipShare?: number;    // your share, 0-100, when Joint (default 50)
+  coOwnerName?: string;
+}
+
+export interface Asset extends JointOwnership {
   id: string;
   zakatYear: string;          // e.g. "2025" — which Zakat year this asset belongs to
   type: AssetType;
@@ -109,6 +127,11 @@ export interface Asset {
   // Debt receivable
   debtStrength?: 'Strong' | 'Weak' | 'Intermediate';
 
+  // Joint accounts: you also pay the co-owner's Zakat on their share,
+  // with their permission. Never counted toward your own Nisab.
+  payForCoOwner?: boolean;
+  coOwnerZakatStatus?: CoOwnerZakatStatus;
+
   // Computed (in base currency)
   deductibleTaxPenalty: number;
   netZakatableValue: number;
@@ -116,7 +139,7 @@ export interface Asset {
 
 // ─── Liabilities ──────────────────────────────────────────
 
-export interface Liability {
+export interface Liability extends JointOwnership {
   id: string;
   zakatYear: string;          // e.g. "2025"
   type: LiabilityType;
@@ -155,6 +178,13 @@ export interface HistoryEntry {
 
 // ─── Dashboard Summary ───────────────────────────────────
 
+export interface OnBehalfLine {
+  coOwnerName: string;
+  status: CoOwnerZakatStatus;
+  zakatableValue: number;      // their share, base currency
+  amount: number;              // zakatableValue × Zakat rate
+}
+
 export interface DashboardSummary {
   totalGrossAssets: number;
   totalDeductions: number;
@@ -165,7 +195,11 @@ export interface DashboardSummary {
   nisabThreshold: number;
   isAboveNisab: boolean;
   zakatRate: number;
-  zakatDue: number;
+  zakatDue: number;            // your own Zakat only
+  /** Zakat you pay for co-owners of joint accounts, one line per co-owner. */
+  onBehalf: OnBehalfLine[];
+  onBehalfZakatDue: number;    // lines whose co-owner has Zakat due
+  onBehalfOptional: number;    // lines marked Not_Due/Unsure: optional giving
   assetBreakdown: { type: AssetType; value: number; color: string }[];
 }
 

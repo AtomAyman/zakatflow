@@ -9,7 +9,9 @@ import {
     rowToRecord,
     serializeCell,
     toAsset,
+    toLiability,
     toSettings,
+    LIABILITIES_TAB,
 } from './schema';
 
 const col = (key: string) => ASSETS_TAB.columns.find((c) => c.key === key)!;
@@ -84,5 +86,27 @@ describe('rows and records', () => {
         const row = recordToRow(SETTINGS_TAB, map, { madhab: 'Shafi', anniversaryHijri: '9-1', isUnderRetirementAge: false });
         const settings = toSettings(rowToRecord(SETTINGS_TAB, map, row));
         expect(settings).toMatchObject({ madhab: 'Shafi', anniversaryHijri: '9-1', isUnderRetirementAge: false, baseCurrency: 'USD' });
+    });
+});
+
+describe('joint ownership columns (schema v3)', () => {
+    it('loads rows written before v3 as fully yours', () => {
+        expect(toAsset({ id: 'a', grossValue: 100 }).ownership).toBe('Sole');
+        expect(toAsset({ id: 'a' }).payForCoOwner).toBe(false);
+        expect(toLiability({ id: 'l' }).ownership).toBe('Sole');
+    });
+
+    it('round-trips ownership values through their sheet labels', () => {
+        expect(serializeCell(col('ownership'), 'Joint')).toBe('Joint');
+        expect(parseCell(col('ownership'), 'Mine')).toBe('Sole');
+        expect(serializeCell(col('coOwnerZakatStatus'), 'Not_Due')).toBe('No Zakat due');
+        expect(parseCell(col('coOwnerZakatStatus'), 'Yes, Zakat is due')).toBe('Due');
+        expect(parseCell(col('ownershipShare'), '60')).toBe(60);
+    });
+
+    it('adds the shared ownership columns to Liabilities too', () => {
+        const keys = LIABILITIES_TAB.columns.map((c) => c.key);
+        expect(keys).toEqual(expect.arrayContaining(['ownership', 'ownershipShare', 'coOwnerName']));
+        expect(keys).not.toContain('payForCoOwner');
     });
 });

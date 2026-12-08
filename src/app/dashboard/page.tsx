@@ -280,9 +280,42 @@ export default function DashboardPage() {
                                 <span className="font-bold text-primary">{(dashboard.zakatRate * 100).toFixed(3)}%</span>
                             </div>
                             <div className="flex justify-between items-center pt-2">
-                                <span className="font-bold text-foreground text-base tracking-tight">Zakat Due</span>
+                                <span className="font-bold text-foreground text-base tracking-tight">
+                                    {dashboard.onBehalf.length > 0 ? 'Your Zakat' : 'Zakat Due'}
+                                </span>
                                 <span className="font-black text-2xl text-primary">{formatCurrency(dashboard.zakatDue)}</span>
                             </div>
+
+                            {/* Joint accounts: Zakat paid for co-owners, never part of your Nisab */}
+                            {dashboard.onBehalf.length > 0 && (
+                                <div className="pt-3 mt-1 border-t border-border/50 space-y-2">
+                                    <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Paid for co-owners</p>
+                                    {dashboard.onBehalf.map((l) => (
+                                        <div key={`${l.coOwnerName}|${l.status}`} className="flex justify-between items-start gap-3">
+                                            <span className="text-muted-foreground">
+                                                {l.coOwnerName}
+                                                <span className="block text-[11px]">
+                                                    {l.status === 'Due'
+                                                        ? `Zakat on their share (${formatCurrency(l.zakatableValue)})`
+                                                        : `Optional: their Zakat isn't confirmed as due`}
+                                                </span>
+                                            </span>
+                                            <span className={`font-semibold ${l.status === 'Due' ? 'text-foreground' : 'text-muted-foreground'}`}>
+                                                {l.status === 'Due' ? '' : '('}{formatCurrency(l.amount)}{l.status === 'Due' ? '' : ')'}
+                                            </span>
+                                        </div>
+                                    ))}
+                                    <div className="flex justify-between items-center pt-2 border-t border-border/50">
+                                        <span className="font-bold text-foreground">Total to pay</span>
+                                        <span className="font-black text-xl text-primary">{formatCurrency(dashboard.zakatDue + dashboard.onBehalfZakatDue)}</span>
+                                    </div>
+                                    {dashboard.onBehalfOptional > 0 && (
+                                        <p className="text-[11px] text-muted-foreground">
+                                            Amounts in brackets aren&rsquo;t included. Zakat is only due on a co-owner&rsquo;s share if their own wealth reaches Nisab; mark them &ldquo;Yes&rdquo; on the asset once confirmed.
+                                        </p>
+                                    )}
+                                </div>
+                            )}
                         </div>
                     </div>
 

@@ -31,13 +31,18 @@ as before.
 
 `src/lib/modules/wealth-snapshot.ts` exports `buildWealthSnapshot()` and the
 `WealthSnapshot` type: base currency, madhab, the Zakat year used, each asset's
-full value and each liability's outstanding amount, all in the base currency,
-plus totals. It is versioned (`WEALTH_SNAPSHOT_VERSION`).
+value and each liability's outstanding amount, all in the base currency, plus
+totals. It is versioned (`WEALTH_SNAPSHOT_VERSION`, currently 2).
+
+Version 2 adds joint ownership. `valueInBase` and `amountInBase` are the user's
+share, because only that share is in their estate. Each row also carries
+`fullValueInBase` / `fullAmountInBase`, `ownershipShare` (0-1) and, for joint
+items, `coOwnerName`. Totals add up the user's shares.
 
 Rules:
 
 - It is read-only. Wasiyyah reads the snapshot; ZakatFlow never reads will data.
-- It reports full values, not Zakatable values. Estate planning needs what the
+- It reports market values (the user's share), not Zakatable values. Estate planning needs what the
   person owns; Zakat percentages stay inside the Zakat engine.
 - Any change to the shape bumps the version, and Wasiyyah checks the version
   before using it.

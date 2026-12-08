@@ -12,7 +12,7 @@ import {
     DEFAULT_SETTINGS,
     DEFAULT_PRICES,
 } from './types';
-import { calculateDashboard, calculateAssetNetValue } from './zakat-engine';
+import { calculateDashboard, calculateAssetNetValue, ownershipFraction } from './zakat-engine';
 import type { ChangeOp, RepairReport, StorageFile, SummaryPayload, UserData, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
 
@@ -94,6 +94,9 @@ const defaultDashboard: DashboardSummary = {
     isAboveNisab: false,
     zakatRate: 0.025,
     zakatDue: 0,
+    onBehalf: [],
+    onBehalfZakatDue: 0,
+    onBehalfOptional: 0,
     assetBreakdown: [],
 };
 
@@ -335,10 +338,12 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 const { netZakatable, deductible, computedGrossInBase } = calculateAssetNetValue(
                     asset, settings, prices.exchangeRates, prices
                 );
+                // Your share only, so per-asset figures add up to the dashboard.
+                const mine = ownershipFraction(asset);
                 return {
                     ...asset,
-                    netZakatableValue: netZakatable,
-                    deductibleTaxPenalty: deductible,
+                    netZakatableValue: netZakatable * mine,
+                    deductibleTaxPenalty: deductible * mine,
                     // Store computed gross in base currency for display (don't overwrite grossValue)
                     _computedGross: computedGrossInBase,
                 };

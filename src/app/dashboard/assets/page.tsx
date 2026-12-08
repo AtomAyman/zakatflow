@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from 'react';
 import { useZakatStore } from '@/lib/store';
+import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
+import { ownershipFraction } from '@/lib/zakat-engine';
 import {
     DollarSign,
     Plus,
@@ -124,6 +126,7 @@ export default function AssetsPage() {
     const [zakatMethod, setZakatMethod] = useState<ZakatMethod>('Market');
     const [cryptoIntent, setCryptoIntent] = useState<CryptoIntent>('Currency');
     const [debtStrength, setDebtStrength] = useState<'Strong' | 'Weak' | 'Intermediate'>('Strong');
+    const [joint, setJoint] = useState<JointOwnershipValue>(EMPTY_JOINT_OWNERSHIP);
 
     const isGoldSilver = newType === 'Gold' || newType === 'Silver';
 
@@ -169,6 +172,7 @@ export default function AssetsPage() {
         setZakatMethod('Market');
         setCryptoIntent('Currency');
         setDebtStrength('Strong');
+        setJoint(EMPTY_JOINT_OWNERSHIP);
     };
 
     const openFormForTab = () => {
@@ -195,6 +199,7 @@ export default function AssetsPage() {
         setZakatMethod(asset.zakatMethod || 'Market');
         setCryptoIntent(asset.cryptoIntent || 'Currency');
         setDebtStrength(asset.debtStrength || 'Strong');
+        setJoint(jointOwnershipFrom(asset));
         if (asset.weightGrams && !asset.isETF) {
             const unit = asset.weightUnit || 'grams';
             const unitInfo = WEIGHT_UNITS.find((u) => u.value === unit);
@@ -255,6 +260,7 @@ export default function AssetsPage() {
                 ? retirementAccountType : undefined,
             cryptoIntent: newType === 'Crypto' ? cryptoIntent : undefined,
             debtStrength: newType === 'Debt_Receivable' ? debtStrength : undefined,
+            ...jointOwnershipFields(joint, true),
             deductibleTaxPenalty: 0,
             netZakatableValue: 0,
         };
@@ -286,14 +292,14 @@ export default function AssetsPage() {
     }, {} as Record<AssetTab, number>);
 
     // Per-tab zakat breakdown
-    const tabTotal = filteredAssets.reduce((s, a) => s + ((a as any)._computedGross || a.grossValue), 0);
+    const tabTotal = filteredAssets.reduce((s, a) => s + ((a as any)._computedGross || a.grossValue) * ownershipFraction(a), 0);
     const tabNetZakatable = filteredAssets.reduce((s, a) => s + a.netZakatableValue, 0);
     const tabZakatDue = tabNetZakatable > 0 ? tabNetZakatable * 0.025 : 0;
 
     // All-tab zakat breakdown for summary
     const tabBreakdown = ASSET_TABS.map((tab) => {
         const tabAssets = yearAssets.filter((a) => tab.types.includes(a.type));
-        const gross = tabAssets.reduce((s, a) => s + ((a as any)._computedGross || a.grossValue), 0);
+        const gross = tabAssets.reduce((s, a) => s + ((a as any)._computedGross || a.grossValue) * ownershipFraction(a), 0);
         const net = tabAssets.reduce((s, a) => s + a.netZakatableValue, 0);
         return { key: tab.key, label: tab.label, icon: tab.icon, gross, net, zakat: net > 0 ? net * 0.025 : 0 };
     });
@@ -405,6 +411,11 @@ export default function AssetsPage() {
                                         )}
                                         {asset.retirementType === 'Mandatory' && (
                                             <span className="px-2 py-0.5 rounded-full bg-orange-500/10 text-xs text-orange-600 dark:text-orange-400 font-medium border border-orange-500/20">Mandatory (exempt)</span>
+                                        )}
+                                        {asset.ownership === 'Joint' && (
+                                            <span className="px-2 py-0.5 rounded-full bg-teal-500/10 text-xs text-teal-700 dark:text-teal-400 font-medium border border-teal-500/20">
+                                                Joint · my share {Math.round(ownershipFraction(asset) * 100)}%{asset.coOwnerName ? ` · with ${asset.coOwnerName}` : ''}
+                                            </span>
                                         )}
                                         {asset.cryptoIntent === 'Platform_Token' && (
                                             <span className="px-2 py-0.5 rounded-full bg-violet-500/10 text-xs text-violet-600 dark:text-violet-400 font-medium border border-violet-500/20">Platform Token (exempt)</span>
@@ -902,6 +913,9 @@ export default function AssetsPage() {
                                     </p>
                                 </div>
                             )}
+
+                            {/* Ownership: only me / joint */}
+                            <JointOwnershipFields value={joint} onChange={setJoint} kind="asset" />
 
                             {/* Valuation % */}
                             {!isGoldSilver && newType !== 'Retirement' && newType !== 'Crypto' && newType !== 'Debt_Receivable' && (

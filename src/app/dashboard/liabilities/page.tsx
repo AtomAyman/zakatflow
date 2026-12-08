@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { useZakatStore } from '@/lib/store';
+import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
+import { ownershipFraction } from '@/lib/zakat-engine';
 import {
     Plus,
     Trash2,
@@ -88,6 +90,7 @@ export default function LiabilitiesPage() {
     const [newMonthly, setNewMonthly] = useState('');
     const [newCurrency, setNewCurrency] = useState(settings.baseCurrency);
     const [newIsImmediate, setNewIsImmediate] = useState(false);
+    const [joint, setJoint] = useState<JointOwnershipValue>(EMPTY_JOINT_OWNERSHIP);
 
     const formatCurrency = (n: number) =>
         new Intl.NumberFormat('en-US', {
@@ -109,6 +112,7 @@ export default function LiabilitiesPage() {
         setNewTotal('');
         setNewMonthly('');
         setNewIsImmediate(false);
+        setJoint(EMPTY_JOINT_OWNERSHIP);
     };
 
     const openFormForTab = () => {
@@ -127,6 +131,7 @@ export default function LiabilitiesPage() {
         setNewMonthly(liability.monthlyPayment.toString());
         setNewCurrency(liability.currency);
         setNewIsImmediate(liability.isImmediate || false);
+        setJoint(jointOwnershipFrom(liability));
         setShowForm(true);
     };
 
@@ -140,6 +145,7 @@ export default function LiabilitiesPage() {
             totalAmount: Number(newTotal) || 0,
             monthlyPayment: Number(newMonthly) || 0,
             isImmediate: newIsImmediate,
+            ...jointOwnershipFields(joint, false),
         };
 
         addLiability(liability);
@@ -159,6 +165,7 @@ export default function LiabilitiesPage() {
             totalAmount: Number(newTotal) || 0,
             monthlyPayment: Number(newMonthly) || 0,
             isImmediate: newIsImmediate,
+            ...jointOwnershipFields(joint, false),
         };
 
         updateLiability(liability);
@@ -183,9 +190,10 @@ export default function LiabilitiesPage() {
         return acc;
     }, {} as Record<LiabilityTab, number>);
 
-    const tabTotal = filteredLiabilities.reduce((s, l) => s + l.totalAmount, 0);
-    const totalDebt = yearLiabilities.reduce((s, l) => s + l.totalAmount, 0);
-    const totalMonthly = yearLiabilities.reduce((s, l) => s + l.monthlyPayment, 0);
+    // Your share of joint debts only.
+    const tabTotal = filteredLiabilities.reduce((s, l) => s + l.totalAmount * ownershipFraction(l), 0);
+    const totalDebt = yearLiabilities.reduce((s, l) => s + l.totalAmount * ownershipFraction(l), 0);
+    const totalMonthly = yearLiabilities.reduce((s, l) => s + l.monthlyPayment * ownershipFraction(l), 0);
 
     return (
         <div className="space-y-6">
@@ -329,6 +337,11 @@ export default function LiabilitiesPage() {
                                         <p className="text-sm font-semibold text-foreground truncate">
                                             {liability.currency} {liability.totalAmount.toLocaleString()}
                                         </p>
+                                        {liability.ownership === 'Joint' && (
+                                            <p className="text-[11px] text-teal-700 dark:text-teal-400 mt-0.5">
+                                                Joint · my share {Math.round(ownershipFraction(liability) * 100)}%{liability.coOwnerName ? ` · with ${liability.coOwnerName}` : ''}
+                                            </p>
+                                        )}
                                     </div>
                                     <div>
                                         <p className="text-xs font-medium text-muted-foreground mb-1 uppercase">Monthly</p>
@@ -476,6 +489,9 @@ export default function LiabilitiesPage() {
                                     />
                                 </div>
                             </div>
+
+                            {/* Ownership: only me / joint */}
+                            <JointOwnershipFields value={joint} onChange={setJoint} kind="liability" />
 
                             {/* Immediate toggle */}
                             <div className="flex items-center gap-3 p-4 rounded-lg border border-border bg-secondary/30 mt-2">

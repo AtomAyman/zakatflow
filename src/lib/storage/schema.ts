@@ -21,7 +21,7 @@ import type {
 import { DEFAULT_SETTINGS } from '../types';
 
 /** Bump when the layout changes; older sheets are upgraded on next load. */
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 export type ColumnType = 'string' | 'number' | 'money' | 'percent' | 'year' | 'boolean' | 'enum' | 'date';
 
@@ -113,6 +113,24 @@ const WEIGHT_UNIT_OPTIONS = opts([
     ['tola', 'Tola'],
 ]);
 
+const OWNERSHIP_OPTIONS = opts([
+    ['Sole', 'Mine'],
+    ['Joint', 'Joint'],
+]);
+
+const CO_OWNER_ZAKAT_OPTIONS = opts([
+    ['Due', 'Yes, Zakat is due'],
+    ['Not_Due', 'No Zakat due'],
+    ['Unsure', 'Not sure'],
+]);
+
+/** Joint ownership columns, shared by Assets and Liabilities (schema v3). */
+const OWNERSHIP_COLUMNS: Column[] = [
+    { key: 'ownership', header: 'Ownership', type: 'enum', options: OWNERSHIP_OPTIONS },
+    { key: 'ownershipShare', header: 'My Share %', type: 'percent' },
+    { key: 'coOwnerName', header: 'Co-owner', type: 'string' },
+];
+
 export const LIABILITY_TYPE_OPTIONS = opts([
     ['Mortgage', 'Mortgage'],
     ['Utility_Bills', 'Utility Bills'],
@@ -196,6 +214,9 @@ export const ASSETS_TAB: TabSchema = {
         { key: 'deductibleTaxPenalty', header: 'Not Zakatable (base currency)', legacy: ['Deductible_Tax_Penalty'], type: 'money' },
         { key: 'netZakatableValue', header: 'Zakatable (base currency)', legacy: ['Net_Zakatable_Value'], type: 'money' },
         { key: 'retirementAccountType', header: 'Retirement Account', legacy: ['Retirement_Account_Type'], type: 'enum', options: RETIREMENT_ACCOUNT_OPTIONS },
+        ...OWNERSHIP_COLUMNS,
+        { key: 'payForCoOwner', header: "I Pay Co-owner's Zakat", type: 'boolean' },
+        { key: 'coOwnerZakatStatus', header: 'Co-owner Has Zakat Due', type: 'enum', options: CO_OWNER_ZAKAT_OPTIONS },
     ],
 };
 
@@ -212,6 +233,7 @@ export const LIABILITIES_TAB: TabSchema = {
         { key: 'totalAmount', header: 'Total Owed', legacy: ['Total_Amount'], type: 'money' },
         { key: 'monthlyPayment', header: 'Monthly Payment', legacy: ['Monthly_Payment'], type: 'money' },
         { key: 'isImmediate', header: 'Due Now', legacy: ['Is_Immediate'], type: 'boolean' },
+        ...OWNERSHIP_COLUMNS,
     ],
 };
 
@@ -426,6 +448,8 @@ export function toAsset(r: Record<string, unknown>): Asset {
         isETF: (r.isETF as boolean) ?? false,
         deductibleTaxPenalty: (r.deductibleTaxPenalty as number) ?? 0,
         netZakatableValue: (r.netZakatableValue as number) ?? 0,
+        ownership: (r.ownership as Asset['ownership']) ?? 'Sole',
+        payForCoOwner: (r.payForCoOwner as boolean) ?? false,
     };
 }
 
@@ -439,6 +463,9 @@ export function toLiability(r: Record<string, unknown>): Liability {
         totalAmount: (r.totalAmount as number) ?? 0,
         monthlyPayment: (r.monthlyPayment as number) ?? 0,
         isImmediate: (r.isImmediate as boolean) ?? false,
+        ownership: (r.ownership as Liability['ownership']) ?? 'Sole',
+        ownershipShare: r.ownershipShare as number | undefined,
+        coOwnerName: r.coOwnerName as string | undefined,
     };
 }
 

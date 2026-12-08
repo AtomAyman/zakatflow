@@ -5,6 +5,7 @@ import {
     calculateLiabilityDeduction,
     calculateNisab,
     getZakatRate,
+    ownershipFraction,
 } from './zakat-engine';
 import type { Asset, Liability, PriceData, Settings } from './types';
 
@@ -212,5 +213,101 @@ describe('calculateDashboard', () => {
             prices
         );
         expect(result.netZakatableWealth).toBe(0);
+    });
+});
+
+// Gold Nisab in these tests: 87.48 g × $100 = $8,748.
+describe('joint ownership', () => {
+    const dash = (assets: Asset[], liabilities: Liability[] = [], s: Settings = hanafi) =>
+        calculateDashboard(assets, liabilities, s, prices);
+
+    it('treats assets with no ownership set as fully yours', () => {
+        const d = dash([asset({ grossValue: 20_000 })]);
+        expect(d.netZakatableWealth).toBe(20_000);
+        expect(d.onBehalf).toEqual([]);
+    });
+
+    it('counts 50% of a joint asset when no share is entered (the Guide)', () => {
+        const d = dash([asset({ grossValue: 20_000, ownership: 'Joint' })]);
+        expect(d.totalGrossAssets).toBe(10_000);
+        expect(d.netZakatableWealth).toBe(10_000);
+        expect(d.zakatDue).toBeCloseTo(250);
+    });
+
+    it('uses the share entered', () => {
+        const d = dash([asset({ grossValue: 20_000, ownership: 'Joint', ownershipShare: 70 })]);
+        expect(d.netZakatableWealth).toBe(14_000);
+    });
+
+    it('checks Nisab against your share only', () => {
+        // $15,000 in full is above Nisab; your $7,500 half is not.
+        const d = dash([asset({ grossValue: 15_000, ownership: 'Joint' })]);
+        expect(d.isAboveNisab).toBe(false);
+        expect(d.zakatDue).toBe(0);
+    });
+
+    it('applies the share after the per-asset rules (e.g. 30% stock proxy)', () => {
+        const d = dash([asset({
+            type: 'Stock', grossValue: 100_000, stockHoldingType: 'Long_Term',
+            zakatMethod: 'Passive_Proxy', ownership: 'Joint', ownershipShare: 50,
+        })]);
+        expect(d.netZakatableWealth).toBe(15_000);
+    });
+
+    it('clamps shares outside 0-100 and falls back to 50 for bad values', () => {
+        expect(ownershipFraction({ ownership: 'Joint', ownershipShare: 150 })).toBe(1);
+        expect(ownershipFraction({ ownership: 'Joint', ownershipShare: -10 })).toBe(0);
+        expect(ownershipFraction({ ownership: 'Joint', ownershipShare: NaN })).toBe(0.5);
+        expect(ownershipFraction({ ownership: 'Sole', ownershipShare: 30 })).toBe(1);
+    });
+
+    it("adds the co-owner's Zakat as its own line, never toward your Nisab", () => {
+        const d = dash([asset({
+            grossValue: 15_000, ownership: 'Joint', coOwnerName: 'Sara',
+            payForCoOwner: true, coOwnerZakatStatus: 'Due',
+        })]);
+        expect(d.netZakatableWealth).toBe(7_500);
+        expect(d.zakatDue).toBe(0); // your half is below Nisab
+        expect(d.onBehalf).toEqual([
+            { coOwnerName: 'Sara', status: 'Due', zakatableValue: 7_500, amount: 187.5 },
+        ]);
+        expect(d.onBehalfZakatDue).toBeCloseTo(187.5);
+        expect(d.onBehalfOptional).toBe(0);
+    });
+
+    it("shows the co-owner's part as optional when their Zakat isn't confirmed", () => {
+        const d = dash([asset({
+            grossValue: 20_000, ownership: 'Joint', coOwnerName: 'Sara', payForCoOwner: true,
+        })]);
+        expect(d.onBehalf[0].status).toBe('Unsure');
+        expect(d.onBehalfZakatDue).toBe(0);
+        expect(d.onBehalfOptional).toBeCloseTo(250);
+    });
+
+    it('groups several joint assets with the same co-owner', () => {
+        const d = dash([
+            asset({ grossValue: 10_000, ownership: 'Joint', coOwnerName: 'Sara', payForCoOwner: true, coOwnerZakatStatus: 'Due' }),
+            asset({ grossValue: 30_000, ownership: 'Joint', ownershipShare: 75, coOwnerName: 'sara ', payForCoOwner: true, coOwnerZakatStatus: 'Due' }),
+        ]);
+        expect(d.onBehalf).toHaveLength(1);
+        expect(d.onBehalf[0].zakatableValue).toBe(5_000 + 7_500);
+    });
+
+    it('adds no line for a co-owner share that is not Zakatable', () => {
+        const d = dash([asset({
+            type: 'Crypto', cryptoIntent: 'Platform_Token', grossValue: 10_000,
+            ownership: 'Joint', payForCoOwner: true, coOwnerZakatStatus: 'Due',
+        })]);
+        expect(d.onBehalf).toEqual([]);
+    });
+
+    it('deducts only your share of a joint debt', () => {
+        const mortgage = liability({ monthlyPayment: 2_000, totalAmount: 300_000, ownership: 'Joint' });
+        expect(calculateLiabilityDeduction([mortgage], 'Hanafi', 'USD', prices.exchangeRates)).toBe(12_000);
+        const card = liability({ totalAmount: 4_000, isImmediate: true, ownership: 'Joint', ownershipShare: 25 });
+        expect(calculateLiabilityDeduction([card], 'Shafi', 'USD', prices.exchangeRates)).toBe(1_000);
+        const d = dash([asset({ grossValue: 50_000 })], [mortgage]);
+        expect(d.totalLiabilities).toBe(150_000);
+        expect(d.netZakatableWealth).toBe(38_000);
     });
 });

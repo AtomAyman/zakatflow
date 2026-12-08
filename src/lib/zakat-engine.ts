@@ -8,6 +8,10 @@ import {
     type CalcBasis,
     type Madhab,
     type NisabStandard,
+    type JointOwnership,
+    type OnBehalfLine,
+    type CoOwnerZakatStatus,
+    DEFAULT_JOINT_SHARE,
 } from './types';
 import { convertToBaseCurrency } from './price-service';
 import { calculateRetirementNetAccessible } from './tax-data';
@@ -28,6 +32,17 @@ const ASSET_COLORS: Record<AssetType, string> = {
     Merchandise: '#ec4899',
     Debt_Receivable: '#06b6d4',
 };
+
+// ─── Joint ownership ──────────────────────────────────────
+// Zakat follows ownership: only your share of a joint asset or debt counts
+// toward your Zakat and your Nisab. Unknown split → 50/50 (the Guide).
+
+export function ownershipFraction(item: JointOwnership): number {
+    if (item.ownership !== 'Joint') return 1;
+    const share = Number(item.ownershipShare ?? DEFAULT_JOINT_SHARE);
+    if (!Number.isFinite(share)) return DEFAULT_JOINT_SHARE / 100;
+    return Math.min(100, Math.max(0, share)) / 100;
+}
 
 // ─── Zakat Rate ───────────────────────────────────────────
 
@@ -79,14 +94,14 @@ export function calculateLiabilityDeduction(
                 baseCurrency,
                 exchangeRates
             );
-            return sum + converted;
+            return sum + converted * ownershipFraction(l);
         }, 0);
     }
 
     // Shafi/Maliki/Hanbali: only immediate debts
     return liabilities.reduce((sum, l) => {
         if (l.isImmediate) {
-            return sum + convertToBaseCurrency(l.totalAmount, l.currency, baseCurrency, exchangeRates);
+            return sum + convertToBaseCurrency(l.totalAmount, l.currency, baseCurrency, exchangeRates) * ownershipFraction(l);
         }
         return sum;
     }, 0);
@@ -234,20 +249,44 @@ export function calculateDashboard(
         Gold: 0, Silver: 0, Merchandise: 0, Debt_Receivable: 0,
     };
 
+    // Co-owners' shares you pay for, grouped by co-owner and status.
+    const onBehalfMap = new Map<string, { coOwnerName: string; status: CoOwnerZakatStatus; zakatableValue: number }>();
+
     for (const asset of assets) {
         const { deductible, netZakatable, computedGrossInBase } = calculateAssetNetValue(
             asset, settings, prices.exchangeRates, prices
         );
+        // Only your share of a joint asset is yours.
+        const mine = ownershipFraction(asset);
 
-        totalGrossAssets += computedGrossInBase;
-        totalDeductions += deductible;
-        totalNetZakatableAssets += netZakatable;
-        assetBreakdownMap[asset.type] += netZakatable;
+        totalGrossAssets += computedGrossInBase * mine;
+        totalDeductions += deductible * mine;
+        totalNetZakatableAssets += netZakatable * mine;
+        assetBreakdownMap[asset.type] += netZakatable * mine;
+
+        if (asset.ownership === 'Joint' && asset.payForCoOwner && mine < 1 && netZakatable > 0) {
+            const coOwnerName = asset.coOwnerName?.trim() || 'Co-owner';
+            const status: CoOwnerZakatStatus = asset.coOwnerZakatStatus ?? 'Unsure';
+            const key = `${coOwnerName.toLowerCase()}|${status}`;
+            const line = onBehalfMap.get(key) ?? { coOwnerName, status, zakatableValue: 0 };
+            line.zakatableValue += netZakatable * (1 - mine);
+            onBehalfMap.set(key, line);
+        }
     }
 
-    // Liability deduction (converted to base currency)
+    // A co-owner's share is never counted toward your Nisab. Whether Zakat is
+    // due on it depends on their own wealth, which you confirm per asset; if
+    // not confirmed, it's shown as optional giving.
+    const onBehalf: OnBehalfLine[] = [...onBehalfMap.values()].map((l) => ({
+        ...l,
+        amount: l.zakatableValue * zakatRate,
+    }));
+    const onBehalfZakatDue = onBehalf.filter((l) => l.status === 'Due').reduce((s, l) => s + l.amount, 0);
+    const onBehalfOptional = onBehalf.filter((l) => l.status !== 'Due').reduce((s, l) => s + l.amount, 0);
+
+    // Liability deduction (converted to base currency, your share only)
     const totalLiabilities = liabilities.reduce((s, l) =>
-        s + convertToBaseCurrency(l.totalAmount, l.currency, settings.baseCurrency, prices.exchangeRates), 0
+        s + convertToBaseCurrency(l.totalAmount, l.currency, settings.baseCurrency, prices.exchangeRates) * ownershipFraction(l), 0
     );
     const liabilityDeduction = calculateLiabilityDeduction(
         liabilities, settings.madhab, settings.baseCurrency, prices.exchangeRates
@@ -278,6 +317,9 @@ export function calculateDashboard(
         isAboveNisab,
         zakatRate,
         zakatDue,
+        onBehalf,
+        onBehalfZakatDue,
+        onBehalfOptional,
         assetBreakdown,
     };
 }

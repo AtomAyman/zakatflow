@@ -6,25 +6,37 @@
 // Change the shape only by bumping WEALTH_SNAPSHOT_VERSION. See docs/modules.md.
 
 import type { Asset, AssetType, Liability, LiabilityType, PriceData, Settings } from '../types';
-import { calculateAssetNetValue } from '../zakat-engine';
+import { calculateAssetNetValue, ownershipFraction } from '../zakat-engine';
 import { convertToBaseCurrency } from '../price-service';
 
-export const WEALTH_SNAPSHOT_VERSION = 1 as const;
+// v2: joint ownership. valueInBase/amountInBase are now the user's share
+// (what an estate holds); the full figure and the share are given alongside.
+export const WEALTH_SNAPSHOT_VERSION = 2 as const;
 
 export interface WealthSnapshotAsset {
     id: string;
     type: AssetType;
     name: string;
-    /** Full market value in the base currency (not the Zakatable part). */
+    /** Your share of the market value in the base currency (not the Zakatable part). */
     valueInBase: number;
+    /** Whole market value of the asset, before your share is applied. */
+    fullValueInBase: number;
+    /** Your share, 0-1 (1 unless the asset is held jointly). */
+    ownershipShare: number;
+    coOwnerName?: string;
 }
 
 export interface WealthSnapshotLiability {
     id: string;
     type: LiabilityType;
     name: string;
-    /** Whole outstanding amount in the base currency. */
+    /** Your share of the outstanding amount in the base currency. */
     amountInBase: number;
+    /** Whole outstanding amount, before your share is applied. */
+    fullAmountInBase: number;
+    /** Your share, 0-1 (1 unless the debt is joint). */
+    ownershipShare: number;
+    coOwnerName?: string;
 }
 
 export interface WealthSnapshot {
@@ -57,23 +69,37 @@ export function buildWealthSnapshot(input: {
     const snapAssets: WealthSnapshotAsset[] = zakatYear
         ? assets
             .filter((a) => a.zakatYear === zakatYear)
-            .map((a) => ({
-                id: a.id,
-                type: a.type,
-                name: a.name,
-                valueInBase: calculateAssetNetValue(a, settings, prices.exchangeRates, prices).computedGrossInBase,
-            }))
+            .map((a) => {
+                const full = calculateAssetNetValue(a, settings, prices.exchangeRates, prices).computedGrossInBase;
+                const share = ownershipFraction(a);
+                return {
+                    id: a.id,
+                    type: a.type,
+                    name: a.name,
+                    valueInBase: full * share,
+                    fullValueInBase: full,
+                    ownershipShare: share,
+                    ...(a.ownership === 'Joint' && a.coOwnerName ? { coOwnerName: a.coOwnerName } : {}),
+                };
+            })
         : [];
 
     const snapLiabilities: WealthSnapshotLiability[] = zakatYear
         ? liabilities
             .filter((l) => l.zakatYear === zakatYear)
-            .map((l) => ({
-                id: l.id,
-                type: l.type,
-                name: l.name,
-                amountInBase: convertToBaseCurrency(l.totalAmount || 0, l.currency || base, base, prices.exchangeRates),
-            }))
+            .map((l) => {
+                const full = convertToBaseCurrency(l.totalAmount || 0, l.currency || base, base, prices.exchangeRates);
+                const share = ownershipFraction(l);
+                return {
+                    id: l.id,
+                    type: l.type,
+                    name: l.name,
+                    amountInBase: full * share,
+                    fullAmountInBase: full,
+                    ownershipShare: share,
+                    ...(l.ownership === 'Joint' && l.coOwnerName ? { coOwnerName: l.coOwnerName } : {}),
+                };
+            })
         : [];
 
     const sum = (xs: number[]) => xs.reduce((s, x) => s + (Number.isFinite(x) ? x : 0), 0);
