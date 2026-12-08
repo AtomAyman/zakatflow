@@ -57,7 +57,10 @@ export function zakatYearStatus(i: ZakatYearInput): ZakatYearStatus {
     const finalized = !!record;
     // A finalized year keeps the figure decided at the time.
     const e = i.engine ?? null;
-    const due = record ? record.zakatPaid : e ? (e.outcome.zakatDue ?? e.outcome.bounds.low) : i.dashboard.zakatDue;
+    // What the user pays: their own Zakat plus any co-owner's Zakat they confirmed
+    // they pay on a joint account (never part of their own Nisab).
+    const coOwners = i.dashboard.onBehalfZakatDue ?? 0;
+    const due = record ? record.zakatPaid : (e ? (e.outcome.zakatDue ?? e.outcome.bounds.low) : i.dashboard.zakatDue) + coOwners;
     const paid = zakatPaidForYear(i.donations, i.year);
     const left = Math.max(0, due - paid);
     // Items the user still has to supply something for (a figure, a rate, a price).
@@ -130,7 +133,7 @@ export function buildHistoryEntry(
         nisabThresholdUsed: e ? round(e.nisab.threshold ?? 0) : dashboard.nisabThreshold,
         // Same meaning as the History page's finalize: the Zakat owed for the year
         // (the Summary tab reads it as "Zakat due"). Payments stay in Donations.
-        zakatPaid: round(e ? (e.outcome.zakatDue as number) : dashboard.zakatDue),
+        zakatPaid: round((e ? (e.outcome.zakatDue as number) : dashboard.zakatDue) + (dashboard.onBehalfZakatDue ?? 0)),
         recipientsList: JSON.stringify(yearDonations),
         donations: yearDonations,
     };

@@ -16,9 +16,9 @@ const dash = (over: Partial<DashboardSummary> = {}): DashboardSummary => ({
     zakatRate: 0.025,
     zakatDue: 475,
     deferredZakat: 0,
+    onBehalf: [],
     onBehalfZakatDue: 0,
     onBehalfOptional: 0,
-    onBehalf: [],
     assetBreakdown: [],
     pendingHoldings: [],
     ...over,
@@ -127,5 +127,14 @@ describe("this year's Zakat with the backend's whole-wealth result", () => {
     it('saves the engine’s figures to History when final', () => {
         const h = buildHistoryEntry('2026', dash(), [], '2026-12-01', result());
         expect(h).toMatchObject({ totalAssets: 30000, totalLiabilities: 900, netZakatable: 27100, nisabThresholdUsed: 857.3, zakatPaid: 677.5 });
+    });
+});
+
+describe('co-owner Zakat on joint accounts', () => {
+    it('adds confirmed co-owner Zakat to what is due and to the finalized record', () => {
+        const d = dash({ onBehalfZakatDue: 125, onBehalfOptional: 40 });
+        const s = zakatYearStatus(input({ dashboard: d }));
+        expect(s.due).toBe(475 + 125);
+        expect(buildHistoryEntry('2026', d, [], '2026-12-08').zakatPaid).toBe(600);
     });
 });

@@ -11,7 +11,8 @@ import Explain from '@/components/flow/Explain';
 import Segmented from '@/components/ui/segmented';
 import Switch from '@/components/ui/switch';
 import { useZakatStore } from '@/lib/store';
-import { CURRENCIES, type Madhab, type NisabStandard } from '@/lib/types';
+import { CURRENCIES, DEFAULT_SETTINGS, type Madhab, type NisabStandard } from '@/lib/types';
+import CalculationRules from '@/components/CalculationRules';
 import { HIJRI_MONTHS, getNextHijriAnniversary } from '@/lib/hijri-calendar';
 import { ALL_STATES_PROVINCES } from '@/lib/tax-data';
 import { calculateNisab } from '@/lib/zakat-engine';
@@ -26,6 +27,7 @@ import {
     applyAnswers,
     currencyForCountry,
     stepProblems,
+    pickRules,
     usualNisab,
     zakatDateIcs,
     type SetupAnswers,
@@ -219,6 +221,26 @@ export default function SetupPage() {
                                     onSelect={() => setMadhabLater(true)}
                                 />
                             </div>
+
+                            <details className="group rounded-2xl border border-border" open={Boolean(answers.rules.preset)}>
+                                <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3">
+                                    <span>
+                                        <span className="block font-semibold text-foreground">Do you follow a particular scholar?</span>
+                                        <span className="block text-sm text-muted-foreground">
+                                            {answers.rules.preset ? 'Rules set from the scholar you picked.' : 'Not sure? Leave this closed and the defaults are used.'}
+                                        </span>
+                                    </span>
+                                    <span className="text-sm font-medium text-primary group-open:hidden">Choose</span>
+                                    <span className="hidden text-sm font-medium text-primary group-open:inline">Hide</span>
+                                </summary>
+                                <div className="space-y-4 border-t border-border p-4">
+                                    <Explain>{EXPLAIN.rules}</Explain>
+                                    <CalculationRules
+                                        settings={{ ...DEFAULT_SETTINGS, madhab: answers.madhab, nisabStandard: answers.nisabStandard, ...answers.rules }}
+                                        onChange={(next) => set({ rules: pickRules(next) })}
+                                    />
+                                </div>
+                            </details>
                         </section>
                     )}
 

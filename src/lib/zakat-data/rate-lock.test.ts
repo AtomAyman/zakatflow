@@ -111,7 +111,7 @@ describe('the engines use the locked rate', () => {
         });
         const debt: Liability = { id: 'l1', zakatYear: '2026', type: 'Personal_Loan', name: 'Loan', currency: 'GBP', totalAmount: 500, monthlyPayment: 50 };
         const lockedDebt = withRateLock(debt, undefined, (l) => [l.totalAmount, l.monthlyPayment], ctx);
-        expect(toZakatLiability(lockedDebt, 'CAD').total.locked?.to).toBe('CAD');
+        expect(toZakatLiability(lockedDebt, 'CAD')!.total.locked?.to).toBe('CAD');
         // A lock into another currency isn't sent.
         expect(toZakatAsset(locked, { ...settings, baseCurrency: 'USD' }, rates).value?.locked).toBeUndefined();
     });

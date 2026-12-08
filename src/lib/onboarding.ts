@@ -89,6 +89,21 @@ export interface SetupAnswers {
     hasDebts?: boolean;
     /** known: picked a Hijri date · ramadan: 1 Ramadan each year · unsure: set later. Default known. */
     dateMode?: DateMode;
+    /** The scholar they follow and any rule they set themselves; unset = defaults (the Guide + madhab). */
+    rules: RuleAnswers;
+}
+
+/** Settings the "Do you follow a particular scholar?" part of the madhab step sets (see presets.ts and resolveRules). */
+export type RuleAnswers = Pick<Settings, 'preset' | 'retirementApproach' | 'retirementBasis' | 'jewelryRule' | 'debtRule'>;
+
+export function pickRules(s: Partial<Settings>): RuleAnswers {
+    return {
+        preset: s.preset,
+        retirementApproach: s.retirementApproach,
+        retirementBasis: s.retirementBasis,
+        jewelryRule: s.jewelryRule,
+        debtRule: s.debtRule,
+    };
 }
 
 export const COUNTRY_OPTIONS: { value: Country; label: string; currency: string }[] = [
@@ -118,6 +133,7 @@ export function answersFromSettings(s: Settings): SetupAnswers {
         owned: parseOwned(s.ownedCategories),
         hasDebts: (s.ownedCategories ?? '').split(',').map((x) => x.trim()).includes(DEBTS_TOKEN),
         dateMode: m === 9 && d === 1 ? 'ramadan' : 'known',
+        rules: pickRules(s),
     };
 }
 
@@ -143,6 +159,8 @@ export function applyAnswers(s: Settings, a: SetupAnswers, today: string | undef
         ownedCategories: a.hasDebts ? [owned, DEBTS_TOKEN].filter(Boolean).join(',') : owned,
         // Left unset by "Save and finish later", so the app offers to finish setup.
         setupCompletedAt: today ?? s.setupCompletedAt,
+        // Unset rules follow the defaults, so "I'll choose" with nothing changed clears them.
+        ...pickRules(a.rules),
     };
 }
 
@@ -218,6 +236,8 @@ export function zakatDateIcs(date: Date, appUrl: string, now = new Date()): stri
 // ─── Plain-language explanations ─────────────────────────
 
 export const EXPLAIN = {
+    rules:
+        'Most people can keep the defaults. If you follow a particular scholar or body, pick them and the rules they have ruled on are set for you. You can also set each rule yourself; every choice says who holds it, and you can change it later in Settings.',
     madhab:
         'Schools of Islamic law differ on a few Zakat rules, mainly whether jewellery you wear counts and how debts are deducted. Pick the one you follow; if you are unsure, ask your local scholar.',
     nisab:

@@ -88,6 +88,14 @@ export interface ZakatEngine {
      * calculateZakat assumes its input already passed this.
      */
     parseZakatInput?(input: unknown): import('./whole-wealth-types').ZakatInput;
+    /**
+     * Tax and penalties if accounts were cashed out together on a date
+     * (backend src/accounts estimatePortfolio, 2026 tables). Optional: older
+     * engines don't have it, and the app falls back to a rough estimate.
+     */
+    estimatePortfolio?: import('../retirement-tax').PortfolioEstimator;
+    /** Each tax table's year and source (backend src/accounts/table-info). */
+    TAX_TABLES?: import('../retirement-tax').EngineTaxTable[];
     /** The rates snapshot for a Zakat date (backend src/fx snapshotFor). */
     snapshotFor?(history: import('./whole-wealth-types').FxHistory, date: string): import('./whole-wealth-types').FxSnapshot | null;
     /** The rate to lock for an item being entered (backend src/fx lockRate). */

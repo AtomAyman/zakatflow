@@ -489,6 +489,35 @@ function ReviewStep({
                 <p className="text-xs text-muted-foreground">Checking the figures with the latest exchange rates…</p>
             )}
 
+            {d.onBehalf.length > 0 && (
+                <div className="rounded-lg border border-border text-sm">
+                    <p className="px-3 pt-2.5 text-sm font-semibold text-foreground">Paid for co-owners</p>
+                    {d.onBehalf.map((l) => (
+                        <div key={`${l.coOwnerName}|${l.status}`} className="flex justify-between gap-3 px-3 py-2">
+                            <span className="text-muted-foreground">
+                                {l.coOwnerName}
+                                <span className="block text-[11px]">
+                                    {l.status === 'Due' ? 'Zakat on their share of joint accounts' : 'Optional: their Zakat isn’t confirmed as due'}
+                                </span>
+                            </span>
+                            <span className={`tabular-nums ${l.status === 'Due' ? 'text-foreground font-medium' : 'text-muted-foreground'}`}>
+                                {l.status === 'Due' ? '' : '('}{money(l.amount, currency)}{l.status === 'Due' ? '' : ')'}
+                            </span>
+                        </div>
+                    ))}
+                    {d.onBehalfZakatDue > 0 && (
+                        <p className="px-3 pb-2.5 text-[11px] text-muted-foreground">Included in what you pay this year; never counted toward your own Nisab.</p>
+                    )}
+                </div>
+            )}
+
+            {d.deferredZakat > 0 && (
+                <p className="text-sm text-muted-foreground">
+                    Retirement Zakat noted this year: {money(d.deferredZakat, currency)}. Under your setting it’s paid when you take the
+                    money out, so it isn’t included above.
+                </p>
+            )}
+
             {d.interestToGiveAway > 0 && (
                 <p className="text-sm text-muted-foreground">
                     Separately, give away {money(d.interestToGiveAway, currency)} of interest you earned. It isn’t Zakat and isn’t

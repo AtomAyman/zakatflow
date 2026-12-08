@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
+    SETUP_STEPS,
     answersFromSettings,
     applyAnswers,
     currencyForCountry,
@@ -24,6 +25,7 @@ const answers: SetupAnswers = {
     stateProvince: 'ON',
     remindersOptIn: true,
     owned: ['investments', 'cash'],
+    rules: {},
 };
 
 describe('setup wizard', () => {
@@ -99,5 +101,25 @@ describe('setup wizard', () => {
         expect(ics).toContain('DTSTART;VALUE=DATE:20270208');
         expect(ics).toContain('DTEND;VALUE=DATE:20270209');
         expect(ics).toContain('TRIGGER:-P14D');
+    });
+});
+
+describe('scholar and rules step', () => {
+    it('keeps the defaults when nothing is chosen, clearing rules set earlier', () => {
+        const before = { ...DEFAULT_SETTINGS, preset: 'AMJA' as const, retirementBasis: 'Accessible' as const };
+        const s = applyAnswers(before, answers, '2026-12-08');
+        expect(s.preset).toBeUndefined();
+        expect(s.retirementBasis).toBeUndefined();
+    });
+
+    it('saves a chosen preset and its rules, and starts from them when re-run', () => {
+        const s = applyAnswers(DEFAULT_SETTINGS, { ...answers, rules: { preset: 'Joe_Bradford', retirementApproach: 'Penalty_Free' } }, '2026-12-08');
+        expect(s).toMatchObject({ preset: 'Joe_Bradford', retirementApproach: 'Penalty_Free', madhab: 'Hanafi' });
+        expect(answersFromSettings(s).rules).toMatchObject({ preset: 'Joe_Bradford', retirementApproach: 'Penalty_Free' });
+    });
+
+    it('is part of the madhab step, keeping the five brand steps', () => {
+        const ids = SETUP_STEPS.map((x) => x.id).filter((id) => id !== 'done');
+        expect(ids).toEqual(['storage', 'madhab', 'date', 'nisab', 'owned']);
     });
 });

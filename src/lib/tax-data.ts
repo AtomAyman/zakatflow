@@ -1,17 +1,24 @@
-// ─── US & Canadian Tax Data for Retirement Penalty Engine ──────
+// ─── Rough fallback only ───────────────────────────────────
+//
+// Retirement-account tax comes from the backend engine published with the
+// dataset (2026 IRS, Tax Foundation, CRA tables; see retirement-tax.ts). This
+// file is used only until that loads or if it can't, and every result from it
+// is marked approximate. It applies one marginal rate to the whole withdrawal.
+// The state/province list is also used for Settings.
 
-// US Federal Marginal Tax Brackets (2026 approximate)
+// US federal brackets, single filer, tax year 2026 (IRS Rev. Proc. 2025-32).
+// Thresholds are taxable income; applied here to income as a rough guide.
 export const US_FEDERAL_BRACKETS: { min: number; max: number; rate: number }[] = [
-    { min: 0, max: 11600, rate: 0.10 },
-    { min: 11600, max: 47150, rate: 0.12 },
-    { min: 47150, max: 100525, rate: 0.22 },
-    { min: 100525, max: 191950, rate: 0.24 },
-    { min: 191950, max: 243725, rate: 0.32 },
-    { min: 243725, max: 609350, rate: 0.35 },
-    { min: 609350, max: Infinity, rate: 0.37 },
+    { min: 0, max: 12400, rate: 0.10 },
+    { min: 12400, max: 50400, rate: 0.12 },
+    { min: 50400, max: 105700, rate: 0.22 },
+    { min: 105700, max: 201775, rate: 0.24 },
+    { min: 201775, max: 256225, rate: 0.32 },
+    { min: 256225, max: 640600, rate: 0.35 },
+    { min: 640600, max: Infinity, rate: 0.37 },
 ];
 
-// US State Income Tax Rates (simplified — effective/flat rate for most common scenarios)
+// US state income tax: one rough flat rate per state (fallback only)
 export const US_STATES: { code: string; name: string; rate: number }[] = [
     { code: 'AL', name: 'Alabama', rate: 0.05 },
     { code: 'AK', name: 'Alaska', rate: 0 },

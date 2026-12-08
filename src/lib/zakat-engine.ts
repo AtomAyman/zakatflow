@@ -17,7 +17,7 @@ import {
     type CoOwnerZakatStatus,
     DEFAULT_JOINT_SHARE,
 } from './types';
-import { calculateRetirementNetAccessible } from './tax-data';
+import { estimateRetirementNets, isTaxedOnWithdrawal, type RetirementNet } from './retirement-tax';
 import { checkRates, effectiveRates, itemToBase, lockedRateInto } from './zakat-data/currency';
 
 // ─── Constants ────────────────────────────────────────────
@@ -119,7 +119,6 @@ export function calculateLiabilityDeduction(
         // Hanafi: deduct 12 months of payments for long-term debts,
         // or total amount for short-term/immediate debts
         return liabilities.reduce((sum, l) => {
-            // Your share only, at the rate locked when the amount was entered.
             const converted = itemToBase(l.isImmediate ? l.totalAmount : l.monthlyPayment * 12, l, baseCurrency, exchangeRates);
             return sum + converted * ownershipFraction(l);
         }, 0);
@@ -147,7 +146,9 @@ export interface AssetNetValue {
      * the user resolves it; the dashboard lists it so it can't be missed.
      */
     pending?: boolean;
-    /** Retirement Zakat that is noted each year but paid on access (rule B). */
+    /** Retirement accounts taxed on withdrawal: the tax and penalty estimate used. */
+    retirementTax?: RetirementNet;
+    /** Retirement approach B: worked out now, paid when the money is taken out. Not in netZakatable. */
     deferredZakatable?: number;
 }
 
@@ -161,18 +162,13 @@ export function isPendingHolding(asset: Asset): boolean {
     );
 }
 
-export function calculateAssetNetValue(
+/** An asset's full value in the base currency (gold/silver by weight at today's price). */
+export function assetGrossInBase(
     asset: Asset,
     settings: Settings,
     exchangeRates: Record<string, number>,
     prices?: PriceData
-): AssetNetValue {
-    // The user's own rates (Settings → My Exchange Rates) count alongside the published ones.
-    exchangeRates = effectiveRates(exchangeRates, settings.fxRates, settings.baseCurrency);
-    const rules = resolveRules(settings);
-    // ── Gold/Silver with weight → auto-calculate value from live price ──
-    let grossInBase: number;
-
+): number {
     if ((asset.type === 'Gold' || asset.type === 'Silver') && !asset.isETF && asset.weightGrams && prices) {
         // Calculate value from weight × live price
         const pricePerGram = asset.type === 'Gold' ? prices.goldPerGram : prices.silverPerGram;
@@ -180,11 +176,26 @@ export function calculateAssetNetValue(
         const valueInUSD = asset.weightGrams * pricePerGram * purityMultiplier;
         // Convert USD to base currency
         const usdToBase = 1 / (exchangeRates[settings.baseCurrency] ?? 1);
-        grossInBase = valueInUSD * usdToBase;
+        return valueInUSD * usdToBase;
     } else {
         // Convert gross value to base currency, at the rate locked when it was entered
-        grossInBase = itemToBase(asset.grossValue, asset, settings.baseCurrency, exchangeRates);
+        return itemToBase(asset.grossValue, asset, settings.baseCurrency, exchangeRates);
     }
+
+}
+
+export function calculateAssetNetValue(
+    asset: Asset,
+    settings: Settings,
+    exchangeRates: Record<string, number>,
+    prices?: PriceData,
+    /** Tax estimates for all accounts at once (stacked); computed for this one alone if absent. */
+    retirementNets?: Map<string, RetirementNet>
+): AssetNetValue {
+    const rules = resolveRules(settings);
+    // The user's own rates (Settings → My Exchange Rates) count alongside the published ones.
+    exchangeRates = effectiveRates(exchangeRates, settings.fxRates, settings.baseCurrency);
+    const grossInBase = assetGrossInBase(asset, settings, exchangeRates, prices);
 
     // ── Retirement accounts (per Guide) ──
     if (asset.type === 'Retirement') {
@@ -202,17 +213,13 @@ export function calculateAssetNetValue(
 
         const zakatablePercent = asset.zakatableAssetPercent ?? 40;
         let effectiveGross = grossInBase;
+        let retirementTax: RetirementNet | undefined;
 
-        // For taxable accounts, deduct early withdrawal penalty + marginal tax
-        if (asset.retirementAccountType?.startsWith('Taxable')) {
-            const result = calculateRetirementNetAccessible(
-                grossInBase,
-                settings.incomeLevel ?? 75000,
-                settings.stateProvince,
-                underAge,
-                asset.retirementAccountType
-            );
-            effectiveGross = result.netAccessible;
+        // Taxed on withdrawal (401k, RRSP): what you'd have after tax and any
+        // penalty, from the published 2026 tables (rough fallback until loaded).
+        if (isTaxedOnWithdrawal(asset)) {
+            retirementTax = (retirementNets ?? estimateRetirementNets([asset], settings, exchangeRates, () => grossInBase)).get(asset.id);
+            if (retirementTax) effectiveGross = retirementTax.netInBase;
         }
         // Non-taxable accounts: full value, no deductions
 
@@ -224,9 +231,9 @@ export function calculateAssetNetValue(
 
         // Approach B: worked out now, paid when you get access.
         if (rules.retirementApproach === 'Deferred') {
-            return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase, deferredZakatable: netZakatable };
+            return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase, deferredZakatable: netZakatable, retirementTax };
         }
-        return { deductible: grossInBase - netZakatable, netZakatable, computedGrossInBase: grossInBase };
+        return { deductible: grossInBase - netZakatable, netZakatable, computedGrossInBase: grossInBase, retirementTax };
     }
 
     // ── Stocks (per Zoya Methodology) ──
@@ -350,12 +357,16 @@ export function calculateDashboard(
 
     let totalDeferred = 0;
 
+    // Retirement tax worked out for all accounts together, as if cashed out at once.
+    const fxRates = effectiveRates(prices.exchangeRates, settings.fxRates, settings.baseCurrency);
+    const retirementNets = estimateRetirementNets(assets, settings, fxRates, (a) => assetGrossInBase(a, settings, fxRates, prices));
+
     // Co-owners' shares you pay for, grouped by co-owner and status.
     const onBehalfMap = new Map<string, { coOwnerName: string; status: CoOwnerZakatStatus; zakatableValue: number }>();
 
     for (const asset of assets) {
         const { deductible, netZakatable, computedGrossInBase, pending, deferredZakatable } = calculateAssetNetValue(
-            asset, settings, prices.exchangeRates, prices
+            asset, settings, prices.exchangeRates, prices, retirementNets
         );
         // Only your share of a joint asset is yours.
         const mine = ownershipFraction(asset);
