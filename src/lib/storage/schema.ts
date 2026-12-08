@@ -68,6 +68,7 @@ export const ASSET_TYPE_OPTIONS = opts([
     ['Silver', 'Silver'],
     ['Merchandise', 'Business Inventory'],
     ['Debt_Receivable', 'Money Owed to You'],
+    ['Real_Estate', 'Real Estate'],
 ]);
 
 const ZAKAT_METHOD_OPTIONS = opts([
@@ -214,6 +215,7 @@ export const ASSETS_TAB: TabSchema = {
         { key: 'deductibleTaxPenalty', header: 'Not Zakatable (base currency)', legacy: ['Deductible_Tax_Penalty'], type: 'money' },
         { key: 'netZakatableValue', header: 'Zakatable (base currency)', legacy: ['Net_Zakatable_Value'], type: 'money' },
         { key: 'retirementAccountType', header: 'Retirement Account', legacy: ['Retirement_Account_Type'], type: 'enum', options: RETIREMENT_ACCOUNT_OPTIONS },
+        { key: 'isForSale', header: 'For Sale', type: 'boolean' },
         ...OWNERSHIP_COLUMNS,
         { key: 'payForCoOwner', header: "I Pay Co-owner's Zakat", type: 'boolean' },
         { key: 'coOwnerZakatStatus', header: 'Co-owner Has Zakat Due', type: 'enum', options: CO_OWNER_ZAKAT_OPTIONS },

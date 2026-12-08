@@ -110,3 +110,11 @@ describe('joint ownership columns (schema v3)', () => {
         expect(keys).not.toContain('payForCoOwner');
     });
 });
+
+describe('real estate columns', () => {
+    it('round-trips the Real Estate type and For Sale flag', () => {
+        expect(serializeCell(col('type'), 'Real_Estate')).toBe('Real Estate');
+        expect(parseCell(col('type'), 'Real Estate')).toBe('Real_Estate');
+        expect(parseCell(col('isForSale'), 'TRUE')).toBe(true);
+    });
+});

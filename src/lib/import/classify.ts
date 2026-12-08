@@ -46,6 +46,7 @@ export function classifyName(name: string, hint?: string): Classification {
   if (has(s, ['brokerage', 'investment', 'investing', 'stocks', 'shares', 'etf', 'margin', 'trading', 'portfolio', 'non-registered', 'taxable'])) {
     return { side: 'asset', type: 'Stock', confident: false };
   }
+  if (has(s, ['real estate', 'property', 'house', 'condo', 'land', 'rental'])) return { side: 'asset', type: 'Real_Estate', confident: false };
   if (has(s, ['inventory', 'merchandise', 'stock in trade'])) return { side: 'asset', type: 'Merchandise', confident: true };
   if (has(s, ['owed to me', 'receivable', 'lent', 'loan to'])) return { side: 'asset', type: 'Debt_Receivable', confident: true };
   if (has(s, ['cash', 'wallet cash', 'on hand'])) return { side: 'asset', type: 'Cash', confident: true };

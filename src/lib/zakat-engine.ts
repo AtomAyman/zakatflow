@@ -31,6 +31,7 @@ const ASSET_COLORS: Record<AssetType, string> = {
     Silver: '#94a3b8',
     Merchandise: '#ec4899',
     Debt_Receivable: '#06b6d4',
+    Real_Estate: '#f97316',
 };
 
 // ─── Joint ownership ──────────────────────────────────────
@@ -202,6 +203,17 @@ export function calculateAssetNetValue(
         return { deductible: 0, netZakatable: grossInBase, computedGrossInBase: grossInBase };
     }
 
+    // ── Real estate ──
+    // Held to sell: Zakatable at market value, like trade goods. Your home or
+    // a rental: the property itself isn't Zakatable; rent you've saved is
+    // counted in your cash and bank balances.
+    if (asset.type === 'Real_Estate') {
+        if (asset.isForSale) {
+            return { deductible: 0, netZakatable: grossInBase, computedGrossInBase: grossInBase };
+        }
+        return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase };
+    }
+
     // ── Debt Receivable (per Guide) ──
     if (asset.type === 'Debt_Receivable') {
         if (asset.debtStrength === 'Strong') {
@@ -246,7 +258,7 @@ export function calculateDashboard(
 
     const assetBreakdownMap: Record<AssetType, number> = {
         Cash: 0, Bank: 0, Stock: 0, Crypto: 0, Retirement: 0,
-        Gold: 0, Silver: 0, Merchandise: 0, Debt_Receivable: 0,
+        Gold: 0, Silver: 0, Merchandise: 0, Debt_Receivable: 0, Real_Estate: 0,
     };
 
     // Co-owners' shares you pay for, grouped by co-owner and status.

@@ -167,6 +167,7 @@ export function draftToAsset(d: AssetDraft, zakatYear: string): Asset {
   if (d.type === 'Gold' || d.type === 'Silver') return { ...base, isETF: true };
   if (d.type === 'Crypto') return { ...base, cryptoIntent: 'Currency' };
   if (d.type === 'Debt_Receivable') return { ...base, debtStrength: 'Strong' };
+  if (d.type === 'Real_Estate') return { ...base, isForSale: false };
   return base;
 }
 

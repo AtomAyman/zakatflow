@@ -311,3 +311,26 @@ describe('joint ownership', () => {
         expect(d.netZakatableWealth).toBe(38_000);
     });
 });
+
+describe('real estate', () => {
+    it('is Zakatable at full value only when held to sell', () => {
+        expect(net(asset({ type: 'Real_Estate', grossValue: 400_000, isForSale: true }))).toBe(400_000);
+    });
+
+    it('is not Zakatable when kept (home or rental), but still counts as an asset you own', () => {
+        const home = asset({ type: 'Real_Estate', grossValue: 600_000 });
+        expect(net(home)).toBe(0);
+        const d = calculateDashboard([home], [], hanafi, prices);
+        expect(d.totalGrossAssets).toBe(600_000);
+        expect(d.netZakatableWealth).toBe(0);
+    });
+
+    it('applies your share to a joint property held for sale', () => {
+        const d = calculateDashboard(
+            [asset({ type: 'Real_Estate', grossValue: 300_000, isForSale: true, ownership: 'Joint' })],
+            [], hanafi, prices,
+        );
+        expect(d.netZakatableWealth).toBe(150_000);
+        expect(d.assetBreakdown).toEqual([{ type: 'Real_Estate', value: 150_000, color: '#f97316' }]);
+    });
+});

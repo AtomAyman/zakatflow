@@ -20,6 +20,7 @@ import {
     Banknote,
     BarChart3,
     Pencil,
+    Home,
 } from 'lucide-react';
 import {
     type Asset,
@@ -38,12 +39,13 @@ import YearSelector from '@/components/YearSelector';
 
 // ─── Tab & Type Groupings ─────────────────────────────────
 
-type AssetTab = 'Money' | 'Stocks' | 'Gold & Silver';
+type AssetTab = 'Money' | 'Stocks' | 'Gold & Silver' | 'Property';
 
 const ASSET_TABS: { key: AssetTab; label: string; icon: typeof DollarSign; types: AssetType[] }[] = [
     { key: 'Money', label: 'Money', icon: Banknote, types: ['Cash', 'Bank', 'Debt_Receivable'] },
     { key: 'Stocks', label: 'Investments', icon: BarChart3, types: ['Stock', 'Crypto', 'Retirement', 'Merchandise'] },
     { key: 'Gold & Silver', label: 'Gold & Silver', icon: Gem, types: ['Gold', 'Silver'] },
+    { key: 'Property', label: 'Property', icon: Home, types: ['Real_Estate'] },
 ];
 
 const typeIcons: Record<AssetType, typeof DollarSign> = {
@@ -56,6 +58,7 @@ const typeIcons: Record<AssetType, typeof DollarSign> = {
     Silver: Gem,
     Merchandise: Package,
     Debt_Receivable: FileText,
+    Real_Estate: Home,
 };
 
 const typeLabels: Record<AssetType, string> = {
@@ -68,6 +71,7 @@ const typeLabels: Record<AssetType, string> = {
     Silver: 'Silver',
     Merchandise: 'Merchandise',
     Debt_Receivable: 'Debt Receivable',
+    Real_Estate: 'Real Estate',
 };
 
 const WEIGHT_UNITS: { value: WeightUnit; label: string; toGrams: number }[] = [
@@ -94,6 +98,7 @@ const gradientMap: Record<string, string> = {
     Silver: 'from-slate-300 to-slate-500',
     Merchandise: 'from-pink-400 to-pink-600',
     Debt_Receivable: 'from-cyan-400 to-cyan-600',
+    Real_Estate: 'from-orange-400 to-orange-600',
 };
 
 // ─── Component ────────────────────────────────────────────
@@ -127,6 +132,7 @@ export default function AssetsPage() {
     const [cryptoIntent, setCryptoIntent] = useState<CryptoIntent>('Currency');
     const [debtStrength, setDebtStrength] = useState<'Strong' | 'Weak' | 'Intermediate'>('Strong');
     const [joint, setJoint] = useState<JointOwnershipValue>(EMPTY_JOINT_OWNERSHIP);
+    const [isForSale, setIsForSale] = useState(false);
 
     const isGoldSilver = newType === 'Gold' || newType === 'Silver';
 
@@ -173,6 +179,7 @@ export default function AssetsPage() {
         setCryptoIntent('Currency');
         setDebtStrength('Strong');
         setJoint(EMPTY_JOINT_OWNERSHIP);
+        setIsForSale(false);
     };
 
     const openFormForTab = () => {
@@ -200,6 +207,7 @@ export default function AssetsPage() {
         setCryptoIntent(asset.cryptoIntent || 'Currency');
         setDebtStrength(asset.debtStrength || 'Strong');
         setJoint(jointOwnershipFrom(asset));
+        setIsForSale(asset.isForSale ?? false);
         if (asset.weightGrams && !asset.isETF) {
             const unit = asset.weightUnit || 'grams';
             const unitInfo = WEIGHT_UNITS.find((u) => u.value === unit);
@@ -260,6 +268,7 @@ export default function AssetsPage() {
                 ? retirementAccountType : undefined,
             cryptoIntent: newType === 'Crypto' ? cryptoIntent : undefined,
             debtStrength: newType === 'Debt_Receivable' ? debtStrength : undefined,
+            isForSale: newType === 'Real_Estate' ? isForSale : undefined,
             ...jointOwnershipFields(joint, true),
             deductibleTaxPenalty: 0,
             netZakatableValue: 0,
@@ -412,6 +421,11 @@ export default function AssetsPage() {
                                         {asset.retirementType === 'Mandatory' && (
                                             <span className="px-2 py-0.5 rounded-full bg-orange-500/10 text-xs text-orange-600 dark:text-orange-400 font-medium border border-orange-500/20">Mandatory (exempt)</span>
                                         )}
+                                        {asset.type === 'Real_Estate' && (
+                                            <span className="px-2 py-0.5 rounded-full bg-orange-500/10 text-xs text-orange-700 dark:text-orange-400 font-medium border border-orange-500/20">
+                                                {asset.isForSale ? 'For sale' : 'Not for sale (exempt)'}
+                                            </span>
+                                        )}
                                         {asset.ownership === 'Joint' && (
                                             <span className="px-2 py-0.5 rounded-full bg-teal-500/10 text-xs text-teal-700 dark:text-teal-400 font-medium border border-teal-500/20">
                                                 Joint · my share {Math.round(ownershipFraction(asset) * 100)}%{asset.coOwnerName ? ` · with ${asset.coOwnerName}` : ''}
@@ -464,6 +478,7 @@ export default function AssetsPage() {
                         {activeTab === 'Money' && 'Add cash, bank accounts, or debts owed to you.'}
                         {activeTab === 'Stocks' && 'Add stocks, cryptocurrency, retirement accounts, or merchandise.'}
                         {activeTab === 'Gold & Silver' && 'Add physical gold, silver, or precious metal ETFs.'}
+                        {activeTab === 'Property' && 'Add property you own. Only property you plan to sell is Zakatable.'}
                     </p>
                 </div>
             )}
@@ -914,11 +929,33 @@ export default function AssetsPage() {
                                 </div>
                             )}
 
+                            {/* Real estate: only Zakatable when held to sell */}
+                            {newType === 'Real_Estate' && (
+                                <div className="space-y-2">
+                                    <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-secondary/30">
+                                        <div>
+                                            <p className="text-sm font-medium text-foreground">Planning to sell it?</p>
+                                            <p className="text-[11px] text-muted-foreground">Bought or now held to sell, not to live in or rent out.</p>
+                                        </div>
+                                        <button type="button" role="switch" aria-checked={isForSale} aria-label="Planning to sell it"
+                                            onClick={() => setIsForSale(!isForSale)}
+                                            className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${isForSale ? 'bg-emerald-600' : 'bg-muted'}`}>
+                                            <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${isForSale ? 'translate-x-5' : 'translate-x-0'}`} />
+                                        </button>
+                                    </div>
+                                    <p className="text-[11px] text-muted-foreground">
+                                        {isForSale
+                                            ? 'Zakat is due on its full market value.'
+                                            : 'No Zakat on your home or a rental property itself. Rent you’ve saved is already counted in your cash and bank balances.'}
+                                    </p>
+                                </div>
+                            )}
+
                             {/* Ownership: only me / joint */}
                             <JointOwnershipFields value={joint} onChange={setJoint} kind="asset" />
 
                             {/* Valuation % */}
-                            {!isGoldSilver && newType !== 'Retirement' && newType !== 'Crypto' && newType !== 'Debt_Receivable' && (
+                            {!isGoldSilver && newType !== 'Retirement' && newType !== 'Crypto' && newType !== 'Debt_Receivable' && newType !== 'Real_Estate' && (
                                 <div className="mt-4">
                                     <label className="block text-xs text-muted-foreground font-medium mb-2">Zakatable % (default 100%)</label>
                                     <input type="number" value={newValuation} onChange={(e) => setNewValuation(e.target.value)} placeholder="100"

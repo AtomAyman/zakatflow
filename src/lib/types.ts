@@ -19,7 +19,8 @@ export type AssetType =
   | 'Gold'
   | 'Silver'
   | 'Merchandise'
-  | 'Debt_Receivable';
+  | 'Debt_Receivable'
+  | 'Real_Estate';
 
 export type StockHoldingType = 'Short_Term' | 'Long_Term';
 export type RetirementType = 'Mandatory' | 'Voluntary';
@@ -123,6 +124,10 @@ export interface Asset extends JointOwnership {
 
   // Crypto-specific
   cryptoIntent?: CryptoIntent;
+
+  // Real estate: Zakatable only when held to sell. A home or rental isn't;
+  // saved rent is already counted in cash and bank balances.
+  isForSale?: boolean;
 
   // Debt receivable
   debtStrength?: 'Strong' | 'Weak' | 'Intermediate';

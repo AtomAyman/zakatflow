@@ -94,15 +94,23 @@ export default function JointOwnershipFields({
 
     return (
         <div className="space-y-3">
-            <label className="block text-xs text-muted-foreground font-medium">
-                {kind === 'asset' ? 'Who owns this?' : 'Who owes this?'}
-            </label>
-            <div className="grid grid-cols-2 gap-2">
-                <button type="button" className={chip(!isJoint)} onClick={() => set({ ownership: 'Sole' })}>
-                    Only me
-                </button>
-                <button type="button" className={chip(isJoint)} onClick={() => set({ ownership: 'Joint' })}>
-                    Joint
+            {/* Owned by me unless switched on */}
+            <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-secondary/30">
+                <div>
+                    <p className="text-sm font-medium text-foreground">{kind === 'asset' ? 'Jointly owned' : 'Joint debt'}</p>
+                    <p className="text-[11px] text-muted-foreground">
+                        {isJoint
+                            ? 'Shared with someone else'
+                            : kind === 'asset' ? 'Owned by me' : 'Owed by me'}
+                    </p>
+                </div>
+                <button
+                    type="button" role="switch" aria-checked={isJoint}
+                    aria-label={kind === 'asset' ? 'Jointly owned' : 'Joint debt'}
+                    onClick={() => set({ ownership: isJoint ? 'Sole' : 'Joint' })}
+                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${isJoint ? 'bg-emerald-600' : 'bg-muted'}`}
+                >
+                    <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${isJoint ? 'translate-x-5' : 'translate-x-0'}`} />
                 </button>
             </div>
 
