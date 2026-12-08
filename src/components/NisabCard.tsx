@@ -75,7 +75,7 @@ export default function NisabCard({
     const chartColor = isDark ? '#fbbf24' : '#d97706'; // amber-400 vs amber-600
 
     return (
-        <Card className="transition-all hover:shadow-md">
+        <Card className="transition-all">
             <CardContent className="p-6">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-2">

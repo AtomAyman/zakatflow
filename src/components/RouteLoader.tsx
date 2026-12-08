@@ -46,7 +46,7 @@ export default function RouteLoader() {
     return (
         <div className="fixed top-0 left-0 right-0 z-[9999] h-[3px]">
             <div
-                className="h-full bg-gradient-to-r from-primary via-primary to-warning shadow-sm shadow-primary/50"
+                className="h-full bg-gradient-to-r from-primary via-primary to-warning shadow-primary/50"
                 style={{
                     width: `${progress}%`,
                     transition: progress === 0

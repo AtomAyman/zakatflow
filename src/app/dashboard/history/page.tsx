@@ -159,7 +159,7 @@ export default function HistoryPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground flex items-center gap-2">
                         <History size={24} className="text-chart-3" />
                         History
                     </h1>
@@ -183,7 +183,7 @@ export default function HistoryPage() {
                     <button
                         onClick={openFinalizeModal}
                         disabled={!selectedYearHasData}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <CheckCircle2 size={16} />
                         Finalize {selectedYear}
@@ -192,7 +192,7 @@ export default function HistoryPage() {
             </div>
 
             {/* Year selector + current year preview */}
-            <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 shadow-sm">
+            <div className="rounded-xl border border-primary/20 bg-primary/5 p-6">
                 <div className="flex items-center justify-between mb-5">
                     <div className="flex items-center gap-2">
                         <Clock size={16} className="text-primary" />
@@ -248,7 +248,7 @@ export default function HistoryPage() {
 
             {/* Years with data overview */}
             {yearsWithData.length > 0 && (
-                <div className="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-5">
+                <div className="rounded-xl border border-border bg-card text-card-foreground p-5">
                     <h3 className="text-sm font-semibold text-foreground mb-3">
                         Years with Data
                     </h3>
@@ -284,7 +284,7 @@ export default function HistoryPage() {
                     {[...history].reverse().map((entry, i) => (
                         <div
                             key={i}
-                            className="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6"
+                            className="rounded-xl border border-border bg-card text-card-foreground p-6"
                         >
                             <div className="flex items-center gap-4 mb-5 pb-5 border-b border-border">
                                 <div className="w-10 h-10 rounded-xl bg-chart-3/10 flex items-center justify-center flex-shrink-0">
@@ -354,7 +354,7 @@ export default function HistoryPage() {
             {showFinalizeModal && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setShowFinalizeModal(false)} />
-                    <div className="relative w-full max-w-md rounded-xl bg-card text-card-foreground border border-border shadow-2xl p-6">
+                    <div className="relative w-full max-w-md rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-lg font-semibold text-foreground">Finalize {selectedYear}</h2>
                             <button onClick={() => setShowFinalizeModal(false)} className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
@@ -427,7 +427,7 @@ export default function HistoryPage() {
 
                             <button
                                 onClick={handleFinalize}
-                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm"
+                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors"
                             >
                                 Finalize {selectedYear}
                             </button>
@@ -440,7 +440,7 @@ export default function HistoryPage() {
             {showQuickAdd && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setShowQuickAdd(false)} />
-                    <div className="relative w-full max-w-md rounded-xl bg-card text-card-foreground border border-border shadow-2xl p-6">
+                    <div className="relative w-full max-w-md rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6">
                         <div className="flex items-center justify-between mb-3">
                             <h2 className="text-lg font-semibold text-foreground">Quick Add History</h2>
                             <button onClick={() => setShowQuickAdd(false)} className="p-2 rounded-lg hover:bg-secondary text-muted-foreground hover:text-foreground transition-colors">
@@ -465,7 +465,7 @@ export default function HistoryPage() {
                                                 onClick={() => handleQaYearChange(y)}
                                                 disabled={isFinalized}
                                                 className={`px-2 py-2 rounded-lg text-sm font-medium transition-all border ${qaYear === y
-                                                    ? 'bg-primary/10 text-primary border-primary/30 shadow-sm'
+                                                    ? 'bg-primary/10 text-primary border-primary/30 '
                                                     : isFinalized
                                                         ? 'bg-secondary/50 text-muted-foreground opacity-50 cursor-not-allowed border-transparent'
                                                         : 'bg-background text-foreground border-border hover:bg-secondary/50'
@@ -537,7 +537,7 @@ export default function HistoryPage() {
                             <button
                                 onClick={handleQuickAdd}
                                 disabled={!qaYear || !qaZakatPaid}
-                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Add {qaYear} History
                             </button>
@@ -550,7 +550,7 @@ export default function HistoryPage() {
             {showBackfill && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => setShowBackfill(false)} />
-                    <div className="relative w-full max-w-sm rounded-xl bg-card text-card-foreground border border-border shadow-2xl p-6">
+                    <div className="relative w-full max-w-sm rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6">
                         <div className="flex items-center justify-between mb-3">
                             <h3 className="text-lg font-semibold text-foreground">
                                 Backfill a Previous Year

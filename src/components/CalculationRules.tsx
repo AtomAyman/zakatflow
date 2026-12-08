@@ -38,7 +38,7 @@ const DEBT_RULES: Choice<DebtRule>[] = [
 
 const card = (active: boolean) =>
     `text-left p-3 rounded-xl transition-all ${active
-        ? 'bg-primary/10 border border-primary/20 shadow-sm ring-1 ring-primary/30'
+        ? 'bg-primary/10 border border-primary/20  ring-1 ring-primary/30'
         : 'bg-background border border-border hover:bg-secondary/50'}`;
 
 function RuleGroup<T extends string>({
@@ -86,7 +86,7 @@ export default function CalculationRules({ settings, onChange }: { settings: Set
 
     return (
         <>
-            <section className="rounded-2xl bg-card border border-border p-6 shadow-sm space-y-4">
+            <section className="rounded-2xl bg-card border border-border p-6 space-y-4">
                 <div>
                     <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">Follow a scholar</h2>
                     <p className="text-xs text-muted-foreground">
@@ -142,7 +142,7 @@ export default function CalculationRules({ settings, onChange }: { settings: Set
                 )}
             </section>
 
-            <section className="rounded-2xl bg-card border border-border p-6 shadow-sm space-y-5">
+            <section className="rounded-2xl bg-card border border-border p-6 space-y-5">
                 <div>
                     <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">Calculation rules</h2>
                     <p className="text-xs text-muted-foreground">

@@ -147,9 +147,9 @@ export default function Sidebar() {
                 <div className="flex items-center gap-3">
                     {session?.user?.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={session.user.image} alt="" className="w-9 h-9 rounded-full ring-2 ring-background shadow-sm" />
+                        <img src={session.user.image} alt="" className="w-9 h-9 rounded-full ring-2 ring-background" />
                     ) : (
-                        <div className="w-9 h-9 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-sm shadow-sm">
+                        <div className="w-9 h-9 rounded-full bg-primary/20 text-primary flex items-center justify-center font-bold text-sm">
                             {session?.user?.name?.charAt(0) || 'U'}
                         </div>
                     )}
@@ -184,7 +184,7 @@ export default function Sidebar() {
             {moreOpen && (
                 <div className="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu">
                     <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={close} />
-                    <aside className="absolute left-0 top-0 h-full w-[85%] max-w-80 bg-card border-r border-border shadow-xl">
+                    <aside className="absolute left-0 top-0 h-full w-[85%] max-w-80 bg-card border-r border-border shadow-overlay">
                         <button
                             onClick={close}
                             className="absolute top-4 right-4 z-10 p-2 rounded-lg text-muted-foreground hover:bg-secondary"

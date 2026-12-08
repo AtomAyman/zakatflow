@@ -67,7 +67,7 @@ export default function PersonSwitcher() {
             </button>
 
             {open && (
-                <div className="absolute left-4 right-4 mt-1 z-50 rounded-xl border border-border bg-card shadow-lg p-1.5 text-sm">
+                <div className="absolute left-4 right-4 mt-1 z-50 rounded-xl border border-border bg-card shadow-overlay p-1.5 text-sm">
                     <p className="px-2.5 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Whose Zakat?</p>
                     <PersonRow label="My Zakat" active={!activeFileId} disabled={busy} onClick={() => run(() => switchPerson(null))} />
                     {people.map((p) => (

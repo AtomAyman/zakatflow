@@ -77,7 +77,7 @@ export default function PlanForm({
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
             <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-card text-card-foreground border border-border shadow-2xl p-6 space-y-5">
+            <div className="relative w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-xl bg-card text-card-foreground border border-border shadow-overlay p-6 space-y-5">
                 <div className="flex items-center justify-between">
                     <h2 className="text-lg font-semibold text-foreground">Set up a payment plan</h2>
                     <button onClick={onClose} aria-label="Close" className="p-2 rounded-lg hover:bg-secondary text-muted-foreground">
@@ -191,7 +191,7 @@ export default function PlanForm({
                     <button
                         onClick={save}
                         disabled={!(amount > 0) || !startDate}
-                        className="flex-1 py-2 rounded-md text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm disabled:opacity-50"
+                        className="flex-1 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-50"
                     >
                         Save plan
                     </button>

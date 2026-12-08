@@ -55,7 +55,7 @@ export default function HawlTracker({ anniversaryHijri }: HawlTrackerProps) {
 
     if (!anniversaryHijri) {
         return (
-            <Card className="transition-all hover:shadow-md">
+            <Card className="transition-all">
                 <CardContent className="p-6">
                     <div className="flex items-center gap-2 mb-3">
                         <div className="w-8 h-8 rounded-lg bg-chart-3/10 text-chart-3 flex items-center justify-center">
@@ -81,7 +81,7 @@ export default function HawlTracker({ anniversaryHijri }: HawlTrackerProps) {
     const isImminent = anniversary && anniversary.daysRemaining <= 7;
 
     return (
-        <Card className="transition-all hover:shadow-md">
+        <Card className="transition-all">
             <CardContent className="p-6">
                 {/* Header */}
                 <div className="flex items-center gap-2 mb-6">

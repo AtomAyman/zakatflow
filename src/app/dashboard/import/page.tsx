@@ -154,7 +154,7 @@ export default function ImportPage() {
     return (
         <div className="space-y-6">
             <div>
-                <h1 className="text-2xl font-bold text-foreground">Import</h1>
+                <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">Import</h1>
                 <p className="text-sm font-medium text-muted-foreground">
                     Bring in holdings, account balances or past Zakat years from a CSV export, a spreadsheet or a screenshot.
                 </p>

@@ -32,7 +32,7 @@ export default function InterestPage() {
         <div className="max-w-3xl mx-auto space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
+                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground flex items-center gap-2">
                         <Percent size={24} className="text-warning" />
                         Interest
                     </h1>
@@ -40,7 +40,7 @@ export default function InterestPage() {
                 </div>
                 <div className="flex gap-2">
                     {allTime.outstanding > 0 && (
-                        <button onClick={() => setGivingAway(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-warning text-warning-foreground hover:bg-warning/90 shadow-sm">
+                        <button onClick={() => setGivingAway(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-warning text-warning-foreground hover:bg-warning/90">
                             <HandCoins size={16} /> Give it away
                         </button>
                     )}
@@ -60,16 +60,16 @@ export default function InterestPage() {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="rounded-xl border border-border bg-card shadow-sm p-4">
+                <div className="rounded-xl border border-border bg-card p-4">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Still to give away</p>
                     <p className="text-2xl font-bold tabular-nums text-warning">{fmt(allTime.outstanding)}</p>
                 </div>
-                <div className="rounded-xl border border-border bg-card shadow-sm p-4">
+                <div className="rounded-xl border border-border bg-card p-4">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Earned (all time)</p>
                     <p className="text-2xl font-bold tabular-nums text-foreground">{fmt(allTime.earned)}</p>
                     <p className="text-xs text-muted-foreground mt-1">{fmt(thisYear)} in {selectedYear}</p>
                 </div>
-                <div className="rounded-xl border border-border bg-card shadow-sm p-4">
+                <div className="rounded-xl border border-border bg-card p-4">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Given away</p>
                     <p className="text-2xl font-bold tabular-nums text-primary">{fmt(allTime.givenAway)}</p>
                 </div>
@@ -78,7 +78,7 @@ export default function InterestPage() {
             {accounts.length > 0 && (
                 <section className="space-y-2">
                     <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">By account</h2>
-                    <div className="rounded-xl border border-border bg-card shadow-sm divide-y divide-border">
+                    <div className="rounded-xl border border-border bg-card divide-y divide-border">
                         {accounts.map((a) => (
                             <div key={a.key} className="flex items-center justify-between px-4 py-3 text-sm">
                                 <span className="text-foreground">{a.accountName}</span>
@@ -97,7 +97,7 @@ export default function InterestPage() {
                     </div>
                 ) : (
                     entries.map((e) => (
-                        <div key={e.id} className="group rounded-xl border border-border bg-card shadow-sm p-4 flex items-center gap-4">
+                        <div key={e.id} className="group rounded-xl border border-border bg-card p-4 flex items-center gap-4">
                             <div className="flex-1 min-w-0">
                                 <p className="font-medium text-foreground truncate">{e.accountName}</p>
                                 <p className="text-xs text-muted-foreground">

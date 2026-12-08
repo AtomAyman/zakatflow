@@ -104,7 +104,7 @@ export default function DashboardLayout({
                     <p className="text-sm text-muted-foreground">{loadError}</p>
                     <button
                         onClick={() => (reauth ? signIn('google', { callbackUrl: '/dashboard' }) : loadData())}
-                        className="px-5 py-2.5 rounded-xl font-semibold text-sm bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
+                        className="px-5 py-2.5 rounded-xl font-semibold text-sm bg-primary hover:bg-primary/90 text-primary-foreground"
                     >
                         {reauth ? 'Reconnect Google' : 'Try again'}
                     </button>

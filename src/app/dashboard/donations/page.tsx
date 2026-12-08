@@ -89,9 +89,8 @@ export default function DonationsPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                        <Heart size={24} className="text-destructive" />
-                        Donation Ledger
+                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground flex items-center gap-2">
+                        Payments
                     </h1>
                     <p className="text-sm font-medium text-muted-foreground">Your Zakat, Sadaqah and interest given away for {selectedYear}</p>
                 </div>
@@ -104,7 +103,7 @@ export default function DonationsPage() {
                     <button onClick={() => setPlanOpen(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-secondary border border-border hover:bg-secondary/80">
                         <CalendarClock size={16} /> Payment plan
                     </button>
-                    <button onClick={() => setPayment({})} className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm">
+                    <button onClick={() => setPayment({})} className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover">
                         <Plus size={16} /> Record payment
                     </button>
                 </div>
@@ -120,7 +119,7 @@ export default function DonationsPage() {
                     ['Sadaqah', totals.Sadaqah, 'text-chart-5'],
                     ['Interest given away', totals.Interest, 'text-warning'],
                 ].map(([label, value, cls]) => (
-                    <div key={label as string} className="rounded-xl border border-border bg-card shadow-sm p-4">
+                    <div key={label as string} className="rounded-xl border border-border bg-card p-4">
                         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
                         <p className={`text-xl font-bold tabular-nums ${cls}`}>{fmt(value as number)}</p>
                     </div>
@@ -135,7 +134,7 @@ export default function DonationsPage() {
                         const p = planProgress(plan, allDonations, today);
                         const pct = plan.totalAmount > 0 ? Math.min(100, (p.paid / plan.totalAmount) * 100) : 0;
                         return (
-                            <div key={plan.id} className="rounded-xl border border-border bg-card shadow-sm p-4 space-y-3">
+                            <div key={plan.id} className="rounded-xl border border-border bg-card p-4 space-y-3">
                                 <div className="flex flex-wrap items-start justify-between gap-3">
                                     <div>
                                         <p className="font-semibold text-foreground">
@@ -164,7 +163,7 @@ export default function DonationsPage() {
                                                         title: 'Record an instalment',
                                                     })
                                                 }
-                                                className="px-3 py-1.5 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                                                className="px-3 py-1.5 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover"
                                             >
                                                 Record instalment
                                             </button>
@@ -203,7 +202,7 @@ export default function DonationsPage() {
                 {payments.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
                         <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-destructive/10 flex items-center justify-center">
-                            <Heart size={28} className="text-destructive" />
+                            <Heart size={28} strokeWidth={1.75} className="text-muted-foreground" />
                         </div>
                         <p className="text-lg font-semibold text-foreground mb-2">No payments recorded yet</p>
                         <p className="text-sm text-muted-foreground">Record each payment, even one split between several charities.</p>
@@ -214,7 +213,7 @@ export default function DonationsPage() {
                         const style = CATEGORY_STYLE[first.category];
                         const plan = first.planId ? donationPlans.find((p) => p.id === first.planId) : undefined;
                         return (
-                            <div key={paymentId} className="group rounded-xl border border-border bg-card shadow-sm p-4 flex gap-4">
+                            <div key={paymentId} className="group rounded-xl border border-border bg-card p-4 flex gap-4">
                                 <div className={`w-2.5 rounded-full flex-shrink-0 ${style.bar}`} />
                                 <div className="flex-1 min-w-0 space-y-1.5">
                                     <div className="flex flex-wrap items-center gap-2">

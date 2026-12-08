@@ -81,7 +81,7 @@ export default function TryPage() {
                 <div className="mx-auto max-w-5xl grid gap-6 lg:grid-cols-[1fr_360px]">
                     <div className="space-y-6">
                         <div className="space-y-1.5">
-                            <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">Work out your Zakat</h1>
+                            <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">Work out your Zakat</h1>
                             <p className="text-muted-foreground">A quick estimate. Nothing you type leaves this page.</p>
                         </div>
 
@@ -143,7 +143,7 @@ export default function TryPage() {
 
                     {/* Result: a sticky card on desktop, a bottom sheet on phones */}
                     <aside className="fixed inset-x-0 bottom-0 z-30 lg:static lg:z-auto">
-                        <div className="lg:sticky lg:top-6 border-t lg:border border-border bg-card lg:rounded-xl p-4 sm:p-5 space-y-3 shadow-lg lg:shadow-none">
+                        <div className="lg:sticky lg:top-6 border-t lg:border border-border bg-card lg:rounded-xl p-4 sm:p-5 space-y-3 shadow-overlay lg:shadow-none">
                             {!prices ? (
                                 <p className="text-sm text-muted-foreground">Loading today’s gold and silver prices…</p>
                             ) : missingRate ? (

@@ -57,7 +57,7 @@ export default function NisabThermometer({
                             style={{ left: `${nisabLinePos}%` }}
                         >
                             <div className="absolute -top-7 left-1/2 -translate-x-1/2 whitespace-nowrap">
-                                <div className="bg-background/90 backdrop-blur-xl rounded-md px-2 py-0.5 border border-border shadow-sm">
+                                <div className="bg-background/90 backdrop-blur-xl rounded-md px-2 py-0.5 border border-border">
                                     <p className="text-[11px] text-foreground font-medium">
                                         Nisab: {formatCurrency(nisabThreshold)}
                                     </p>

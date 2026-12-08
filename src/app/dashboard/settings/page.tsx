@@ -78,7 +78,7 @@ export default function SettingsPage() {
         <div className="max-w-2xl mx-auto space-y-8">
             <div className="flex items-center justify-between">
                 <div>
-                    <h1 className="text-2xl font-bold text-foreground">Settings</h1>
+                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">Settings</h1>
                     <p className="text-sm text-muted-foreground mt-1">
                         Configure your Zakat calculation preferences
                     </p>
@@ -89,7 +89,7 @@ export default function SettingsPage() {
                     disabled={saving}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-semibold text-sm transition-all active:scale-[0.98] disabled:opacity-60 ${saved
                         ? 'bg-primary/10 text-primary border border-primary/20'
-                        : 'bg-primary hover:bg-primary-hover text-primary-foreground shadow-sm'
+                        : 'bg-primary hover:bg-primary-hover text-primary-foreground '
                         }`}
                 >
                     {saved ? <Check size={14} /> : <Save size={14} />}
@@ -102,7 +102,7 @@ export default function SettingsPage() {
             </div>
 
             {/* Madhab */}
-            <section className="rounded-2xl bg-card border border-border p-6 shadow-sm">
+            <section className="rounded-2xl bg-card border border-border p-6">
                 <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
                     School of Thought (Madhab)
                 </h2>
@@ -113,16 +113,16 @@ export default function SettingsPage() {
                     {(
                         [
                             { value: 'Hanafi', desc: 'Deduct 12 months of debt. Jewelry is zakatable.' },
-                            { value: 'Shafi', desc: 'Minimal debt deduction. Worn jewelry exempt.' },
+                            { value: 'Shafi', label: "Shafi'i", desc: 'Minimal debt deduction. Worn jewelry exempt.' },
                             { value: 'Maliki', desc: 'Only immediate debts. Worn jewelry exempt.' },
                             { value: 'Hanbali', desc: 'Strictest debt rules. Worn jewelry exempt.' },
-                        ] as { value: Madhab; desc: string }[]
+                        ] as { value: Madhab; label?: string; desc: string }[]
                     ).map((m) => (
                         <button
                             key={m.value}
                             onClick={() => updateSetting('madhab', m.value)}
                             className={`text-left p-4 rounded-xl transition-all ${settings.madhab === m.value
-                                ? 'bg-primary/10 border border-primary/20 shadow-sm ring-1 ring-primary/30'
+                                ? 'bg-primary/10 border border-primary/20  ring-1 ring-primary/30'
                                 : 'bg-background border border-border hover:bg-secondary/50'
                                 }`}
                         >
@@ -130,7 +130,7 @@ export default function SettingsPage() {
                                 className={`text-sm font-semibold mb-1 ${settings.madhab === m.value ? 'text-primary' : 'text-foreground'
                                     }`}
                             >
-                                {m.value}
+                                {m.label ?? m.value}
                             </p>
                             <p className="text-[10px] text-muted-foreground leading-relaxed">{m.desc}</p>
                         </button>
@@ -141,7 +141,7 @@ export default function SettingsPage() {
             <CalculationRules settings={settings} onChange={setSettings} />
 
             {/* Nisab Standard */}
-            <section className="rounded-2xl bg-card border border-border p-6 shadow-sm">
+            <section className="rounded-2xl bg-card border border-border p-6">
                 <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
                     Nisab Standard
                 </h2>
@@ -151,21 +151,20 @@ export default function SettingsPage() {
                 <div className="grid grid-cols-2 gap-3">
                     {(
                         [
-                            { value: 'Gold', desc: '87.48g of gold (7.5 tolas)', emoji: '🥇' },
-                            { value: 'Silver', desc: '612.36g of silver (52.5 tolas)', emoji: '🥈' },
-                        ] as { value: NisabStandard; desc: string; emoji: string }[]
+                            { value: 'Gold', desc: '87.48g of gold (7.5 tolas)' },
+                            { value: 'Silver', desc: '612.36g of silver (52.5 tolas)' },
+                        ] as { value: NisabStandard; desc: string }[]
                     ).map((n) => (
                         <button
                             key={n.value}
                             onClick={() => updateSetting('nisabStandard', n.value)}
                             className={`text-left p-4 rounded-xl transition-all ${settings.nisabStandard === n.value
-                                ? 'bg-warning/10 border border-warning/20 ring-1 ring-warning/30'
+                                ? 'bg-primary-soft border border-primary/30 ring-1 ring-primary/30'
                                 : 'bg-background border border-border hover:bg-secondary/50'
                                 }`}
                         >
-                            <p className="text-lg mb-1">{n.emoji}</p>
                             <p
-                                className={`text-sm font-semibold mb-0.5 ${settings.nisabStandard === n.value ? 'text-warning' : 'text-foreground'
+                                className={`text-sm font-semibold mb-0.5 ${settings.nisabStandard === n.value ? 'text-primary' : 'text-foreground'
                                     }`}
                             >
                                 {n.value}
@@ -177,7 +176,7 @@ export default function SettingsPage() {
             </section>
 
             {/* Calculation Basis */}
-            <section className="rounded-2xl bg-card border border-border p-6 shadow-sm">
+            <section className="rounded-2xl bg-card border border-border p-6">
                 <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
                     Calendar Year
                 </h2>
@@ -195,12 +194,12 @@ export default function SettingsPage() {
                             key={c.value}
                             onClick={() => updateSetting('calculationBasis', c.value)}
                             className={`text-left p-4 rounded-xl transition-all ${settings.calculationBasis === c.value
-                                ? 'bg-chart-5/10 border border-chart-5/20 ring-1 ring-chart-5/30'
+                                ? 'bg-primary/10 border border-primary/20 ring-1 ring-primary/30'
                                 : 'bg-background border border-border hover:bg-secondary/50'
                                 }`}
                         >
                             <p
-                                className={`text-sm font-semibold mb-0.5 ${settings.calculationBasis === c.value ? 'text-chart-5' : 'text-foreground'
+                                className={`text-sm font-semibold mb-0.5 ${settings.calculationBasis === c.value ? 'text-primary' : 'text-foreground'
                                     }`}
                             >
                                 {c.value}
@@ -214,7 +213,7 @@ export default function SettingsPage() {
             </section>
 
             {/* Base Currency */}
-            <section className="rounded-2xl bg-card border border-border p-6 shadow-sm">
+            <section className="rounded-2xl bg-card border border-border p-6">
                 <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
                     Base Currency
                 </h2>
@@ -238,9 +237,9 @@ export default function SettingsPage() {
             </section>
 
             {/* Zakat Anniversary (Hijri) */}
-            <section className="rounded-2xl bg-card border border-border p-6 shadow-sm">
+            <section className="rounded-2xl bg-card border border-border p-6">
                 <div className="flex items-center gap-2 mb-1">
-                    <Calendar size={16} className="text-chart-5" />
+                    <Calendar size={16} className="text-primary" />
                     <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                         Zakat Anniversary (Hawl)
                     </h2>
@@ -261,7 +260,7 @@ export default function SettingsPage() {
                                 const m = parseInt(e.target.value);
                                 updateSetting('anniversaryHijri', m > 0 ? `${m}-${annivDay}` : undefined);
                             }}
-                            className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-chart-5/40 transition-all"
+                            className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                         >
                             <option value={0}>Not set</option>
                             {HIJRI_MONTHS.map((name, idx) => (
@@ -282,7 +281,7 @@ export default function SettingsPage() {
                                 }
                             }}
                             disabled={annivMonth === 0}
-                            className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-chart-5/40 transition-all disabled:opacity-30 disabled:bg-secondary"
+                            className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all disabled:opacity-30 disabled:bg-secondary"
                         >
                             {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => (
                                 <option key={d} value={d}>{d}</option>
@@ -292,16 +291,16 @@ export default function SettingsPage() {
                 </div>
 
                 {annivMonth > 0 && (
-                    <p className="text-[10px] font-semibold text-chart-5 mt-3">
+                    <p className="text-[10px] font-semibold text-primary mt-3">
                         Anniversary: {annivDay} {HIJRI_MONTHS[annivMonth - 1]} each year
                     </p>
                 )}
             </section>
 
             {/* Tax & Retirement Settings */}
-            <section className="rounded-2xl bg-card border border-border p-6 shadow-sm">
+            <section className="rounded-2xl bg-card border border-border p-6">
                 <div className="flex items-center gap-2 mb-1">
-                    <Wallet size={16} className="text-chart-3" />
+                    <Wallet size={16} className="text-primary" />
                     <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider">
                         Tax & Retirement Settings
                     </h2>
@@ -321,7 +320,7 @@ export default function SettingsPage() {
                             step={5000}
                             value={settings.incomeLevel ?? 75000}
                             onChange={(e) => updateSetting('incomeLevel', parseInt(e.target.value))}
-                            className="flex-1 h-2 rounded-full appearance-none bg-secondary border border-border accent-chart-3 cursor-pointer"
+                            className="flex-1 h-2 rounded-full appearance-none bg-secondary border border-border accent-primary cursor-pointer"
                         />
                         <span className="text-sm font-mono font-medium text-foreground min-w-[80px] text-right">
                             ${((settings.incomeLevel ?? 75000) / 1000).toFixed(0)}k
@@ -343,7 +342,7 @@ export default function SettingsPage() {
                         onChange={(e) =>
                             updateSetting('stateProvince', e.target.value || undefined)
                         }
-                        className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-chart-3/40 transition-all"
+                        className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                     >
                         <option value="">Not set (federal only)</option>
                         <optgroup label="🇺🇸 United States">
@@ -376,7 +375,7 @@ export default function SettingsPage() {
                             }
                             className={`relative w-10 h-5 rounded-full transition-all border ${
                                 settings.isUnderRetirementAge
-                                    ? 'bg-chart-3 border-chart-3'
+                                    ? 'bg-primary border-primary'
                                     : 'bg-secondary border-border'
                             }`}
                         >
@@ -387,7 +386,7 @@ export default function SettingsPage() {
                             />
                         </button>
                         <div>
-                            <p className="text-xs font-medium text-foreground group-hover:text-chart-3 transition-colors">
+                            <p className="text-xs font-medium text-foreground group-hover:text-primary transition-colors">
                                 Under retirement age (59½ in US / 65 in Canada)
                             </p>
                             <p className="text-[10px] text-muted-foreground mt-0.5">
@@ -401,7 +400,7 @@ export default function SettingsPage() {
             </section>
 
             {/* Data Storage & Backups */}
-            <section className="rounded-2xl bg-card border border-border p-6 shadow-sm">
+            <section className="rounded-2xl bg-card border border-border p-6">
                 <h2 className="text-sm font-semibold text-foreground uppercase tracking-wider mb-1">
                     Your Data
                 </h2>

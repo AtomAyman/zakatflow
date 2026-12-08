@@ -129,7 +129,7 @@ export default function ZakatYearPage() {
         <div className="mx-auto max-w-3xl space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
                 <div>
-                    <h1 className="text-2xl font-bold tracking-tight text-foreground">This Year’s Zakat</h1>
+                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">This Year’s Zakat</h1>
                     <p className="text-sm text-muted-foreground">Five steps. Go in order, or jump to any step.</p>
                 </div>
                 <YearSelector />

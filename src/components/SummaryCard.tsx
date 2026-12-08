@@ -48,7 +48,7 @@ export default function SummaryCard({
     const colors = accentColors[accent];
 
     return (
-        <Card className="overflow-hidden transition-all duration-300 hover:shadow-md">
+        <Card className="overflow-hidden transition-all duration-300">
             <CardContent className="p-6">
                 <div className="flex items-start justify-between mb-4">
                     <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${colors.icon}`}>

@@ -24,7 +24,7 @@ export default function FolioFacts({
             note: (
                 <span className={dashboard.isAboveNisab ? 'inline-flex items-center gap-1 text-success' : 'inline-flex items-center gap-1 text-muted-foreground'}>
                     {dashboard.isAboveNisab ? <CheckCircle2 size={12} strokeWidth={2} /> : <CircleSlash size={12} strokeWidth={2} />}
-                    {dashboard.isAboveNisab ? 'Above nisab' : 'Below nisab'} · {settings.nisabStandard === 'Gold' ? '85 g gold' : '595 g silver'}
+                    {dashboard.isAboveNisab ? 'Above nisab' : 'Below nisab'} · {settings.nisabStandard === 'Gold' ? '87.48 g gold' : '612.36 g silver'}
                 </span>
             ),
         },

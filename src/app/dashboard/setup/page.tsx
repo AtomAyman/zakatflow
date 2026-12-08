@@ -408,7 +408,7 @@ export default function SetupPage() {
 function StepTitle({ title, sub }: { title: string; sub?: string }) {
     return (
         <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
+            <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">{title}</h1>
             {sub && <p className="text-muted-foreground">{sub}</p>}
         </div>
     );

@@ -95,18 +95,6 @@ const GOLD_PURITIES = [
     { value: 14, label: '14K' },
 ];
 
-const gradientMap: Record<string, string> = {
-    Cash: 'from-primary to-primary',
-    Bank: 'from-chart-3 to-chart-3',
-    Stock: 'from-chart-5 to-chart-5',
-    Crypto: 'from-warning to-warning',
-    Retirement: 'from-destructive to-destructive',
-    Gold: 'from-warning to-warning',
-    Silver: 'from-muted to-muted',
-    Merchandise: 'from-chart-5 to-chart-5',
-    Debt_Receivable: 'from-chart-3 to-chart-3',
-    Real_Estate: 'from-warning to-warning',
-};
 
 // ─── Component ────────────────────────────────────────────
 
@@ -378,7 +366,7 @@ export default function AssetsPage() {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
-                    <h1 className="text-3xl font-bold tracking-tight text-foreground">Assets</h1>
+                    <h1 className="font-display text-[2.25rem] sm:text-[2.75rem] leading-[1.05] text-foreground">Assets</h1>
                     <p className="text-sm font-medium text-muted-foreground flex items-center gap-2">
                         {yearAssets.length} asset{yearAssets.length !== 1 ? 's' : ''} in {selectedYear}
                     </p>
@@ -387,7 +375,7 @@ export default function AssetsPage() {
                     <YearSelector showCopyPrompt={false} />
                     <button
                         onClick={openFormForTab}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors shadow-sm"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                     >
                         <Plus size={16} />
                         Add Asset
@@ -405,7 +393,7 @@ export default function AssetsPage() {
                             key={tab.key}
                             onClick={() => handleTabSwitch(tab.key)}
                             className={`flex items-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium transition-all border ${isActive
-                                ? 'bg-primary/10 text-primary border-primary/20 shadow-sm'
+                                ? 'bg-primary/10 text-primary border-primary/20 '
                                 : 'bg-secondary/50 text-muted-foreground border-border hover:bg-secondary hover:text-foreground'
                                 }`}
                         >
@@ -423,7 +411,7 @@ export default function AssetsPage() {
 
             {/* Per-tab zakat summary */}
             {filteredAssets.length > 0 && (
-                <div className="rounded-xl border border-border bg-card text-card-foreground shadow-sm px-5 py-4">
+                <div className="rounded-xl border border-border bg-card text-card-foreground px-5 py-4">
                     <div className="grid grid-cols-3 gap-4 text-center divide-x divide-border">
                         <div>
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Gross Value</p>
@@ -449,13 +437,13 @@ export default function AssetsPage() {
                     return (
                         <div
                             key={asset.id}
-                            className="group rounded-xl border border-border bg-card text-card-foreground shadow-sm p-5 hover:border-primary/30 transition-all"
+                            className="group rounded-xl border border-border bg-card text-card-foreground p-5 hover:border-primary/30 transition-all"
                         >
                             <div className="flex items-center gap-4">
                                 <div
-                                    className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradientMap[asset.type] || 'from-muted to-muted'} flex items-center justify-center shadow-lg flex-shrink-0`}
+                                    className={`w-12 h-12 rounded-xl bg-primary-soft text-primary flex items-center justify-center flex-shrink-0`}
                                 >
-                                    <Icon size={20} className="text-white drop-shadow-sm" />
+                                    <Icon size={20} strokeWidth={1.75} />
                                 </div>
                                 <div className="flex-1 min-w-0">
                                     <div className="flex items-center gap-2 mb-1 flex-wrap">
@@ -556,7 +544,7 @@ export default function AssetsPage() {
 
             {/* Zakat breakdown by section */}
             {yearAssets.length > 0 && (
-                <div className="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6">
+                <div className="rounded-xl border border-border bg-card text-card-foreground p-6">
                     <h3 className="text-sm font-medium text-muted-foreground tracking-wide mb-5">
                         Zakat Breakdown by Section
                     </h3>
@@ -587,15 +575,15 @@ export default function AssetsPage() {
 
             {/* Overall summary */}
             {yearAssets.length > 0 && (
-                <div className="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6">
+                <div className="rounded-xl border border-border bg-card text-card-foreground p-6">
                     <div className="grid grid-cols-3 gap-4 text-center divide-x divide-border">
                         <div>
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Gross Assets</p>
                             <p className="text-xl font-bold text-foreground">{formatCurrency(dashboard.totalGrossAssets)}</p>
                         </div>
                         <div>
-                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Deductions</p>
-                            <p className="text-xl font-bold text-destructive">{formatCurrency(dashboard.totalDeductions)}</p>
+                            <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Exempt</p>
+                            <p className="text-xl font-bold text-muted-foreground">−{formatCurrency(dashboard.totalDeductions)}</p>
                         </div>
                         <div>
                             <p className="text-xs text-muted-foreground font-medium uppercase tracking-wider mb-1">Net Zakatable</p>
@@ -609,7 +597,7 @@ export default function AssetsPage() {
             {showForm && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
                     <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={() => { setShowForm(false); setEditingAsset(null); }} />
-                    <div className="relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-xl bg-card border border-border shadow-2xl p-6">
+                    <div className="relative w-full max-w-md max-h-[85vh] overflow-y-auto rounded-xl bg-card border border-border shadow-overlay p-6">
                         <div className="flex items-center justify-between mb-6">
                             <h2 className="text-lg font-semibold text-foreground">
                                 {editingAsset ? 'Edit Asset' : `Add ${activeTab} Asset`}
@@ -630,7 +618,7 @@ export default function AssetsPage() {
                                             type="button"
                                             onClick={() => { setNewType(t); setIsETF(false); setWeightInput(''); }}
                                             className={`px-2 py-2.5 rounded-lg text-xs font-semibold transition-all border ${newType === t
-                                                ? 'bg-primary text-primary-foreground border-transparent shadow-sm'
+                                                ? 'bg-primary text-primary-foreground border-transparent '
                                                 : 'bg-secondary text-muted-foreground border-border hover:bg-secondary/80'
                                                 }`}
                                         >
@@ -657,11 +645,11 @@ export default function AssetsPage() {
                                 <div className="space-y-4">
                                     <div className="flex items-center gap-3">
                                         <button type="button" onClick={() => setIsETF(!isETF)}
-                                            className={`w-10 h-6 rounded-full transition-all relative ${isETF ? 'bg-chart-3' : 'bg-white/10'}`}
+                                            className={`w-10 h-6 rounded-full transition-all relative ${isETF ? 'bg-primary' : 'bg-input/50'}`}
                                         >
                                             <span className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${isETF ? 'left-5' : 'left-1'}`} />
                                         </button>
-                                        <label className="text-xs text-white/50">
+                                        <label className="text-xs text-muted-foreground">
                                             This is a {newType} ETF (enter dollar value directly)
                                         </label>
                                     </div>
@@ -749,7 +737,7 @@ export default function AssetsPage() {
                                     {/* Jewelry toggle */}
                                     <div className="flex items-center gap-3">
                                         <button type="button" onClick={() => setIsJewelry(!isJewelry)}
-                                            className={`w-10 h-6 rounded-full transition-all relative ${isJewelry ? 'bg-warning' : 'bg-white/10'}`}
+                                            className={`w-10 h-6 rounded-full transition-all relative ${isJewelry ? 'bg-primary' : 'bg-input/50'}`}
                                         >
                                             <span className={`absolute top-1 w-4 h-4 rounded-full bg-white transition-all ${isJewelry ? 'left-5' : 'left-1'}`} />
                                         </button>
@@ -770,7 +758,7 @@ export default function AssetsPage() {
                                             {CURRENCIES.map((cur) => (
                                                 <button key={cur} type="button" onClick={() => setNewCurrency(cur)}
                                                     className={`px-2 py-2 rounded-xl text-[10px] font-semibold transition-all ${newCurrency === cur
-                                                        ? 'bg-primary/15 text-primary border border-primary/30 shadow-sm'
+                                                        ? 'bg-primary/15 text-primary border border-primary/30 '
                                                         : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
                                                 >{cur}</button>
                                             ))}
@@ -784,7 +772,7 @@ export default function AssetsPage() {
                                     <div>
                                         <label className="block text-xs text-muted-foreground mb-2 font-medium">Value ({newCurrency})</label>
                                         <input type="number" value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="0"
-                                            className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all shadow-sm"
+                                            className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                                         />
                                     </div>
                                 </>
@@ -871,7 +859,7 @@ export default function AssetsPage() {
                                                     <label className="block text-xs text-muted-foreground mb-2 font-medium">Zakatable Current Assets %</label>
                                                     <input type="number" value={zakatableAssetPercent}
                                                         onChange={(e) => setZakatableAssetPercent(e.target.value)} placeholder="40"
-                                                        className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-chart-5/40 transition-all shadow-sm"
+                                                        className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-chart-5/40 transition-all"
                                                     />
                                                     <p className="text-[10px] text-muted-foreground mt-1 font-medium">
                                                         Current Assets × (Shares Owned / Outstanding) × 2.5%
@@ -931,8 +919,8 @@ export default function AssetsPage() {
                                                         className={`p-2 rounded-xl text-left transition-all ${
                                                             retirementAccountType === a.val
                                                                 ? a.val.startsWith('Taxable')
-                                                                    ? 'bg-destructive/10 text-destructive border border-destructive/25 shadow-sm'
-                                                                    : 'bg-primary/10 text-primary border border-primary/25 shadow-sm'
+                                                                    ? 'bg-destructive/10 text-destructive border border-destructive/25 '
+                                                                    : 'bg-primary/10 text-primary border border-primary/25 '
                                                                 : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'
                                                         }`}
                                                     >
@@ -958,21 +946,21 @@ export default function AssetsPage() {
                                                         return (
                                                             <>
                                                                 <div className="flex justify-between text-[10px]">
-                                                                    <span className="text-white/30">Early withdrawal penalty</span>
+                                                                    <span className="text-muted-foreground">Early withdrawal penalty</span>
                                                                     <span className="text-destructive/70">{(result.penalty * 100).toFixed(0)}%</span>
                                                                 </div>
                                                                 <div className="flex justify-between text-[10px]">
-                                                                    <span className="text-white/30">Est. marginal tax</span>
+                                                                    <span className="text-muted-foreground">Est. marginal tax</span>
                                                                     <span className="text-destructive/70">{(result.taxRate * 100).toFixed(1)}%</span>
                                                                 </div>
                                                                 <div className="flex justify-between text-[10px] font-semibold pt-1 border-t border-white/[0.06]">
-                                                                    <span className="text-white/50">Net accessible</span>
-                                                                    <span className="text-white/70">{formatCurrency(result.netAccessible)}</span>
+                                                                    <span className="text-muted-foreground">Net accessible</span>
+                                                                    <span className="text-muted-foreground">{formatCurrency(result.netAccessible)}</span>
                                                                 </div>
                                                             </>
                                                         );
                                                     })()}
-                                                    <p className="text-[8px] text-white/15 mt-1">Configure income & state in Settings</p>
+                                                    <p className="text-[8px] text-muted-foreground mt-1">Configure income & state in Settings</p>
                                                 </div>
                                             )}
 
@@ -985,7 +973,7 @@ export default function AssetsPage() {
                                             <div className="mt-4">
                                                 <label className="block text-xs text-muted-foreground mb-2 font-medium">Zakatable Assets %</label>
                                                 <input type="number" value={zakatableAssetPercent} onChange={(e) => setZakatableAssetPercent(e.target.value)} placeholder="40"
-                                                    className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-chart-3/40 transition-all shadow-sm"
+                                                    className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-chart-3/40 transition-all"
                                                 />
                                             </div>
                                         </>
@@ -1022,7 +1010,7 @@ export default function AssetsPage() {
                                         {(['Strong', 'Intermediate', 'Weak'] as const).map((s) => (
                                             <button key={s} type="button" onClick={() => setDebtStrength(s)}
                                                 className={`px-2 py-2 rounded-xl text-[10px] font-medium transition-all ${debtStrength === s
-                                                    ? 'bg-chart-3/15 text-chart-3 border border-chart-3/30 shadow-sm'
+                                                    ? 'bg-chart-3/15 text-chart-3 border border-chart-3/30 '
                                                     : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`}
                                             >{s}</button>
                                         ))}
@@ -1115,7 +1103,7 @@ export default function AssetsPage() {
                                 <div className="mt-4">
                                     <label className="block text-xs text-muted-foreground font-medium mb-2">Zakatable % (default 100%)</label>
                                     <input type="number" value={newValuation} onChange={(e) => setNewValuation(e.target.value)} placeholder="100"
-                                        className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all shadow-sm"
+                                        className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
                                     />
                                 </div>
                             )}
@@ -1123,7 +1111,7 @@ export default function AssetsPage() {
                             <button
                                 onClick={editingAsset ? handleUpdate : handleAdd}
                                 disabled={isGoldSilver && !isETF && !weightInput}
-                                className="w-full py-3.5 rounded-xl bg-gradient-to-r from-primary to-primary text-white font-semibold text-sm shadow-lg shadow-primary/20 hover:shadow-primary/30 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
+                                className="w-full py-3.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground font-semibold text-sm shadow-overlay shadow-primary/20 hover:shadow-primary/30 transition-all active:scale-[0.98] disabled:opacity-40 disabled:cursor-not-allowed"
                             >
                                 {editingAsset ? 'Save Changes' : 'Add Asset'}
                             </button>
