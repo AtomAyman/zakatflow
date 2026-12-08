@@ -14,7 +14,7 @@
 | **Say it** | zuh-KAAT-foh-lee-oh |
 | **Tagline** | **Zakat, made clear.** |
 | **Positioning line** | Calculate, track and pay your Zakat with confidence. Your numbers stay in your own spreadsheet. |
-| **App Store title** | Zakatfolio: Zakat Calculator |
+| **App Store title** | Zakatfolio: Zakat Calculator (subtitle: Track, pay and remember Zakat) |
 
 A *folio* is a page of a ledger, where an honest account is written down. Zakatfolio is that page for your Zakat. It weighs your wealth carefully, shows the working for your madhab, and keeps every year's record in a spreadsheet the user owns.
 
@@ -25,6 +25,31 @@ Three pillars:
 - **Continuity:** the Hawl date on the Hijri calendar, a reminder before it arrives, and a folio for every year.
 
 The old names (ZakatFlow, NisabFlow) are retired. Replace them everywhere in the redesign.
+
+### Messaging
+
+The tagline is always paired with the promise line, because the tagline names the benefit and the promise carries our real difference (privacy).
+
+> **Zakat, made clear.**
+> Your numbers stay in your own spreadsheet.
+
+| Level | Line | Where it's used |
+|---|---|---|
+| **Tagline** | Zakat, made clear. | Logo lockups, landing hero, social image, email footer |
+| **Promise** | Your numbers stay in your own spreadsheet. | Directly under the tagline, wherever there's room |
+| **Positioning** | Calculate, track and pay your Zakat with confidence. Your numbers stay in your own spreadsheet. | Hero subheading, store descriptions, press |
+| **Descriptor** | Zakat calculator and tracker | Page titles, search snippets, "what is it" contexts |
+| **App Store** | Title: *Zakatfolio: Zakat Calculator* (28 chars) · Subtitle: *Track, pay and remember Zakat* (29) | Apple App Store, Google Play |
+| **Proof points** | All four madhabs · Hijri Zakat date · No bank linking | Trust row under the hero CTA, store screenshots |
+| **Seasonal lines** | Ready before Ramadan. · Never miss your Zakat date. · Last year's folio, ready to update. | Ramadan campaigns, reminder emails, notifications |
+
+**Rules**
+
+- Lead with the tagline; never stack more than two lines of slogan.
+- Write "Zakat, made clear." with the comma and the full stop. Only *clear* may be set in the serif italic in `--primary`.
+- Every privacy claim must be literally true. If the storage model changes (for example Excel on OneDrive), update the promise line everywhere at once.
+- **Alternatives to A/B test on the landing page later:** "Know what you owe, and why." (most concrete) and "Every year, accounted for." (ties to the folio and the yearly cycle). Keep the promise line underneath either way.
+
 
 ---
 
