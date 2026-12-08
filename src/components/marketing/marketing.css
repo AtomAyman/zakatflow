@@ -59,3 +59,11 @@
 .mk-faq summary::-webkit-details-marker { display: none; }
 .mk-faq summary { list-style: none; }
 .mk-faq[open] .mk-faq-icon { transform: rotate(45deg); }
+
+/* A full-strength focus ring everywhere on the marketing pages (WCAG 3:1),
+   above the half-strength default from the base layer. SVG marks draw their
+   own ring with a stroke. A panel can set --mk-ring (the teal CTA does). */
+.mk-site :focus-visible:not(path) {
+  outline: 2px solid var(--mk-ring, var(--ring));
+  outline-offset: 2px;
+}

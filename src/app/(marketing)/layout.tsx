@@ -6,7 +6,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
     return (
         <>
             <SiteHeader />
-            <main id="main" tabIndex={-1} className="outline-none">
+            <main id="main" tabIndex={-1} className="mk-site outline-none">
                 {children}
             </main>
             <SiteFooter />

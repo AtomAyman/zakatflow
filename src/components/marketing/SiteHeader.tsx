@@ -56,7 +56,7 @@ export function SiteHeader() {
     return (
         <header
             className={cn(
-                'sticky top-0 z-40 border-b transition-colors duration-200',
+                'mk-site sticky top-0 z-40 border-b transition-colors duration-200',
                 scrolled || open ? 'border-border bg-background/90 backdrop-blur-md' : 'border-transparent bg-transparent'
             )}
         >

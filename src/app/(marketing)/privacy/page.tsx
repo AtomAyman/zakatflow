@@ -89,9 +89,11 @@ const SECTIONS: { h: string; body: React.ReactNode }[] = [
     },
 ];
 
+const slug = (h: string) => h.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+
 export default function PrivacyPage() {
     return (
-        <article className="mx-auto max-w-[1200px] px-4 pb-24 pt-12 sm:px-6 sm:pt-16">
+        <article className="mx-auto grid max-w-[1200px] gap-12 px-4 pb-24 pt-12 sm:px-6 sm:pt-16 lg:grid-cols-[minmax(0,65ch)_1fr]">
             <div className="max-w-[65ch]">
                 <Eyebrow>Privacy</Eyebrow>
                 <h1 className="mt-3 font-display text-[2.75rem] leading-[1.05] text-foreground sm:text-[3.5rem]">
@@ -124,12 +126,26 @@ export default function PrivacyPage() {
                 </section>
 
                 {SECTIONS.map((s) => (
-                    <section key={s.h} className="mt-10">
+                    <section key={s.h} id={slug(s.h)} className="mt-10 scroll-mt-24">
                         <h2 className="font-display text-h2 text-foreground">{s.h}</h2>
                         <div className="mt-3 grid gap-3 text-[16px] leading-[1.7] text-muted-foreground">{s.body}</div>
                     </section>
                 ))}
             </div>
+            <aside className="hidden lg:block">
+                <nav aria-label="On this page" className="sticky top-28 ml-auto w-64 rounded-2xl border border-border bg-card p-5">
+                    <p className="text-label font-semibold uppercase text-muted-foreground">On this page</p>
+                    <ul className="mt-3 grid gap-1">
+                        {SECTIONS.map((s) => (
+                            <li key={s.h}>
+                                <a href={`#${slug(s.h)}`} className="block rounded-md py-1 text-[14.5px] text-foreground hover:text-primary focus-visible:outline-2 focus-visible:outline-ring">
+                                    {s.h}
+                                </a>
+                            </li>
+                        ))}
+                    </ul>
+                </nav>
+            </aside>
         </article>
     );
 }

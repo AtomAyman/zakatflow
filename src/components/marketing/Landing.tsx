@@ -410,7 +410,7 @@ export function FinalCTA() {
     return (
         <section aria-labelledby="cta-title" className="pb-24">
             <Wrap>
-                <div className="relative overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12 sm:py-16 dark:border dark:border-border dark:bg-primary-soft dark:text-foreground">
+                <div className="[--mk-ring:var(--primary-foreground)] dark:[--mk-ring:var(--ring)] relative overflow-hidden rounded-3xl bg-primary px-6 py-14 text-center text-primary-foreground sm:px-12 sm:py-16 dark:border dark:border-border dark:bg-primary-soft dark:text-foreground">
                     <h2 id="cta-title" className="font-display text-[2.5rem] leading-[1.05] sm:text-h1">
                         Ready before Ramadan.
                     </h2>

@@ -42,7 +42,7 @@ export default function LandingPage() {
         <>
             <SignedInRedirect />
             <SiteHeader />
-            <main id="main" tabIndex={-1} className="outline-none">
+            <main id="main" tabIndex={-1} className="mk-site outline-none">
                 <Landing />
             </main>
             <SiteFooter />

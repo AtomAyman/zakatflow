@@ -30,7 +30,7 @@ const COLS = [
 
 export function SiteFooter() {
     return (
-        <footer className="border-t border-border bg-card">
+        <footer className="mk-site border-t border-border bg-card">
             <div className="mx-auto grid max-w-[1200px] gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_2fr]">
                 <div>
                     <Logo variant="lockup" size={32} />
