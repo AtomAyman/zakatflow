@@ -247,6 +247,71 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .flow-sum .zk b{font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--primary)}
 .sk-link{transition:opacity .15s}
 #flow-zakat[aria-pressed="true"]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.cmp{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13.5px;font-weight:600}
+.field .st{font-weight:500;font-size:11px;color:var(--muted-foreground);background:var(--muted);border-radius:99px;padding:1px 7px;margin-left:6px}
+.inp{display:flex;align-items:center;gap:8px;height:40px;border:1px solid var(--input);border-radius:10px;background:var(--card);padding:0 12px}
+.inp input{border:0;outline:0;background:transparent;font:500 15px var(--f-sans);color:var(--foreground);width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.inp .pre{color:var(--muted-foreground);font-size:14px}
+.inp.focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+.inp.err{border-color:var(--destructive)}
+.inp.dis{background:var(--muted);border-color:var(--border)}
+.inp.dis input{color:var(--muted-foreground)}
+.inp.sel{justify-content:space-between;font-size:14px}
+.inp .chev{color:var(--muted-foreground);font-size:11px}
+.help{font-size:12.5px;color:var(--muted-foreground);display:flex;gap:6px;align-items:center}
+.errtx{color:var(--destructive)}
+.tg-row{display:flex;gap:10px;align-items:center;font-size:14px;padding-block:4px}
+.tg{width:36px;height:22px;border-radius:99px;background:var(--muted);border:1px solid var(--input);position:relative;flex:none}
+.tg i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tg.on{background:var(--primary);border-color:var(--primary)}
+.tg.on i{left:16px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn.g{background:transparent;color:var(--foreground)}
+.btn.d{background:var(--card);color:var(--destructive);border-color:color-mix(in srgb,var(--destructive) 45%,transparent)}
+.btn.off{opacity:.45}
+.btn.busy{gap:8px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--primary-foreground) 35%,transparent);border-top-color:var(--primary-foreground);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgb(16 41 43 / .12)}
+.toast svg{width:18px;height:18px;flex:none}
+.toast div{display:flex;flex-direction:column;flex:1;min-width:0;font-size:13.5px}
+.toast div span{color:var(--muted-foreground);font-size:12.5px}
+.toast.er{border-color:color-mix(in srgb,var(--destructive) 35%,var(--border))}
+.empty{border:1px dashed var(--input);border-radius:14px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:14px}
+.empty svg{width:24px;height:24px;color:var(--muted-foreground)}
+.empty span{color:var(--muted-foreground);font-size:13px;max-width:34ch}
+.skel-card{border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+.skel-card i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--muted) 25%,color-mix(in srgb,var(--muted) 40%,var(--card)) 50%,var(--muted) 75%);background-size:200% 100%;animation:shim 1.4s ease-in-out infinite}
+@keyframes shim{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel-card i,.spin{animation:none}}
+.spacing{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.spacing div{display:grid;grid-template-columns:100px 28px 1fr;gap:10px;align-items:center}
+.spacing i{display:block;height:12px;background:var(--primary);border-radius:3px}
+.spacing span{color:var(--muted-foreground)}
+.kvlist{display:flex;flex-direction:column;font-size:13.5px}
+.kvlist div{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.kvlist div:last-child{border-bottom:0}
+.kvlist span{color:var(--muted-foreground)}
+.kvlist b{font-weight:500}
+@media (max-width:560px){.kvlist div{grid-template-columns:1fr;gap:2px}}
+.phones{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.phone{width:300px;max-width:100%;height:600px;border:10px solid #1B2A2B;border-radius:40px;background:var(--background);overflow:hidden;display:flex;flex-direction:column}
+.phone .scr{flex:1;padding:18px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.ph-top{display:flex;align-items:center;gap:10px}
+.ph-donut{display:flex;gap:14px;align-items:center}
+.tabs{display:flex;justify-content:space-around;border-top:1px solid var(--border);background:var(--card);padding:8px 4px 14px}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted-foreground)}
+.tabs span.on{color:var(--primary);font-weight:600}
+.tabs svg{width:20px;height:20px}
+.flow{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--border);margin-left:14px}
+.fstep{display:grid;grid-template-columns:30px 1fr;gap:14px;padding:0 0 18px;margin-left:-16px}
+.fstep .n{width:30px;height:30px;border-radius:50%;background:var(--card);border:2px solid var(--primary);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.fstep.done .n{background:var(--primary);color:var(--primary-foreground)}
+.fstep div{display:flex;flex-direction:column;gap:3px;font-size:14px;padding-top:4px}
+.fstep div span{color:var(--muted-foreground)}
+.fstep em{font-style:normal;color:var(--warning);font-weight:500}
 pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;overflow-x:auto;font-size:12.5px;line-height:1.55}
 @media (prefers-reduced-motion:no-preference){.toc a,.tip{transition:all .15s}}
 </style>
@@ -291,7 +356,7 @@ pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius
   <p class="lead">Zakatfolio helps Muslims calculate, track and pay their Zakat with confidence. Every year's numbers live in the user's own spreadsheet, never on our servers. This guide is the source of truth for the redesign: name, voice, colour, type, logo, icons, charts and sample screens.</p>
   <div class="cover-meta"><span><b>Name</b> Zakatfolio · zuh-KAAT-foh-lee-oh</span><span><b>Tagline</b> Zakat, made clear.</span><span><b>Files</b> <code>docs/brand/</code></span></div>
   <nav class="toc" aria-label="Sections">
-    <a href="#idea">Idea</a><a href="#voice">Voice</a><a href="#logo">Logo</a><a href="#icon">App icon</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#icons">Icons</a><a href="#data">Data viz</a><a href="#email">Email</a><a href="#mockups">Mockups</a><a href="#files">Files</a>
+    <a href="#idea">Idea</a><a href="#voice">Voice</a><a href="#logo">Logo</a><a href="#icon">App icon</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#icons">Icons</a><a href="#data">Data viz</a><a href="#email">Email</a><a href="#mockups">Mockups</a><a href="#components">Components</a><a href="#layout">Layout</a><a href="#mobile">Mobile</a><a href="#onboarding">Onboarding</a><a href="#files">Files</a>
   </nav>
 </header>
 
@@ -431,7 +496,7 @@ pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius
       <div class="spec"><span class="lbl">Body · 16/26 · sans 400</span><span>Gold you wear regularly is exempt for most schools; Hanafi scholars include it. We've followed your choice.</span></div>
       <div class="spec"><span class="lbl">Small · 14/22 · sans 400</span><span style="font-size:14px" class="muted">Prices updated 9:04 today from the London bullion market.</span></div>
       <div class="spec"><span class="lbl">Label · 12/16 · sans 600 · +8%</span><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase" class="muted">Zakat due</span></div>
-      <div class="spec"><span class="lbl">Figure · serif 48</span><span class="serif num" style="font-size:48px;line-height:1">$2,418.75</span></div>
+      <div class="spec"><span class="lbl">Figure · serif 48</span><span class="serif num" style="font-size:48px;line-height:1">$11,250.00</span></div>
       <div class="spec"><span class="lbl">Table figure · sans 500 · tnum</span><span class="num" style="font-weight:500">$18,400.00 &nbsp; $9,850.00 &nbsp; $41,200.00</span></div>
       <div class="spec"><span class="lbl">Arabic accent · Noto Naskh Arabic</span><span class="ar" style="font-size:28px">زكاة · نصاب · حول</span></div>
     </div>
@@ -523,8 +588,8 @@ pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius
           <div class="trust"><span><svg><use href="#i-sheet"/></svg>Your sheet, your data</span><span><svg><use href="#i-shield"/></svg>No bank linking</span><span><svg><use href="#i-book"/></svg>Hanafi · Maliki · Shafi'i · Hanbali</span></div>
         </div>
         <div class="card" aria-label="Sample Zakat summary">
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="lbl">Zakat due this year</div><div class="amt" style="margin-top:6px">$2,418.75</div></div><span class="pill">Above nisab</span></div>
-          <div class="row"><span>Zakatable wealth</span><b>$96,750.00</b></div>
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="lbl">Zakat due this year</div><div class="amt" style="margin-top:6px">$11,250.00</div></div><span class="pill">Above nisab</span></div>
+          <div class="row"><span>Zakatable wealth</span><b>$450,000.00</b></div>
           <div class="row"><span>Nisab (gold, 85 g)</span><b>$10,880.00</b></div>
           <div class="row"><span>Your Zakat date</span><b>1 Ramadan 1448</b></div>
           <div class="cap" style="margin:0;font-size:12.5px">Sample figures</div>
@@ -609,9 +674,142 @@ pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius
   </div>
 </section>
 
+<!-- ===== Components & states ===== -->
+<section id="components">
+  <div class="sec-head"><span class="eyebrow">11 · Components &amp; states</span><h2>Forms, buttons and feedback</h2></div>
+  <div class="body-col">
+    <p class="muted">Built on the app's shadcn/ui components, restyled with the tokens. Every field has a visible label, helper text where it helps, and one clear error message that says how to fix it. Money fields use tabular figures and the user's currency.</p>
+    <div class="grid2">
+      <div class="panel cmp">
+        <h3>Text and money fields</h3>
+        <div class="field"><label for="f1">Cash in bank</label><div class="inp"><span class="pre">$</span><input id="f1" value="18,400.00" class="num"></div><span class="help">Include current and savings accounts.</span></div>
+        <div class="field"><label for="f2">Cash at home <span class="st">Focus</span></label><div class="inp focus"><span class="pre">$</span><input id="f2" value="1,250" class="num"></div><span class="help">Count money you can access today.</span></div>
+        <div class="field"><label for="f3">Money owed to you <span class="st">Error</span></label><div class="inp err"><span class="pre">$</span><input id="f3" value="12,5O0" class="num" aria-invalid="true"></div><span class="help errtx"><svg width="14" height="14"><use href="#i-info"/></svg>Enter a number, like 12,500.00</span></div>
+        <div class="field"><label for="f4">Gold value <span class="st">Disabled</span></label><div class="inp dis"><span class="pre">$</span><input id="f4" value="9,850.00" class="num" disabled></div><span class="help">Worked out from the weight and karat you entered.</span></div>
+      </div>
+      <div class="panel cmp">
+        <h3>Choices</h3>
+        <div class="field"><label for="f5">Gold you own</label><div style="display:grid;grid-template-columns:1fr 84px 92px;gap:8px"><div class="inp"><input id="f5" value="85.00" class="num"></div><div class="inp sel"><span>g</span><span class="chev">▾</span></div><div class="inp sel"><span>21k</span><span class="chev">▾</span></div></div><span class="help">Weight, unit and purity. We'll use today's price.</span></div>
+        <div class="field"><label>Calendar</label><div class="vseg" role="group" aria-label="Calendar"><button type="button" aria-pressed="true">Hijri</button><button type="button" aria-pressed="false">Gregorian</button></div></div>
+        <div class="field"><label>Reminders</label><div class="tg-row"><span class="tg on" aria-hidden="true"><i></i></span><span>Email me 14 days before my Zakat date</span></div><div class="tg-row"><span class="tg" aria-hidden="true"><i></i></span><span>Add my Zakat date to my calendar</span></div></div>
+        <div class="field"><label>Status</label><div class="status"><span class="badge" style="color:var(--success)"><svg width="14" height="14"><use href="#i-check"/></svg>Paid</span><span class="badge" style="color:var(--warning)"><svg width="14" height="14"><use href="#i-info"/></svg>Due in 14 days</span><span class="badge" style="color:var(--muted-foreground)"><svg width="14" height="14"><use href="#i-info"/></svg>Below nisab</span></div></div>
+      </div>
+    </div>
+    <div class="panel cmp">
+      <h3>Buttons</h3>
+      <div class="btnrow"><span class="btn p">Calculate my Zakat</span><span class="btn s">Add an asset</span><span class="btn g">Cancel</span><span class="btn d">Delete asset</span><span class="btn p busy"><span class="spin" aria-hidden="true"></span>Saving…</span><span class="btn p off">Continue</span><span class="btn p sm">Mark as paid</span></div>
+      <p class="cap">Primary (one per view) · Secondary · Ghost · Destructive (always confirmed in the page, never by a browser dialog) · Loading (keeps its width, label says what's happening) · Disabled · Small. Heights: 40px default, 32px small; radius 10px. Labels say exactly what happens.</p>
+    </div>
+    <div class="grid2">
+      <div class="panel cmp">
+        <h3>Toasts and banners</h3>
+        <div class="toast"><svg style="color:var(--success)"><use href="#i-check"/></svg><div><b>Saved to your sheet</b><span>Zakatfolio 1448 · just now</span></div></div>
+        <div class="toast"><svg style="color:var(--primary)"><use href="#i-info"/></svg><div><b>Gold price updated</b><span>$128.04 per gram · 9:04</span></div></div>
+        <div class="toast er"><svg style="color:var(--destructive)"><use href="#i-info"/></svg><div><b>Couldn't reach Google Sheets</b><span>Your changes are safe on this device. We'll try again in 30 seconds.</span></div><span class="btn s sm">Retry</span></div>
+        <p class="cap">Bottom-right on desktop, top on mobile. Success toasts leave after 4 seconds; errors stay until resolved. Never use a toast for the only copy of important information.</p>
+      </div>
+      <div class="panel cmp">
+        <h3>Empty and loading states</h3>
+        <div class="empty"><svg><use href="#i-wallet"/></svg><b>No assets yet</b><span>Add what you own and we'll work out which parts are zakatable.</span><div class="btnrow" style="justify-content:center"><span class="btn p sm">Add an asset</span><span class="btn s sm">Copy from last year</span></div></div>
+        <div class="skel-card" aria-label="Loading"><i style="width:40%"></i><i style="width:70%;height:30px"></i><i style="width:100%"></i><i style="width:55%"></i></div>
+        <p class="cap">Empty states say what will appear and offer the first action. Loading uses skeletons shaped like the content (shimmer off with reduced motion), never a spinner over the whole page.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Layout, spacing, motion ===== -->
+<section id="layout">
+  <div class="sec-head"><span class="eyebrow">12 · Layout &amp; motion</span><h2>Space to breathe, movement that stays out of the way</h2></div>
+  <div class="body-col">
+    <div class="grid2">
+      <div class="panel">
+        <h3>Spacing scale (4px base)</h3>
+        <div class="spacing">
+          <div><i style="width:4px"></i><code>1</code><span>4px · icon to label</span></div>
+          <div><i style="width:8px"></i><code>2</code><span>8px · inside controls</span></div>
+          <div><i style="width:12px"></i><code>3</code><span>12px · label to field</span></div>
+          <div><i style="width:16px"></i><code>4</code><span>16px · between cards</span></div>
+          <div><i style="width:24px"></i><code>6</code><span>24px · card padding (desktop)</span></div>
+          <div><i style="width:32px"></i><code>8</code><span>32px · between sections in the app</span></div>
+          <div><i style="width:48px"></i><code>12</code><span>48px · page top padding</span></div>
+          <div><i style="width:96px"></i><code>24</code><span>96px · between marketing sections</span></div>
+        </div>
+        <p class="cap">These are Tailwind's default spacing steps (<code>--spacing: 0.25rem</code>); use only these values.</p>
+      </div>
+      <div class="panel">
+        <h3>Layout</h3>
+        <div class="kvlist">
+          <div><span>App sidebar</span><b>240px (desktop); bottom tab bar below 768px</b></div>
+          <div><span>App content</span><b>max 1080px, 24px gutters (16px on mobile)</b></div>
+          <div><span>Marketing content</span><b>max 1200px; text columns 65ch</b></div>
+          <div><span>Breakpoints</span><b>640 · 768 · 1024 · 1280 (Tailwind)</b></div>
+          <div><span>Radius</span><b>10px controls · 12px base · 16px cards · 22% app icon</b></div>
+          <div><span>Elevation</span><b>Borders for cards; shadow only on overlays</b></div>
+          <div><span>Overlay shadow</span><b><code>0 8px 24px rgb(16 41 43 / .12)</code></b></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Motion</h3>
+      <div class="kvlist">
+        <div><span>120ms · ease-out</span><b>Hover, press, focus ring</b></div>
+        <div><span>200ms · ease-out</span><b>Toggles, tabs, view switches, tooltips</b></div>
+        <div><span>320ms · ease-in-out</span><b>Drawers, dialogs, page transitions</b></div>
+        <div><span>Easing</span><b><code>cubic-bezier(.2,.8,.2,1)</code> out · <code>cubic-bezier(.65,0,.35,1)</code> in-out</b></div>
+        <div><span>Charts</span><b>Draw in once (400ms) on first view; no looping animation</b></div>
+        <div><span>Money</span><b>Figures never count up or animate; they must be readable instantly</b></div>
+        <div><span>Reduced motion</span><b>All transitions become instant fades or none; no shimmer</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Mobile ===== -->
+<section id="mobile">
+  <div class="sec-head"><span class="eyebrow">13 · Mobile</span><h2>The same folio, in one hand</h2></div>
+  <div class="body-col">
+    <p class="muted">Below 768px the sidebar becomes a bottom tab bar (Overview · Assets · Payments · History · More), cards stack in one column, and the chart card opens on the <b>Donut</b> view; Flow scrolls sideways inside its card. Touch targets are at least 44px.</p>
+    <div class="phones">
+      <div class="phone"><div class="scr">
+        <div class="ph-top"><svg viewBox="5 5 38 38" width="26" height="26"><use href="#mk" x="4" y="4" width="40" height="40"/></svg><span class="serif" style="font-size:20px">This year's folio</span></div>
+        <div class="card" style="padding:14px;gap:8px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="lbl">Zakat due</div><div class="amt" style="font-size:36px;margin-top:4px">$11,250</div></div><span class="pill brass">40% paid</span></div><div class="meter"><i style="width:40%"></i></div><div class="row" style="font-size:12.5px"><span>Paid <b>$4,500</b></span><span>Left <b>$6,750</b></span></div></div>
+        <div class="card" style="padding:12px"><div class="hawl"><svg width="40" height="40" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--muted)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="109.4 131.9" transform="rotate(-90 26 26)"/></svg><div><div style="font-weight:600">1 Ramadan 1448</div><div class="cap" style="margin:0">in 62 days · reminder set</div></div></div></div>
+        <div class="card" style="padding:12px;gap:10px"><div class="vseg" style="align-self:flex-start"><button type="button" aria-pressed="false">Flow</button><button type="button" aria-pressed="false">Breakdown</button><button type="button" aria-pressed="true">Donut</button></div><div class="ph-donut"><svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-3)" stroke-width="16"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-1)" stroke-width="16" stroke-dasharray="21.2 238.8" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-2)" stroke-width="16" stroke-dasharray="26.5 238.8" stroke-dashoffset="-21.2" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-5)" stroke-width="16" stroke-dasharray="31.8 238.8" stroke-dashoffset="-47.7" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-4)" stroke-width="16" stroke-dasharray="53 238.8" stroke-dashoffset="-185.8" transform="rotate(-90 50 50)"/></svg><div class="cap" style="margin:0">Stocks &amp; funds 44%<br>Retirement 22%<br>Crypto 13%<br>Gold &amp; silver 11%<br>Cash 9%</div></div></div>
+      </div><nav class="tabs"><span class="on"><svg><use href="#i-home"/></svg>Overview</span><span><svg><use href="#i-wallet"/></svg>Assets</span><span><svg><use href="#i-hand"/></svg>Payments</span><span><svg><use href="#i-chart"/></svg>History</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</span></nav></div>
+      <div class="phone"><div class="scr">
+        <div class="steps" aria-label="Step 3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <span class="eyebrow">Step 3 of 5</span>
+        <span class="serif" style="font-size:28px;line-height:1.1">When is your Zakat date?</span>
+        <p class="cap" style="margin:0">Your Zakat is due one lunar year after your wealth first reached nisab.</p>
+        <div class="choice sel"><b>I know my date</b><span>1 Ramadan 1448 · ≈ 8 Feb 2027</span></div>
+        <div class="choice"><b>Use 1 Ramadan each year</b><span>A common, easy-to-remember choice</span></div>
+        <div class="choice"><b>I'm not sure</b><span>We'll help you work it out</span></div>
+        <div style="margin-top:auto;display:flex;gap:8px"><span class="btn s" style="flex:1;justify-content:center">Back</span><span class="btn p" style="flex:2;justify-content:center">Continue</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Onboarding flow ===== -->
+<section id="onboarding">
+  <div class="sec-head"><span class="eyebrow">14 · Onboarding flow</span><h2>Five questions, then your folio</h2></div>
+  <div class="body-col">
+    <p class="muted">One decision per screen, a five-part step bar, Back and Continue on every step, and "Save and finish later" in the corner. Every answer can be changed later in Settings. Guests ("Try it without signing up") skip step 1; their numbers stay in this browser until they connect a sheet.</p>
+    <div class="flow">
+      <div class="fstep"><span class="n">1</span><div><b>Where should we keep your numbers?</b><span>Connect Google Sheets (Excel on OneDrive coming soon) or try without signing up. Copy: "Zakatfolio creates one spreadsheet in your Drive and only works with that file. We never see your bank accounts." <em>Confirm this matches the OAuth scope before launch.</em></span></div></div>
+      <div class="fstep"><span class="n">2</span><div><b>Which madhab do you follow?</b><span>Hanafi · Shafi'i · Maliki · Hanbali, each with its one-line consequence, plus "I'll decide later" (we explain each difference as it comes up).</span></div></div>
+      <div class="fstep"><span class="n">3</span><div><b>When is your Zakat date?</b><span>"I know my date" (Hijri date picker, Gregorian shown beside it) · "Use 1 Ramadan each year" · "I'm not sure" (a short guide: the date your wealth first reached nisab).</span></div></div>
+      <div class="fstep"><span class="n">4</span><div><b>Which nisab should we use?</b><span>Gold (85 g) or silver (595 g), each with today's value. Show your madhab's usual view first and explain plainly: "Silver gives a lower threshold, so more people pay; many scholars recommend it for that reason."</span></div></div>
+      <div class="fstep"><span class="n">5</span><div><b>What do you own?</b><span>Tick the types that apply: Cash · Gold &amp; silver · Stocks &amp; funds · Retirement · Crypto · Money owed to you, and "Do you have debts due this year?". Amounts are entered next, on the dashboard.</span></div></div>
+      <div class="fstep done"><span class="n"><svg width="16" height="16"><use href="#i-check"/></svg></span><div><b>Your folio is ready</b><span>Land on the dashboard with empty states for each chosen type, and a card offering reminders: "Email me 14 days before my Zakat date" · "Add it to my calendar".</span></div></div>
+    </div>
+  </div>
+</section>
+
 <!-- ===== Files ===== -->
 <section id="files">
-  <div class="sec-head"><span class="eyebrow">11 · Files</span><h2>What's in <code>docs/brand/</code></h2></div>
+  <div class="sec-head"><span class="eyebrow">15 · Files</span><h2>What's in <code>docs/brand/</code></h2></div>
   <div class="body-col">
     <div class="files">
       <div><code>README.md</code><span>This guide in Markdown</span></div>
@@ -621,6 +819,8 @@ pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius
       <div><code>logo/zakatfolio-wordmark.svg</code><span>Wordmark in outlines (+ -reverse, -white)</span></div>
       <div><code>logo/zakatfolio-app-icon.svg</code><span>Store icon, square (+ -rounded for web/PWA)</span></div>
       <div><code>logo/favicon.svg</code><span>Favicon, 16–32px</span></div>
+      <div><code>png/</code><span>App icons 1024/512/192/180, favicon.ico, social image 1200×630</span></div>
+      <div><code>name-clearance.md</code><span>Domain and trademark findings</span></div>
     </div>
     <pre><code>/* globals.css — Zakatfolio tokens (excerpt) */
 @import "./tokens.css";   /* or paste its :root / .dark blocks */
@@ -711,17 +911,17 @@ pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius
     document.getElementById('flow-zakat').hidden=VIEW!=='flow'; document.getElementById('view-cap').textContent=CAPS[VIEW]; draw();
   })});
   // Bar chart: history
-  var Hd=[['1444',1620],['1445',1880],['1446',2105],['1447',2290],['1448',2418.75]];
+  var Hd=[['1444',7900],['1445',8650],['1446',9420],['1447',10480],['1448',11250]];
   function drawHist(){
-    var host=document.getElementById('hist'); var W=Math.max(300,host.clientWidth||600), H=220, pl=52, pb=28, pt=10, max=2500;
+    var host=document.getElementById('hist'); var W=Math.max(300,host.clientWidth||600), H=220, pl=52, pb=28, pt=10, max=12000;
     var iw=W-pl-8, ih=H-pb-pt, bw=Math.min(56,iw/Hd.length*0.5), fg=css('--muted-foreground'), grid=css('--border'), bar=css('--viz-1'), brass=css('--brass');
     var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Zakat paid per Hijri year, 1444 to 1448">';
-    [0,500,1000,1500,2000,2500].forEach(function(v){var y=pt+ih-(v/max)*ih;s+='<line x1="'+pl+'" x2="'+(W-8)+'" y1="'+y+'" y2="'+y+'" stroke="'+grid+'" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="'+fg+'" font-family="Hanken Grotesk, sans-serif">$'+(v/1000).toFixed(v%1000?1:0)+'k</text>'});
+    [0,3000,6000,9000,12000].forEach(function(v){var y=pt+ih-(v/max)*ih;s+='<line x1="'+pl+'" x2="'+(W-8)+'" y1="'+y+'" y2="'+y+'" stroke="'+grid+'" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="'+fg+'" font-family="Hanken Grotesk, sans-serif">$'+(v/1000).toFixed(v%1000?1:0)+'k</text>'});
     Hd.forEach(function(d,i){var cx=pl+iw*(i+.5)/Hd.length, h=(d[1]/max)*ih, y=pt+ih-h, last=i===Hd.length-1;
       s+='<path data-i="'+i+'" d="M'+(cx-bw/2)+' '+(pt+ih)+' V'+(y+4)+' q0 -4 4 -4 H'+(cx+bw/2-4)+' q4 0 4 4 V'+(pt+ih)+' Z" fill="'+bar+'"'+(last?' fill-opacity=".55" stroke="'+bar+'" stroke-width="1.5" stroke-dasharray="4 3"':'')+'/>';
       s+='<rect data-i="'+i+'" x="'+(cx-iw/Hd.length/2)+'" y="'+pt+'" width="'+(iw/Hd.length)+'" height="'+ih+'" fill="transparent"/>';
       s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="'+fg+'" font-family="Hanken Grotesk, sans-serif">'+d[0]+(last?' (est.)':'')+'</text>';
-      if(last){s+='<text x="'+cx+'" y="'+(y-8)+'" text-anchor="middle" font-size="12" font-weight="600" fill="'+css('--foreground')+'" font-family="Hanken Grotesk, sans-serif">$2,419</text>'}
+      if(last){s+='<text x="'+cx+'" y="'+(y-8)+'" text-anchor="middle" font-size="12" font-weight="600" fill="'+css('--foreground')+'" font-family="Hanken Grotesk, sans-serif">$11,250</text>'}
     });
     s+='</svg>'; host.innerHTML=s; var tip=tipFor(host);
     host.querySelectorAll('rect[data-i]').forEach(function(r){

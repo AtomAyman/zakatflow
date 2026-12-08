@@ -79,7 +79,18 @@ The grout is solid, not transparent, so the full-colour mark looks identical on 
 | `zakatfolio-app-icon-rounded.svg` | Web/PWA icon, corners pre-rounded. |
 | `favicon.svg` | Favicon: the same tile with slightly heavier grout. |
 
-Export PNGs from the app-icon SVGs at 1024, 512, 192 and 180 (Apple touch icon). In Next.js, put `favicon.svg` at `src/app/icon.svg` and a 180px PNG at `src/app/apple-icon.png`. Replace the old `public/ZakatFlow_*` logos in the redesign.
+Ready-made PNGs are in `png/`:
+
+| File | Use |
+|---|---|
+| `zakatfolio-app-icon-1024.png` | App Store / Play Store listing |
+| `zakatfolio-app-icon-512.png`, `-192.png` | PWA manifest icons (`purpose: "any maskable"`) |
+| `zakatfolio-app-icon-rounded-512.png` | Places that show the icon as-is (docs, press kit) |
+| `apple-touch-icon-180.png` | `src/app/apple-icon.png` |
+| `favicon.ico` (16/32/48), `favicon-16…256.png` | `src/app/favicon.ico`; `favicon.svg` goes to `src/app/icon.svg` |
+| `zakatfolio-og-1200x630.png` | Social/link preview: `src/app/opengraph-image.png` and `twitter-image.png` |
+
+Replace the old `public/ZakatFlow_*` logos and `src/app/icon.png` in the redesign.
 
 ### Rules
 
@@ -194,12 +205,60 @@ Shared colour rule: each asset keeps its categorical token in every view (`--cha
 
 ---
 
-## 10. Files in this folder
+
+## 10. Components and states
+
+Use the app's shadcn/ui components, restyled with the tokens.
+
+- **Fields:** visible label (14px, 600), 40px tall, radius 10px, `--input` border, `--card` background. Helper text is 12.5px `--muted-foreground`. Money fields show the currency prefix and use tabular figures.
+  - **Focus:** `--primary` border plus a 3px ring of `--primary` at 22%.
+  - **Error:** `--destructive` border and one message that says how to fix it ("Enter a number, like 12,500.00"), with an info icon. Set `aria-invalid` and link the message with `aria-describedby`.
+  - **Disabled / calculated:** `--muted` background and muted text, with helper text that explains where the value comes from.
+- **Choices:** a segmented control for 2–4 options (Hijri/Gregorian, chart views), a select for long lists, and a switch for on/off settings (reminders). Gold uses weight + unit + karat.
+- **Buttons:** Primary (one per view) · Secondary (outline) · Ghost · Destructive (outline in `--destructive`; always confirmed in the page, never with a browser dialog) · Loading (keeps its width; label says what's happening, e.g. "Saving…") · Disabled (45% opacity). 40px default and 32px small, radius 10px.
+- **Status badges:** outline pill in the status colour with an icon and a label: Paid · Due in 14 days · Below nisab.
+- **Toasts:** bottom-right on desktop, top on mobile, with an icon, a title and one line. Success toasts disappear after 4 seconds; errors stay until resolved and offer a fix ("Couldn't reach Google Sheets. Your changes are safe on this device. We'll try again in 30 seconds." [Retry]). Never use a toast for the only copy of important information.
+- **Empty states:** a dashed border, an icon, what will appear here, and the first action ("No assets yet · Add what you own and we'll work out which parts are zakatable." [Add an asset] [Copy from last year]).
+- **Loading:** skeletons shaped like the content (shimmer off with reduced motion); never a full-page spinner.
+
+## 11. Layout, spacing and motion
+
+- **Spacing:** Tailwind's 4px steps only: 1 (4px) icon-to-label · 2 (8px) inside controls · 3 (12px) label-to-field · 4 (16px) between cards · 6 (24px) card padding on desktop (16px on mobile) · 8 (32px) between app sections · 12 (48px) page top · 24 (96px) between marketing sections.
+- **Layout:** app sidebar 240px; app content max 1080px with 24px gutters (16px on mobile); marketing max 1200px with text at about 65ch. Breakpoints are Tailwind's 640 / 768 / 1024 / 1280.
+- **Shape and depth:** 10px controls, 12px base radius, 16px cards. Use borders for cards; shadow only on overlays (`0 8px 24px rgb(16 41 43 / .12)`).
+- **Motion:** 120ms ease-out for hover, press and focus; 200ms ease-out for toggles, tabs, view switches and tooltips; 320ms ease-in-out for drawers, dialogs and page transitions. Easing is `cubic-bezier(.2,.8,.2,1)` out (`ease-soft`) and `cubic-bezier(.65,0,.35,1)` in-out (`ease-soft-in-out`); durations are `--duration-fast|base|slow`. Charts draw in once (400ms) on first view. **Money never animates** (no count-ups), so figures are readable instantly. With `prefers-reduced-motion`, transitions become instant and shimmer stops.
+
+## 12. Mobile
+
+Below 768px:
+
+- The sidebar becomes a **bottom tab bar**: Overview · Assets · Payments · History · More.
+- Cards stack in one column, with 16px padding.
+- The dashboard chart card opens on the **Donut** view; Flow scrolls sideways inside its card.
+- Primary actions sit at the bottom of the screen in onboarding (Back + Continue, Continue wider).
+- Touch targets are at least 44px.
+- Toasts appear at the top.
+
+## 13. Onboarding flow
+
+One decision per screen, a five-part step bar, Back and Continue on every step, and "Save and finish later" in the corner. Every answer can be changed later in Settings.
+
+1. **Where should we keep your numbers?** Connect Google Sheets (Excel on OneDrive coming soon) or "Try it without signing up". Copy: "Zakatfolio creates one spreadsheet in your Drive and only works with that file. We never see your bank accounts." *Confirm this wording matches the OAuth scope before launch.* Guests skip this step; their numbers stay in the browser until they connect a sheet.
+2. **Which madhab do you follow?** Hanafi · Shafi'i · Maliki · Hanbali, each with its one-line consequence, plus "I'll decide later".
+3. **When is your Zakat date?** "I know my date" (Hijri picker with the Gregorian date beside it) · "Use 1 Ramadan each year" · "I'm not sure" (a short guide: the date your wealth first reached nisab).
+4. **Which nisab should we use?** Gold (85 g) or silver (595 g), each with today's value. Show the madhab's usual view first and explain plainly.
+5. **What do you own?** Tick the types: Cash · Gold & silver · Stocks & funds · Retirement · Crypto · Money owed to you, and answer "Do you have debts due this year?". Amounts are entered on the dashboard.
+
+**Finish:** land on the dashboard with an empty state for each chosen type, plus a card offering reminders ("Email me 14 days before my Zakat date" · "Add it to my calendar").
+
+## 14. Files in this folder
 
 ```
 docs/brand/
 ├── README.md          this guide
 ├── brand-guide.html   visual guide with specimens and mockups (open in a browser)
 ├── tokens.css         CSS variables (:root / .dark) + Tailwind v4 @theme for globals.css
-└── logo/              SVG mark, lockups, wordmark, app icons, favicon
+├── name-clearance.md  domain and trademark findings for "Zakatfolio"
+├── logo/              SVG mark, lockups, wordmark, app icons, favicon
+└── png/               PNG app icons, favicon.ico and the social (Open Graph) image
 ```
