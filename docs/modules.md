@@ -1,12 +1,12 @@
 # Companion modules (V1 = Zakat, V2 = Wasiyyah)
 
-ZakatFlow V1 ships as the complete Zakat app and nothing else. Wasiyyah, the
+Zakatfolio V1 ships as the complete Zakat app and nothing else. Wasiyyah, the
 Islamic will planner, is its own product in its own repo (AtomAyman/wasiyyah).
-It joins ZakatFlow in V2, once scholar review of the will rules is done. The
+It joins Zakatfolio in V2, once scholar review of the will rules is done. The
 idea is a family of tools that connect, the way QuickBooks tools do, rather
 than one app that does everything.
 
-This file describes the small set of hooks left in ZakatFlow so V2 can plug in
+This file describes the small set of hooks left in Zakatfolio so V2 can plug in
 without reworking the Zakat code. None of them changes V1 behaviour.
 
 ## 1. Module registry and feature flag
@@ -17,7 +17,7 @@ its build-time flag is set.
 | Variable | Default | Effect |
 | --- | --- | --- |
 | `NEXT_PUBLIC_MODULE_WASIYYAH` | unset (off) | `true` or `1` shows the Wasiyyah link in the sidebar |
-| `NEXT_PUBLIC_WASIYYAH_URL` | `/dashboard/wasiyyah` | Where the link goes. An absolute URL opens the separate Wasiyyah app in a new tab; a path is a route inside ZakatFlow |
+| `NEXT_PUBLIC_WASIYYAH_URL` | `/dashboard/wasiyyah` | Where the link goes. An absolute URL opens the separate Wasiyyah app in a new tab; a path is a route inside Zakatfolio |
 
 Use `isModuleEnabled('wasiyyah')` anywhere else a module needs a switch.
 
@@ -54,7 +54,7 @@ items, `coOwnerName`. Totals add up the user's shares.
 
 Rules:
 
-- It is read-only. Wasiyyah reads the snapshot; ZakatFlow never reads will data.
+- It is read-only. Wasiyyah reads the snapshot; Zakatfolio never reads will data.
 - It reports market values (the user's share), not Zakatable values. Estate planning needs what the
   person owns; Zakat percentages stay inside the Zakat engine.
 - Any change to the shape bumps the version, and Wasiyyah checks the version
@@ -64,7 +64,7 @@ Rules:
 
 Both products keep data in the user's own Google Sheet. The Wasiyyah prototype
 stored its data in a tab named `Wasiyyah` (Key | Value JSON rows), created
-lazily. ZakatFlow must not create, read or change that tab, and Wasiyyah must
+lazily. Zakatfolio must not create, read or change that tab, and Wasiyyah must
 not touch the Zakat tabs. That keeps the two products separable: either can be
 used without the other.
 
@@ -77,8 +77,8 @@ No will screens, no faraid (inheritance) engine, no estate API route and no
 ## How V2 connects
 
 1. Wasiyyah imports `WealthSnapshot` (copied type or a shared package) and
-   asks ZakatFlow for one, either in-process if it is mounted as a route, or
+   asks Zakatfolio for one, either in-process if it is mounted as a route, or
    through a small export the user triggers if it runs as a separate app.
 2. Set `NEXT_PUBLIC_MODULE_WASIYYAH=true` (and `NEXT_PUBLIC_WASIYYAH_URL` if it
-   is a separate app) in the ZakatFlow deployment.
-3. Nothing else in ZakatFlow needs to change.
+   is a separate app) in the Zakatfolio deployment.
+3. Nothing else in Zakatfolio needs to change.

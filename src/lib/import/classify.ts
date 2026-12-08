@@ -1,7 +1,7 @@
 // ─── Guessing what a named account or line item is ────────
 //
 // Turns "TD Chequing", "Questrade RRSP", "Visa Infinite" or "Wife's gold"
-// into the ZakatFlow type it most likely is. Only a suggestion: the review
+// into the Zakatfolio type it most likely is. Only a suggestion: the review
 // screen shows it and the user can change it before anything is saved.
 
 import type { AssetType, LiabilityType, RetirementAccountType } from '../types';

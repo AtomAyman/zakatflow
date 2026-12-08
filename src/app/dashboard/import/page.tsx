@@ -142,7 +142,7 @@ export default function ImportPage() {
         const blob = new Blob([TEMPLATES[kind]], { type: 'text/csv' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `zakatflow-${kind.replace('_', '-')}-template.csv`;
+        a.download = `zakatfolio-${kind.replace('_', '-')}-template.csv`;
         a.click();
         URL.revokeObjectURL(a.href);
     };

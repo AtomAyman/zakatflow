@@ -4,16 +4,171 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * Zakatfolio tokens. Source of truth: docs/brand/tokens.css and README.md.
+ * Screens use only these tokens (bg-primary, text-brass-ink, bg-card, …),
+ * never raw colour classes.
+ */
+:root {
+  /* Surfaces */
+  --background: #F4F7F7;          /* mist */
+  --foreground: #10292B;          /* ink */
+  --card: #FFFFFF;
+  --card-foreground: #10292B;
+  --popover: #FFFFFF;
+  --popover-foreground: #10292B;
+
+  /* Brand */
+  --primary: #0E6A66;             /* lagoon */
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #0B5753;
+  --primary-soft: #E3EFEE;        /* sea glass: selected rows, pills */
+  --brass: #A87B2F;               /* highlights, marks (non-text) */
+  --brass-ink: #7D5A1E;           /* brass as text */
+  --brass-soft: #F5EDDD;          /* brass pill background */
+
+  /* shadcn roles */
+  --secondary: #E6EFEE;
+  --secondary-foreground: #10292B;
+  --muted: #E6EFEE;
+  --muted-foreground: #4A6466;    /* stone */
+  --accent: #E3EFEE;              /* hover/active background in menus */
+  --accent-foreground: #10292B;
+  --destructive: #B42318;
+  --success: #1F7A4D;
+  --warning: #8A5A00;
+  --border: #D5E1E1;
+  --input: #738C8D;               /* form-field borders, 3.6:1 on white */
+  --ring: #0E6A66;
+
+  /* Charts: categorical, fixed order (validated for colour-blind separation) */
+  --chart-1: #00897D;             /* lagoon  · e.g. cash */
+  --chart-2: #C08A1E;             /* brass   · gold & silver */
+  --chart-3: #2F78C4;             /* slate   · stocks & funds */
+  --chart-4: #4E9A3E;             /* leaf    · retirement */
+  --chart-5: #A957A6;             /* plum    · crypto */
+  /* Sequential (magnitude), light → dark */
+  --seq-1: #E3F1EF; --seq-2: #B5DCD7; --seq-3: #7FC2BA;
+  --seq-4: #3FA197; --seq-5: #0E6A66; --seq-6: #0A4744;
+
+  --radius: 0.75rem;
+
+  /* Aliases kept for older screens */
+  --surface: var(--background);
+  --elevated: var(--card);
+  --highlight: var(--brass);
+  --success-foreground: #FFFFFF;
+  --warning-foreground: #FFFFFF;
+
+  /* Motion durations (easing and overlay shadow are defined in @theme below) */
+  --duration-fast: 120ms;      /* hover, press, focus */
+  --duration-base: 200ms;      /* toggles, tabs, tooltips */
+  --duration-slow: 320ms;      /* drawers, dialogs, page transitions */
+
+  /* Sidebar */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #10292B;
+  --sidebar-primary: #0E6A66;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E3EFEE;
+  --sidebar-accent-foreground: #0E6A66;
+  --sidebar-border: #D5E1E1;
+  --sidebar-ring: #0E6A66;
+}
+
+.dark {
+  --background: #0B1718;
+  --foreground: #E4EFEE;
+  --card: #122224;
+  --card-foreground: #E4EFEE;
+  --popover: #122224;
+  --popover-foreground: #E4EFEE;
+
+  --primary: #4CC0B4;
+  --primary-foreground: #062221;
+  --primary-hover: #6FD3C8;
+  --primary-soft: #183133;
+  --brass: #D8B166;
+  --brass-ink: #D8B166;
+  --brass-soft: #2A2618;
+
+  --secondary: #1A2F31;
+  --secondary-foreground: #E4EFEE;
+  --muted: #1A2F31;
+  --muted-foreground: #93ACAC;
+  --accent: #183133;
+  --accent-foreground: #E4EFEE;
+  --destructive: #F08A7C;
+  --success: #6FD19A;
+  --warning: #E8B65A;
+  --border: #24393B;
+  --input: #577173;
+  --ring: #4CC0B4;
+
+  --chart-1: #1FA89C;
+  --chart-2: #BE9038;
+  --chart-3: #5590D8;
+  --chart-4: #62A855;
+  --chart-5: #BC70BA;
+  /* Sequential in dark mode runs dark → light */
+  --seq-1: #123A3A; --seq-2: #175450; --seq-3: #1F7570;
+  --seq-4: #2E9990; --seq-5: #4CC0B4; --seq-6: #9BE0D7;
+
+  --surface: var(--background);
+  --elevated: var(--card);
+  --highlight: var(--brass);
+  --success-foreground: #062221;
+  --warning-foreground: #1A1200;
+
+  --sidebar: #122224;
+  --sidebar-foreground: #E4EFEE;
+  --sidebar-primary: #4CC0B4;
+  --sidebar-primary-foreground: #062221;
+  --sidebar-accent: #183133;
+  --sidebar-accent-foreground: #4CC0B4;
+  --sidebar-border: #24393B;
+  --sidebar-ring: #4CC0B4;
+}
+
 @theme inline {
+  --font-sans: var(--font-hanken), "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-instrument), "Instrument Serif", Georgia, "Times New Roman", serif;
+
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-brass: var(--brass);
+  --color-brass-ink: var(--brass-ink);
+  --color-brass-soft: var(--brass-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-seq-1: var(--seq-1);
+  --color-seq-2: var(--seq-2);
+  --color-seq-3: var(--seq-3);
+  --color-seq-4: var(--seq-4);
+  --color-seq-5: var(--seq-5);
+  --color-seq-6: var(--seq-6);
+  /* (the existing --color-* mappings for background, card, primary, chart-1…5, sidebar etc. stay as they are) */
+
+  /* Type scale (use font-display for display/h1/h2/figure, font-sans for the rest) */
+  --text-display: 4rem;      --text-display--line-height: 1;     --text-display--letter-spacing: -0.01em;
+  --text-h1: 2.75rem;        --text-h1--line-height: 1.1;
+  --text-h2: 2rem;           --text-h2--line-height: 1.2;
+  --text-h3: 1.25rem;        --text-h3--line-height: 1.4;
+  --text-body: 1rem;         --text-body--line-height: 1.625;
+  --text-small: 0.875rem;    --text-small--line-height: 1.55;
+  --text-label: 0.75rem;     --text-label--line-height: 1.35;    --text-label--letter-spacing: 0.08em;
+  --text-figure: 3rem;       --text-figure--line-height: 1;
+
+  /* Elevation & easing → utilities shadow-overlay, ease-soft, ease-soft-in-out */
+  --shadow-overlay: 0 8px 24px rgb(16 41 43 / 0.12);
+  --ease-soft: cubic-bezier(.2,.8,.2,1);
+  --ease-soft-in-out: cubic-bezier(.65,0,.35,1);
+
   --color-surface: var(--surface);
   --color-elevated: var(--elevated);
-  --color-success: var(--success);
-  --color-success-foreground: var(--success-foreground);
-  --color-warning: var(--warning);
-  --color-warning-foreground: var(--warning-foreground);
   --color-highlight: var(--highlight);
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  
+  --color-success-foreground: var(--success-foreground);
+  --color-warning-foreground: var(--warning-foreground);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -32,6 +187,11 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -40,136 +200,49 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+
+  /* 10px controls · 12px base · 16px cards */
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
 }
 
-/*
- * ── Theme tokens ─────────────────────────────────────────────────────────
- * The brand (name, colours, type) is still being chosen. New screens use ONLY
- * these tokens (bg-primary, text-success, bg-surface, ...), never raw colour
- * classes, so the chosen brand drops in by editing this block alone.
- * Current values: the interim emerald + gold palette.
- */
-:root {
-  --surface: #f7f5ef;          /* page behind cards */
-  --elevated: #ffffff;
-  --success: #059669;
-  --success-foreground: #ffffff;
-  --warning: #b45309;
-  --warning-foreground: #ffffff;
-  --highlight: #d4a017;        /* secondary brand accent */
-
-  --background: #fdfcf8;      /* Light cream off-white */
-  --foreground: #2d2a26;      /* Deep warm text */
-  --card: #ffffff;
-  --card-foreground: #2d2a26;
-  --popover: #ffffff;
-  --popover-foreground: #2d2a26;
-  --primary: #10b981;         /* Emerald */
-  --primary-foreground: #ffffff;
-  --secondary: #f5f2eb;       /* Warmer muted cream */
-  --secondary-foreground: #4a453f;
-  --muted: #f5f2eb;
-  --muted-foreground: #78716c;/* Warm stone */
-  --accent: #f5f2eb;
-  --accent-foreground: #4a453f;
-  --destructive: #ef4444;
-  --border: #e8e2d9;          /* Warm border */
-  --input: #e8e2d9;
-  --ring: #10b981;
-  
-  --emerald-glow: rgba(16, 185, 129, 0.12);
-  --gold-glow: rgba(245, 158, 11, 0.12);
-
-  --chart-1: #10b981;
-  --chart-2: #f59e0b;
-  --chart-3: #6366f1;
-  --chart-4: #ec4899;
-  --chart-5: #0ea5e9;
-  --radius: 0.625rem;
-  --sidebar: #fdfcf8;
-  --sidebar-foreground: #2d2a26;
-  --sidebar-primary: #10b981;
-  --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #f5f2eb;
-  --sidebar-accent-foreground: #2d2a26;
-  --sidebar-border: #e8e2d9;
-  --sidebar-ring: #10b981;
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  /* Figures line up in columns */
+  table, .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
 }
 
-/* ── Dark mode ────────────── */
-.dark {
-  --surface: #0a0a14;
-  --elevated: #14141e;
-  --success: #34d399;
-  --success-foreground: #04140d;
-  --warning: #fbbf24;
-  --warning-foreground: #1a1200;
-  --highlight: #eab308;
-  --background: #0a0a14;
-  --foreground: #f8fafc;
-  --card: #14141e;
-  --card-foreground: #f8fafc;
-  --popover: #14141e;
-  --popover-foreground: #f8fafc;
-  --primary: #10b981;
-  --primary-foreground: #000000;
-  --secondary: #1e293b;
-  --secondary-foreground: #f8fafc;
-  --muted: #1e293b;
-  --muted-foreground: #94a3b8;
-  --accent: #1e293b;
-  --accent-foreground: #f8fafc;
-  --destructive: #7f1d1d;
-  --border: #1e293b;
-  --input: #1e293b;
-  --ring: #10b981;
-  
-  --emerald-glow: rgba(16, 185, 129, 0.15);
-  --gold-glow: rgba(245, 158, 11, 0.15);
-
-  --sidebar: #0a0a14;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #10b981;
-  --sidebar-primary-foreground: #000000;
-  --sidebar-accent: #1e293b;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #1e293b;
-  --sidebar-ring: #10b981;
-}
-
-body {
-  font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
 }
 
 /* ── Scrollbar ─────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar { width: 6px; height: 6px; }
 ::-webkit-scrollbar-track { background: transparent; }
-::-webkit-scrollbar-thumb { background: hsl(0 0% 50% / 0.15); border-radius: 999px; }
-::-webkit-scrollbar-thumb:hover { background: hsl(0 0% 50% / 0.25); }
+::-webkit-scrollbar-thumb { background: color-mix(in oklab, var(--muted-foreground) 25%, transparent); border-radius: 999px; }
 
 select option {
-  background: var(--elevated);
+  background: var(--card);
   color: var(--foreground);
-}
-
-/* ── Utilities ─────────────────────────────────────── */
-.gradient-text {
-  background: linear-gradient(135deg, #10b981, #d4a017);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
-}
-
-.glass {
-  background: oklch(from var(--card) l c h / 0.85);
-  backdrop-filter: blur(16px);
-  border: 1px solid var(--border);
 }
 
 @keyframes gentle-pulse {
@@ -180,70 +253,21 @@ select option {
   animation: gentle-pulse 2s ease-in-out infinite;
 }
 
-.mesh-gradient {
-  background:
-    radial-gradient(ellipse at 20% 50%, var(--emerald-glow) 0%, transparent 50%),
-    radial-gradient(ellipse at 80% 20%, var(--gold-glow) 0%, transparent 50%),
-    radial-gradient(ellipse at 50% 80%, rgba(59,130,246,0.03) 0%, transparent 50%);
+/* Skeleton shimmer (stops with reduced motion via the rule above) */
+@keyframes shimmer {
+  100% { transform: translateX(100%); }
 }
-
-.hero-gradient {
-  background:
-    radial-gradient(ellipse at 30% 40%, rgba(16,185,129,0.08) 0%, transparent 60%),
-    radial-gradient(ellipse at 70% 60%, rgba(212,160,23,0.06) 0%, transparent 60%);
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: var(--muted);
+  border-radius: 8px;
 }
-
-/* ── Theme inline mappings ─────────────────────────── */
-@theme inline {
-  --font-sans: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
-  }
-  html {
-    @apply font-sans;
-  }
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--card) 60%, transparent), transparent);
+  animation: shimmer 1.4s infinite;
 }

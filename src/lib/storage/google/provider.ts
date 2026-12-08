@@ -54,9 +54,9 @@ const SHEETS_API = 'https://sheets.googleapis.com/v4/spreadsheets';
 const DRIVE_API = 'https://www.googleapis.com/drive/v3/files';
 const SPREADSHEET_MIME = 'application/vnd.google-apps.spreadsheet';
 
-const FILE_TITLE = 'Zakat Dashboard';
+const FILE_TITLE = 'Zakatfolio';
 /** Names used by earlier versions, so existing users' sheets are found. */
-const LEGACY_TITLES = ['My_Zakat_Dashboard'];
+const LEGACY_TITLES = ['Zakat Dashboard', 'My_Zakat_Dashboard'];
 /** Drive appProperties tag, so the sheet is found even if the user renames it. */
 const APP_TAG_KEY = 'zakatApp';
 
@@ -463,7 +463,7 @@ export class GoogleSheetsProvider implements StorageProvider {
         const file = await this.getFileInfo(fileId);
         const person = toPerson(file);
         if (!person) {
-            throw new StorageError('INVALID', 'That spreadsheet is not a ZakatFlow sheet.');
+            throw new StorageError('INVALID', 'That spreadsheet is not a Zakatfolio sheet.');
         }
         const layout = await this.ensureLayout(fileId, { readOnly: !person.canEdit });
         return {
@@ -515,7 +515,7 @@ export class GoogleSheetsProvider implements StorageProvider {
     async checkPicked(fileId: string): Promise<Person> {
         const person = toPerson(await this.getFileInfo(fileId));
         if (!person || person.kind === 'me') {
-            throw new StorageError('INVALID', person ? 'That is your own sheet.' : 'That spreadsheet is not a ZakatFlow sheet.');
+            throw new StorageError('INVALID', person ? 'That is your own sheet.' : 'That spreadsheet is not a Zakatfolio sheet.');
         }
         return person;
     }

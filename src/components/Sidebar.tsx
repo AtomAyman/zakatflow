@@ -103,15 +103,9 @@ export default function Sidebar() {
         <div className="flex flex-col h-full">
             <div className="px-6 py-6 border-b border-border/50">
                 <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-3 min-w-0">
-                        <Logo size={36} />
-                        <div className="min-w-0">
-                            <p className="text-lg font-bold text-foreground tracking-tight truncate">{BRAND.name}</p>
-                            <p className="text-[10px] text-muted-foreground uppercase tracking-widest font-medium">
-                                {BRAND.tagline}
-                            </p>
-                        </div>
-                    </div>
+                    <Link href="/dashboard" className="min-w-0" aria-label={`${BRAND.name} home`}>
+                        <Logo size={30} variant="lockup" />
+                    </Link>
                     {mounted && (
                         <button
                             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}

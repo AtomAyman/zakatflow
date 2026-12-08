@@ -1,6 +1,6 @@
 // ─── Plans and features ───────────────────────────────────
 //
-// ZakatFlow's rule (Ayman, Nov 12 2026): everything needed to calculate
+// Zakatfolio's rule (Ayman, Nov 12 2026): everything needed to calculate
 // Zakat correctly is free, forever. Pro only adds convenience on top.
 // See docs/pro-plan.md for the reasoning behind each line below.
 //

@@ -79,7 +79,7 @@ export default function DonationsPage() {
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `nisabflow-donations-${selectedYear}.csv`;
+        a.download = `zakatfolio-donations-${selectedYear}.csv`;
         a.click();
         URL.revokeObjectURL(url);
     };

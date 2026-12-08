@@ -1,4 +1,4 @@
-// Google's file picker, used to open a ZakatFlow sheet someone shared with
+// Google's file picker, used to open a Zakatfolio sheet someone shared with
 // the user. With the drive.file scope, the app can only reach a file the user
 // created with it or picked here, so this is how a shared sheet is opened.
 //
@@ -59,7 +59,7 @@ export async function pickSharedSheet(): Promise<string | null> {
             .setMode(picker.DocsViewMode.LIST);
         new picker.PickerBuilder()
             .addView(view)
-            .setTitle('Open a ZakatFlow sheet shared with you')
+            .setTitle('Open a Zakatfolio sheet shared with you')
             .setOAuthToken(token)
             .setDeveloperKey(API_KEY)
             .setAppId(APP_ID)

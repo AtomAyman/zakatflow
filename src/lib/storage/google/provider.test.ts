@@ -307,7 +307,7 @@ describe('other people’s sheets', () => {
         expect(writes).toEqual([]);
     });
 
-    it('refuses a spreadsheet that is not a ZakatFlow sheet', async () => {
+    it('refuses a spreadsheet that is not a Zakatfolio sheet', async () => {
         const id = google.addSharedSpreadsheet('Sara', { canEdit: true });
         google.files.get(id)!.name = 'Wedding budget';
         await expect(provider.load(id)).rejects.toMatchObject({ code: 'INVALID' });

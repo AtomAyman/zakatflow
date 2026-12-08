@@ -69,7 +69,7 @@ export const PRESETS: Record<PresetId, Preset> = {
                 value: 'Penalty_Free',
                 summary: 'No Zakat on a retirement account while a withdrawal penalty applies; pay yearly once you can withdraw without one.',
                 source: {
-                    label: 'Sh. Joe Bradford, as quoted in ZakatFlow methodology (accounts §2)',
+                    label: 'Sh. Joe Bradford, as quoted in Zakatfolio methodology (accounts §2)',
                     quote: 'Zakat is not due on your retirement account … until it is time to cash out without penalty.',
                 },
                 sourceType: 'secondary',

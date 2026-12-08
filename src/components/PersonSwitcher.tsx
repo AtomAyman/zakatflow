@@ -112,7 +112,7 @@ export default function PersonSwitcher() {
                             <FolderOpen size={15} className="text-muted-foreground" />
                             <span>
                                 Open a sheet shared with me
-                                <span className="block text-[11px] text-muted-foreground">They share their ZakatFlow sheet with your Google account first.</span>
+                                <span className="block text-[11px] text-muted-foreground">They share their Zakatfolio sheet with your Google account first.</span>
                             </span>
                         </button>
                     )}

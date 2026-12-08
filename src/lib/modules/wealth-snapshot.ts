@@ -1,7 +1,7 @@
 // The one piece of Zakat data a companion module reads: a plain, versioned
 // snapshot of what the user owns and owes, in their base currency.
 //
-// Wasiyyah (V2) uses it to fill the estate side of a will. ZakatFlow never
+// Wasiyyah (V2) uses it to fill the estate side of a will. Zakatfolio never
 // reads the will back, and nothing here changes how Zakat is calculated.
 // Change the shape only by bumping WEALTH_SNAPSHOT_VERSION. See docs/modules.md.
 

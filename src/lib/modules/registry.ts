@@ -1,6 +1,6 @@
-// Companion modules: separate products (like Wasiyyah) that plug into ZakatFlow.
+// Companion modules: separate products (like Wasiyyah) that plug into Zakatfolio.
 //
-// ZakatFlow V1 ships as the Zakat app only. A companion module lives in its own
+// Zakatfolio V1 ships as the Zakat app only. A companion module lives in its own
 // repo and is switched on here with an environment flag. Every module is OFF
 // unless its flag is set, so V1 builds never show one. See docs/modules.md.
 

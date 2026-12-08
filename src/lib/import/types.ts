@@ -1,6 +1,6 @@
 // ─── Holdings import: shared types ────────────────────────
 //
-// One interface for every way holdings get into ZakatFlow: a CSV the user
+// One interface for every way holdings get into Zakatfolio: a CSV the user
 // exports from their brokerage (free, parsed in the browser) or, later, a
 // linked account through an aggregator such as SnapTrade (Pro, server-side).
 // See docs/pro-plan.md, "Account linking".
@@ -40,7 +40,7 @@ interface SourceBase {
   /** Which plan feature this source needs (see lib/plan.ts). */
   feature: Feature;
   /**
-   * Whether the user's holdings pass through a ZakatFlow server.
+   * Whether the user's holdings pass through a Zakatfolio server.
    * Shown to the user before they choose the source.
    */
   dataLeavesBrowser: boolean;

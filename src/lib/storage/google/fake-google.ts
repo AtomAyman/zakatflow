@@ -65,7 +65,7 @@ export class FakeGoogle {
         return id;
     }
 
-    /** A ZakatFlow sheet someone else owns and shared with the user. */
+    /** A Zakatfolio sheet someone else owns and shared with the user. */
     addSharedSpreadsheet(owner: string, opts: { canEdit: boolean; tag?: string; tabs?: Record<string, Cell[][]> }): string {
         const id = this.addLegacySpreadsheet('Zakat Dashboard', opts.tabs ?? {});
         const f = this.files.get(id)!;

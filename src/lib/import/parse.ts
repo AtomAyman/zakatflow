@@ -1,7 +1,7 @@
 // ─── Reading an import file ───────────────────────────────
 //
 // One entry point for every spreadsheet-like file. It works out which of the
-// three things ZakatFlow can take in the file holds, then reads it:
+// three things Zakatfolio can take in the file holds, then reads it:
 //
 //   holdings      positions from a brokerage (symbol + quantity)
 //   balances      accounts or line items with a value: a bank or finance-app

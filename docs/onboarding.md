@@ -4,7 +4,7 @@ Most people don't know where scholars differ on Zakat. Onboarding should get the
 
 ## Flow
 
-1. **Welcome.** One line on what ZakatFlow does and that their data stays in their own Google Sheet.
+1. **Welcome.** One line on what Zakatfolio does and that their data stays in their own Google Sheet.
 2. **How do you want to set it up?** Three doors:
    - **Use the defaults** (recommended for most people): the Guide's positions plus their madhab. One screen to confirm, done.
    - **I follow a scholar:** pick a preset (AMJA, Sh. Joe Bradford, …). Show exactly what it sets, with sources, and what's still their choice; those remaining rules use the defaults unless they change them.

@@ -1,10 +1,10 @@
-# ZakatFlow Pro: plan and account-linking decision
+# Zakatfolio Pro: plan and account-linking decision
 
 Status: draft for Ayman, updated Nov 15, 2026 (import added; screenshots on-device only). Nothing here is live; no billing, no aggregator account, no secrets.
 
 ## The rule
 
-ZakatFlow is a Zakat app, not a finance app. **Everything needed to calculate Zakat correctly is free, forever.** Pro sells time saved, never accuracy. If a feature changes the Zakat number, it is free. If it only makes getting there faster or nicer, it can be Pro.
+Zakatfolio is a Zakat app, not a finance app. **Everything needed to calculate Zakat correctly is free, forever.** Pro sells time saved, never accuracy. If a feature changes the Zakat number, it is free. If it only makes getting there faster or nicer, it can be Pro.
 
 A second test for every idea: *would a Zakat app need this, or only a budgeting app?* Anything that only a budgeting or net-worth app needs is out of scope, Pro or not.
 
@@ -110,7 +110,7 @@ Ayman (Nov 15): "Yes I wanna be privacy first". So screenshots are read on the d
 How the web app does it today:
 
 - Text is read in the browser with Tesseract (WebAssembly). The screenshot is never uploaded, stored or kept after reading.
-- The reader itself (worker, engine and English data, about 7 MB once) is served by ZakatFlow from `/ocr`, copied from npm at install. No third-party server is contacted, not even a CDN. The English data is then cached in the browser.
+- The reader itself (worker, engine and English data, about 7 MB once) is served by Zakatfolio from `/ocr`, copied from npm at install. No third-party server is contacted, not even a CDN. The English data is then cached in the browser.
 - Only the rows the user ticks on the review screen are saved, to their own Sheet. The raw text is discarded.
 - Every amount read from a screenshot is flagged for the user to check.
 
@@ -146,5 +146,5 @@ Next steps, in order:
 1. Is linking "not yet, CSV first" right, or do you want linking in the first Pro release?
 2. Pricing model: annual subscription, pay-what-you-can, or a one-time Pro unlock per Zakat year?
 3. Does the free/Pro table match your line? In particular: emailed reminders and household as Pro.
-4. Wasiyyah: in ZakatFlow Pro later, or its own product?
+4. Wasiyyah: in Zakatfolio Pro later, or its own product?
 5. Which real exports should import be tested against first?
