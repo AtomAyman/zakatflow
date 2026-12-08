@@ -1,0 +1,61 @@
+/*
+ * Marketing-only styles. Colours come from the app tokens (globals.css);
+ * nothing here defines a new colour. Motion follows brand §11 and every
+ * animation is switched off by the reduced-motion rule in globals.css.
+ */
+
+/* Charts draw in once (400ms) on first view. */
+@keyframes mk-draw-x {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@keyframes mk-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes mk-sweep {
+  from { stroke-dashoffset: var(--mk-len, 1000); }
+}
+.mk-draw { animation: mk-draw-x 400ms var(--ease-soft, cubic-bezier(.2,.8,.2,1)) both; }
+.mk-fade { animation: mk-fade 200ms var(--ease-soft, cubic-bezier(.2,.8,.2,1)) both; }
+.mk-sweep { animation: mk-sweep 400ms var(--ease-soft, cubic-bezier(.2,.8,.2,1)) both; }
+.mk-hidden { opacity: 0; }
+
+/* A row being written to the sample sheet. */
+@keyframes mk-row-in {
+  0% { opacity: 0; transform: translateY(-6px); background: var(--brass-soft); }
+  40% { opacity: 1; transform: none; background: var(--brass-soft); }
+  100% { background: transparent; }
+}
+@keyframes mk-row-update {
+  0%, 40% { background: var(--brass-soft); }
+  100% { background: transparent; }
+}
+.mk-row-in { animation: mk-row-in 1200ms var(--ease-soft, cubic-bezier(.2,.8,.2,1)) both; }
+.mk-row-update { animation: mk-row-update 1200ms var(--ease-soft, cubic-bezier(.2,.8,.2,1)) both; }
+
+/* A soft ledger-paper backdrop for the hero (token colours only). */
+.mk-hero-bg {
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in oklab, var(--primary) 9%, transparent), transparent 70%),
+    radial-gradient(40rem 24rem at -10% 20%, color-mix(in oklab, var(--brass) 7%, transparent), transparent 70%);
+}
+.mk-rule {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 31px,
+    color-mix(in oklab, var(--border) 70%, transparent) 31px,
+    color-mix(in oklab, var(--border) 70%, transparent) 32px
+  );
+}
+
+/* Number inputs without spinners (they are money fields). */
+.mk-num::-webkit-outer-spin-button,
+.mk-num::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.mk-num { -moz-appearance: textfield; appearance: textfield; }
+
+/* FAQ disclosure marker */
+.mk-faq summary::-webkit-details-marker { display: none; }
+.mk-faq summary { list-style: none; }
+.mk-faq[open] .mk-faq-icon { transform: rotate(45deg); }
