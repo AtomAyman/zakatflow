@@ -75,14 +75,6 @@ export function gregorianToHijri(gDate: Date): HijriDate {
 // Hijri to Gregorian conversion
 export function hijriToGregorian(hDate: HijriDate): Date {
     const { year: hy, month: hm, day: hd } = hDate;
-    const N = hd + Math.ceil(29.5001 * (hm - 1));
-    const Q = Math.floor(hy / 100);
-    const R = hy - 100 * Q;
-    const A = Math.floor(R / 4);
-    const W = 2 - Q + Math.floor(Q / 4);
-    const Q1 = Math.floor(36524.36 * (hy - 1) / 100);
-    const Q2 = Math.floor((hy - 1) / 400);
-
     // Alternative simpler approach using Julian Day
     const jd = Math.floor((11 * hy + 3) / 30) + 354 * hy + 30 * hm -
         Math.floor((hm - 1) / 2) + hd + 1948440 - 385;

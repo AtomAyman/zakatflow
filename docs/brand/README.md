@@ -271,7 +271,7 @@ One decision per screen, a five-part step bar, Back and Continue on every step, 
 1. **Where should we keep your numbers?** Connect Google Sheets (Excel on OneDrive coming soon) or "Try it without signing up". Copy: "Zakatfolio creates one spreadsheet in your Drive and only works with that file. We never see your bank accounts." *Confirm this wording matches the OAuth scope before launch.* Guests skip this step; their numbers stay in the browser until they connect a sheet.
 2. **Which madhab do you follow?** Hanafi · Shafi'i · Maliki · Hanbali, each with its one-line consequence, plus "I'll decide later".
 3. **When is your Zakat date?** "I know my date" (Hijri picker with the Gregorian date beside it) · "Use 1 Ramadan each year" · "I'm not sure" (a short guide: the date your wealth first reached nisab).
-4. **Which nisab should we use?** Gold (85 g) or silver (595 g), each with today's value. Show the madhab's usual view first and explain plainly.
+4. **Which nisab should we use?** Gold (87.48 g) or silver (612.36 g), each with today's value. Show the madhab's usual view first and explain plainly.
 5. **What do you own?** Tick the types: Cash · Gold & silver · Stocks & funds · Retirement · Crypto · Money owed to you, and answer "Do you have debts due this year?". Amounts are entered on the dashboard.
 
 **Finish:** land on the dashboard with an empty state for each chosen type, plus a card offering reminders ("Email me 14 days before my Zakat date" · "Add it to my calendar").

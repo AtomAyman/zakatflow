@@ -11,7 +11,9 @@ export async function GET() {
             data: {
                 goldPerGram: 88,
                 silverPerGram: 1.05,
-                lastUpdated: new Date().toISOString(),
+                // No live rates: only USD, and no date, so nothing gets locked at a stale rate.
+                exchangeRates: { USD: 1 },
+                lastUpdated: '',
             },
         });
     }

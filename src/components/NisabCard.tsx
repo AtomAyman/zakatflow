@@ -75,12 +75,12 @@ export default function NisabCard({
     const chartColor = isDark ? '#fbbf24' : '#d97706'; // amber-400 vs amber-600
 
     return (
-        <Card className="transition-all hover:shadow-md">
+        <Card className="transition-all">
             <CardContent className="p-6">
                 {/* Header */}
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-lg bg-brass-soft text-warning flex items-center justify-center">
                             <Target size={16} />
                         </div>
                         <div>
@@ -90,8 +90,8 @@ export default function NisabCard({
                         </div>
                     </div>
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium ${trend >= 0
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
-                            : 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400'
+                            ? 'bg-primary-soft text-primary'
+                            : 'bg-destructive/10 text-destructive'
                         }`}>
                         {trend >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                         {Math.abs(trend).toFixed(1)}%
@@ -103,7 +103,7 @@ export default function NisabCard({
                     {formatCurrency(nisabThreshold)}
                 </p>
                 <p className="text-sm text-muted-foreground mb-6">
-                    {nisabStandard === 'Gold' ? '87.48g gold' : '612.36g silver'} · Live
+                    {nisabStandard === 'Gold' ? '87.48 g gold' : '612.36 g silver'} · Live
                 </p>
 
                 {/* Sparkline */}
@@ -127,7 +127,7 @@ export default function NisabCard({
                                     padding: '8px 12px',
                                     boxShadow: '0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1)'
                                 }}
-                                formatter={(value: any) => [formatCurrency(Number(value) || 0), 'Nisab']}
+                                formatter={(value: unknown) => [formatCurrency(Number(value) || 0), 'Nisab']}
                                 labelStyle={{ color: isDark ? 'rgba(255,255,255,0.6)' : '#64748b', fontSize: '11px', marginBottom: '4px' }}
                             />
                             <Area
@@ -149,10 +149,10 @@ export default function NisabCard({
 
                 {/* Status */}
                 <div className={`mt-6 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border ${isAboveNisab
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
-                        : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
+                        ? 'bg-primary-soft text-primary border-primary/30'
+                        : 'bg-brass-soft text-warning border-warning/30'
                     }`}>
-                    <div className={`w-2 h-2 rounded-full ${isAboveNisab ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                    <div className={`w-2 h-2 rounded-full ${isAboveNisab ? 'bg-primary animate-pulse' : 'bg-warning'
                         }`} />
                     {isAboveNisab
                         ? `Wealth ${formatCurrency(netZakatableWealth)} exceeds Nisab`

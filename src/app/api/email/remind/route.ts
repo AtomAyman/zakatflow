@@ -1,122 +1,144 @@
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 
 /**
  * POST /api/email/remind
  * Sends Zakat anniversary reminders via Resend.
  *
+ * Requires a signed-in session. The email is always sent to the signed-in
+ * user's own address — callers cannot choose the recipient. At most
+ * RATE_LIMIT emails per user per hour (see note on rateLimited).
+ *
  * Body: {
- *   to: string             // recipient email
  *   type: '30day' | '7day' | 'dayof' | 'receipt'
- *   data: {
- *     name?: string
- *     anniversaryDate?: string
- *     zakatDue?: number
- *     currency?: string
- *     donations?: { date: string; amount: number; recipient: string }[]
- *   }
+ *   data: { name?: string; anniversaryDate?: string }
  * }
+ *
+ * Emails never contain financial figures (brand guide §8): they say what is
+ * coming up and link to the app, where the numbers are.
  */
 
 const RESEND_API_KEY = process.env.RESEND_API_KEY;
-const FROM_EMAIL = process.env.FROM_EMAIL || 'NisabFlow <noreply@nisabflow.app>';
+const FROM_EMAIL = process.env.FROM_EMAIL || 'Zakatfolio <noreply@zakatfolio.com>';
+const APP_URL = (process.env.NEXTAUTH_URL || 'https://zakatfolio.com').replace(/\/$/, '');
 
 const subjects: Record<string, string> = {
-    '30day': '🕌 30 Days Until Your Zakat Anniversary',
-    '7day': '⏰ 7 Days Until Your Zakat Anniversary',
-    dayof: '🌙 Today is Your Zakat Anniversary',
-    receipt: '✅ Zakat Payment Confirmation',
+    '30day': 'Your Zakat date is in 30 days',
+    '7day': 'Your Zakat date is in 7 days',
+    dayof: 'Today is your Zakat date',
+    receipt: 'Your Zakat payments are recorded',
 };
 
+const RATE_LIMIT = 5;
+const RATE_WINDOW_MS = 60 * 60 * 1000;
+const recentSends = new Map<string, number[]>();
+
+/**
+ * Per-user limit, kept in memory. On serverless hosting each instance keeps
+ * its own count, so this is a brake on accidental loops, not a hard cap; the
+ * real protection is that mail only ever goes to the signed-in user.
+ */
+function rateLimited(user: string): boolean {
+    const now = Date.now();
+    const sends = (recentSends.get(user) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+    if (sends.length >= RATE_LIMIT) {
+        recentSends.set(user, sends);
+        return true;
+    }
+    sends.push(now);
+    recentSends.set(user, sends);
+    return false;
+}
+
+function escapeHtml(value: unknown): string {
+    return String(value ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+// Brand colours (docs/brand/tokens.css). Emails stay light even in dark-mode mail apps.
+const INK = '#10292B';
+const STONE = '#4A6466';
+const LAGOON = '#0E6A66';
+const HAIRLINE = '#D5E1E1';
+
+function layout(heading: string, body: string, cta: { label: string; href: string }): string {
+    return `<!doctype html>
+<html><head><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light"></head>
+<body style="margin:0;padding:0;background:#F4F7F7;">
+  <div style="font-family:'Hanken Grotesk',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:560px;margin:0 auto;background:#FFFFFF;color:${INK};">
+    <div style="padding:24px 32px;border-bottom:1px solid ${HAIRLINE};">
+      <a href="${APP_URL}" style="text-decoration:none;color:${INK};">
+        <img src="${APP_URL}/brand/zakatfolio-mark-48.png" width="24" height="24" alt="" style="vertical-align:middle;border:0;" />
+        <span style="font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-size:22px;vertical-align:middle;margin-left:8px;">Zakatfolio</span>
+      </a>
+    </div>
+    <div style="padding:32px;">
+      <h1 style="margin:0 0 12px;font-family:'Instrument Serif',Georgia,'Times New Roman',serif;font-weight:400;font-size:30px;line-height:1.2;color:${INK};">${heading}</h1>
+      ${body}
+      <p style="margin:28px 0 0;">
+        <a href="${cta.href}" style="display:inline-block;background:${LAGOON};color:#FFFFFF;text-decoration:none;font-weight:600;font-size:15px;padding:11px 20px;border-radius:10px;">${cta.label}</a>
+      </p>
+    </div>
+    <div style="padding:20px 32px;border-top:1px solid ${HAIRLINE};font-size:12px;line-height:1.6;color:${STONE};">
+      <strong style="color:${INK};">Zakat, made clear.</strong> Your numbers stay in your own spreadsheet.<br/>
+      Your financial details stay in your Google Sheet; this email contains none of them.<br/>
+      You can turn reminders off in <a href="${APP_URL}/dashboard/settings" style="color:${LAGOON};">Settings</a>.
+    </div>
+  </div>
+</body></html>`;
+}
+
+const para = (text: string) =>
+    `<p style="margin:0 0 12px;font-size:16px;line-height:1.625;color:${STONE};">${text}</p>`;
+
 function buildHtml(type: string, data: Record<string, unknown>): string {
-    const name = (data.name as string) || 'there';
-    const currency = (data.currency as string) || 'USD';
-
-    const formatMoney = (n: number) =>
-        new Intl.NumberFormat('en-US', {
-            style: 'currency',
-            currency,
-            maximumFractionDigits: 0,
-        }).format(n);
-
-    const base = `
-    <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 580px; margin: 0 auto; background: #0a0a14; color: #e5e5e5; border-radius: 12px; overflow: hidden;">
-      <div style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); padding: 32px; text-align: center;">
-        <h1 style="margin: 0; font-size: 20px; color: white; letter-spacing: -0.5px;">NisabFlow</h1>
-        <p style="margin: 8px 0 0; font-size: 12px; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 2px;">The private, precise Zakat dashboard.</p>
-      </div>
-      <div style="padding: 32px;">`;
-
-    const footer = `
-        <div style="margin-top: 32px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.06); text-align: center;">
-          <p style="font-size: 10px; color: rgba(255,255,255,0.2);">
-            You're receiving this because you have a NisabFlow account. 
-            <br/>Manage reminders in Settings.
-          </p>
-        </div>
-      </div>
-    </div>`;
+    const name = escapeHtml(typeof data.name === 'string' && data.name ? data.name : '');
+    const greeting = para(`Assalamu alaikum${name ? ` ${name}` : ''},`);
+    const date = escapeHtml(data.anniversaryDate);
+    const dashboard = { label: 'Review my Zakat', href: `${APP_URL}/dashboard` };
 
     if (type === 'receipt') {
-        const donations = (data.donations as Array<{ date: string; amount: number; recipient: string }>) || [];
-        const total = donations.reduce((s, d) => s + d.amount, 0);
-        const rows = donations
-            .map(
-                (d) => `
-          <tr>
-            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; color: rgba(255,255,255,0.5);">${d.date}</td>
-            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; color: rgba(255,255,255,0.5);">${d.recipient}</td>
-            <td style="padding: 8px; border-bottom: 1px solid rgba(255,255,255,0.04); font-size: 13px; color: #10b981; text-align: right;">${formatMoney(d.amount)}</td>
-          </tr>`
-            )
-            .join('');
-
-        return `${base}
-        <h2 style="margin: 0 0 8px; font-size: 18px; color: white;">Assalamu Alaikum ${name},</h2>
-        <p style="color: rgba(255,255,255,0.5); font-size: 14px; line-height: 1.6;">
-          Your Zakat payments have been recorded. May Allah accept your purification.
-        </p>
-        <table style="width: 100%; border-collapse: collapse; margin: 24px 0;">
-          <thead>
-            <tr>
-              <th style="padding: 8px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.25); border-bottom: 1px solid rgba(255,255,255,0.08);">Date</th>
-              <th style="padding: 8px; text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.25); border-bottom: 1px solid rgba(255,255,255,0.08);">Recipient</th>
-              <th style="padding: 8px; text-align: right; font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.25); border-bottom: 1px solid rgba(255,255,255,0.08);">Amount</th>
-            </tr>
-          </thead>
-          <tbody>${rows}</tbody>
-          <tfoot>
-            <tr>
-              <td colspan="2" style="padding: 12px 8px; font-size: 14px; font-weight: 600; color: white;">Total</td>
-              <td style="padding: 12px 8px; font-size: 14px; font-weight: 600; color: #10b981; text-align: right;">${formatMoney(total)}</td>
-            </tr>
-          </tfoot>
-        </table>
-        ${footer}`;
+        return layout(
+            'Your payments are recorded.',
+            greeting +
+                para('Your Zakat payments are saved to your sheet. May Allah accept them from you.') +
+                para('You can see each payment, and what is left to pay, in Zakatfolio.'),
+            { label: 'See my payments', href: `${APP_URL}/dashboard/donations` }
+        );
     }
-
-    // Reminder emails (30day / 7day / dayof)
-    const zakatDue = formatMoney((data.zakatDue as number) || 0);
-    const daysLabel =
-        type === '30day' ? '30 days' : type === '7day' ? '7 days' : 'today';
-    const urgencyColor =
-        type === 'dayof' ? '#f59e0b' : type === '7day' ? '#f97316' : '#10b981';
-
-    return `${base}
-      <h2 style="margin: 0 0 8px; font-size: 18px; color: white;">Assalamu Alaikum ${name},</h2>
-      <p style="color: rgba(255,255,255,0.5); font-size: 14px; line-height: 1.6;">
-        Your Zakat anniversary is <strong style="color: ${urgencyColor};">${daysLabel}</strong> away${data.anniversaryDate ? ` (${data.anniversaryDate})` : ''}.
-      </p>
-      <div style="background: rgba(16,185,129,0.05); border: 1px solid rgba(16,185,129,0.15); border-radius: 8px; padding: 20px; margin: 24px 0; text-align: center;">
-        <p style="margin: 0 0 4px; font-size: 10px; text-transform: uppercase; letter-spacing: 2px; color: rgba(16,185,129,0.5);">Estimated Zakat Due</p>
-        <p style="margin: 0; font-size: 28px; font-weight: 700; color: #10b981;">${zakatDue}</p>
-      </div>
-      <p style="color: rgba(255,255,255,0.3); font-size: 13px; line-height: 1.6;">
-        Review your assets and make any final updates on your <a href="https://nisabflow.app/dashboard" style="color: #10b981;">NisabFlow Dashboard</a>.
-      </p>
-      ${footer}`;
+    if (type === 'dayof') {
+        return layout(
+            'Today is your Zakat date.',
+            greeting + para('Your Zakat year completes today. Your numbers are ready to review, and you can mark payments as paid as you make them.'),
+            dashboard
+        );
+    }
+    const days = type === '30day' ? 30 : 7;
+    return layout(
+        `Your Zakat date is in ${days} days.`,
+        greeting +
+            para(`Your Zakat date${date ? `, ${date},` : ''} is ${days} days away. Your numbers are ready to review.`) +
+            para('Check that your balances are up to date, then see what is due.'),
+        dashboard
+    );
 }
 
 export async function POST(request: Request) {
+    const session = await getServerSession(authOptions);
+    const to = session?.user?.email;
+    if (!session || !to) {
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    if (rateLimited(to.toLowerCase())) {
+        return NextResponse.json({ error: 'Too many emails. Try again later.' }, { status: 429 });
+    }
+
     if (!RESEND_API_KEY) {
         return NextResponse.json(
             { error: 'Resend API key not configured. Add RESEND_API_KEY to .env' },
@@ -125,12 +147,13 @@ export async function POST(request: Request) {
     }
 
     try {
-        const body = await request.json();
-        const { to, type, data } = body;
+        const body = await request.json().catch(() => null);
+        const type = body?.type;
+        const data = body?.data && typeof body.data === 'object' ? body.data : {};
 
-        if (!to || !type || !subjects[type]) {
+        if (typeof type !== 'string' || !Object.hasOwn(subjects, type)) {
             return NextResponse.json(
-                { error: 'Missing required fields: to, type' },
+                { error: 'Missing or invalid field: type' },
                 { status: 400 }
             );
         }
@@ -145,21 +168,19 @@ export async function POST(request: Request) {
                 from: FROM_EMAIL,
                 to: [to],
                 subject: subjects[type],
-                html: buildHtml(type, data || {}),
+                html: buildHtml(type, data),
             }),
         });
 
         if (!res.ok) {
-            const err = await res.text();
-            return NextResponse.json({ error: err }, { status: res.status });
+            console.error('Resend error:', res.status, await res.text());
+            return NextResponse.json({ error: 'Failed to send email' }, { status: 502 });
         }
 
         const result = await res.json();
         return NextResponse.json({ success: true, id: result.id });
     } catch (err: unknown) {
-        return NextResponse.json(
-            { error: err instanceof Error ? err.message : 'Unknown error' },
-            { status: 500 }
-        );
+        console.error('Email route error:', err);
+        return NextResponse.json({ error: 'Failed to send email' }, { status: 500 });
     }
 }
