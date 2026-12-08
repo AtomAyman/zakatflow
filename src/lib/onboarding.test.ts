@@ -8,6 +8,7 @@ import {
     setupRoute,
     stepProblems,
     suggestedAssetTypes,
+    zakatDateIcs,
     type SetupAnswers,
 } from './onboarding';
 import { DEFAULT_SETTINGS, type Settings } from './types';
@@ -62,8 +63,8 @@ describe('setup wizard', () => {
     it('asks for a Hijri date only when the Hijri calendar is used', () => {
         expect(stepProblems('date', { ...answers, hijriMonth: undefined })).toHaveLength(1);
         expect(stepProblems('date', { ...answers, calculationBasis: 'Gregorian', hijriMonth: undefined })).toHaveLength(0);
-        expect(stepProblems('location', { ...answers, baseCurrency: '' })).toHaveLength(1);
-        expect(stepProblems('welcome', answers)).toHaveLength(0);
+        expect(stepProblems('storage', { ...answers, baseCurrency: '' })).toHaveLength(1);
+        expect(stepProblems('done', answers)).toHaveLength(0);
     });
 
     it('sends only new users through the wizard', () => {
@@ -76,5 +77,27 @@ describe('setup wizard', () => {
         expect(suggestedAssetTypes(['money_owed', 'cash'])).toEqual(['Cash', 'Bank', 'Debt_Receivable']);
         expect(currencyForCountry('UK')).toBe('GBP');
         expect(currencyForCountry('Other')).toBe('USD');
+    });
+
+    it('uses 1 Ramadan, or no date, from the date step', () => {
+        expect(applyAnswers(DEFAULT_SETTINGS, { ...answers, dateMode: 'ramadan', hijriMonth: undefined }, '2026-12-02').anniversaryHijri).toBe('9-1');
+        expect(stepProblems('date', { ...answers, dateMode: 'unsure', hijriMonth: undefined })).toHaveLength(0);
+    });
+
+    it('records debts due this year and keeps it on reload', () => {
+        const s = applyAnswers(DEFAULT_SETTINGS, { ...answers, hasDebts: true }, '2026-12-02');
+        expect(s.ownedCategories).toBe('cash,investments,debts');
+        expect(answersFromSettings(s)).toMatchObject({ hasDebts: true, owned: ['cash', 'investments'] });
+    });
+
+    it('leaves setup unfinished when saved for later', () => {
+        expect(applyAnswers(DEFAULT_SETTINGS, answers, undefined).setupCompletedAt).toBeUndefined();
+    });
+
+    it('makes a calendar file for the Zakat date', () => {
+        const ics = zakatDateIcs(new Date(2027, 1, 8), 'https://zakatfolio.com', new Date('2026-12-08T00:00:00Z'));
+        expect(ics).toContain('DTSTART;VALUE=DATE:20270208');
+        expect(ics).toContain('DTEND;VALUE=DATE:20270209');
+        expect(ics).toContain('TRIGGER:-P14D');
     });
 });

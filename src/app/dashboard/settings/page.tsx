@@ -132,7 +132,7 @@ export default function SettingsPage() {
                             >
                                 {m.label ?? m.value}
                             </p>
-                            <p className="text-[10px] text-muted-foreground leading-relaxed">{m.desc}</p>
+                            <p className="field-help">{m.desc}</p>
                         </button>
                     ))}
                 </div>
@@ -151,8 +151,8 @@ export default function SettingsPage() {
                 <div className="grid grid-cols-2 gap-3">
                     {(
                         [
-                            { value: 'Gold', desc: '87.48g of gold (7.5 tolas)' },
-                            { value: 'Silver', desc: '612.36g of silver (52.5 tolas)' },
+                            { value: 'Gold', desc: '87.48 g of gold (7.5 tolas)' },
+                            { value: 'Silver', desc: '612.36 g of silver (52.5 tolas)' },
                         ] as { value: NisabStandard; desc: string }[]
                     ).map((n) => (
                         <button
@@ -169,7 +169,7 @@ export default function SettingsPage() {
                             >
                                 {n.value}
                             </p>
-                            <p className="text-[10px] text-muted-foreground">{n.desc}</p>
+                            <p className="field-help">{n.desc}</p>
                         </button>
                     ))}
                 </div>
@@ -204,7 +204,7 @@ export default function SettingsPage() {
                             >
                                 {c.value}
                             </p>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="field-help">
                                 {c.days} · Rate: {c.rate}
                             </p>
                         </button>
@@ -253,14 +253,14 @@ export default function SettingsPage() {
 
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="block text-xs text-muted-foreground mb-1.5">Hijri Month</label>
+                        <label className="field-label">Hijri Month</label>
                         <select
                             value={annivMonth}
                             onChange={(e) => {
                                 const m = parseInt(e.target.value);
                                 updateSetting('anniversaryHijri', m > 0 ? `${m}-${annivDay}` : undefined);
                             }}
-                            className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
+                            className="field w-full"
                         >
                             <option value={0}>Not set</option>
                             {HIJRI_MONTHS.map((name, idx) => (
@@ -271,7 +271,7 @@ export default function SettingsPage() {
                         </select>
                     </div>
                     <div>
-                        <label className="block text-xs text-muted-foreground mb-1.5">Hijri Day</label>
+                        <label className="field-label">Hijri Day</label>
                         <select
                             value={annivDay}
                             onChange={(e) => {
@@ -281,7 +281,7 @@ export default function SettingsPage() {
                                 }
                             }}
                             disabled={annivMonth === 0}
-                            className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all disabled:opacity-30 disabled:bg-secondary"
+                            className="field w-full"
                         >
                             {Array.from({ length: 30 }, (_, i) => i + 1).map((d) => (
                                 <option key={d} value={d}>{d}</option>
@@ -311,7 +311,7 @@ export default function SettingsPage() {
 
                 {/* Income Level */}
                 <div className="mb-5">
-                    <label className="block text-xs text-muted-foreground mb-2">Annual Income Level (approx.)</label>
+                    <label className="field-label">Annual Income Level (approx.)</label>
                     <div className="flex items-center gap-4">
                         <input
                             type="range"
@@ -342,7 +342,7 @@ export default function SettingsPage() {
                         onChange={(e) =>
                             updateSetting('stateProvince', e.target.value || undefined)
                         }
-                        className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all"
+                        className="field w-full"
                     >
                         <option value="">Not set (federal only)</option>
                         <optgroup label="🇺🇸 United States">
@@ -430,7 +430,7 @@ export default function SettingsPage() {
                         <ShieldCheck size={16} className="text-primary mt-0.5 shrink-0" />
                         <div>
                             <p className="text-sm font-semibold text-foreground mb-0.5">Automatic weekly backup</p>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="field-help">
                                 Once a week we save a full copy of your spreadsheet to your Drive, named
                                 &quot;(automatic backup)&quot;. The previous backup goes to your Drive trash, where it stays
                                 recoverable for 30 days.
@@ -441,7 +441,7 @@ export default function SettingsPage() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-xl bg-background border border-border">
                         <div>
                             <p className="text-sm font-semibold text-foreground mb-0.5">Repair my spreadsheet</p>
-                            <p className="text-[10px] text-muted-foreground">
+                            <p className="field-help">
                                 Restores missing tabs or columns, dropdowns and formatting if something was changed by
                                 accident. Your data is never deleted.
                             </p>

@@ -4,9 +4,10 @@ import { useState } from 'react';
 import { v4 as uuid } from 'uuid';
 import { X } from 'lucide-react';
 import type { InterestEntry } from '@/lib/types';
+import MoneyInput from '@/components/ui/money-input';
 
 const input =
-    'w-full px-3 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-warning focus:border-transparent';
+    'field';
 
 /** Record interest an account paid (from a statement), per month, year or other period. */
 export default function InterestForm({
@@ -60,7 +61,7 @@ export default function InterestForm({
                     </button>
                 </div>
                 <div>
-                    <label className="block text-sm font-medium mb-2">Account</label>
+                    <label className="field-label">Account</label>
                     <select value={accountId} onChange={(e) => {
                         setAccountId(e.target.value);
                         const a = accounts.find((x) => x.id === e.target.value);
@@ -80,11 +81,11 @@ export default function InterestForm({
                 </div>
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="block text-sm font-medium mb-2">Interest ({chosen?.currency ?? currency})</label>
-                        <input type="number" min="0" step="0.01" value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" className={input} />
+                        <label className="field-label">Interest ({chosen?.currency ?? currency})</label>
+                        <MoneyInput currency={currency} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="0.00" />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium mb-2">For the</label>
+                        <label className="field-label">For the</label>
                         <select value={period} onChange={(e) => setPeriod(e.target.value as InterestEntry['period'])} className={input}>
                             <option value="month">Month</option>
                             <option value="year">Year</option>
@@ -93,11 +94,11 @@ export default function InterestForm({
                     </div>
                 </div>
                 <div>
-                    <label className="block text-sm font-medium mb-2">Ending on (statement date)</label>
+                    <label className="field-label">Ending on (statement date)</label>
                     <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} />
                 </div>
                 <div>
-                    <label className="block text-sm font-medium mb-2">Notes (optional)</label>
+                    <label className="field-label">Notes (optional)</label>
                     <input value={notes} onChange={(e) => setNotes(e.target.value)} className={input} />
                 </div>
                 <div className="flex gap-3">

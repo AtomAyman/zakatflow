@@ -13,21 +13,22 @@ export default function SyncStatus() {
 
     const saving = syncStatus === 'saving' || (syncStatus === 'idle' && pendingChanges > 0);
 
-    let icon = <CheckCircle2 size={14} className="text-primary" />;
-    let label = `Saved to ${file.providerName}`;
+    let icon = <CheckCircle2 size={14} strokeWidth={2} className="text-success" />;
+    // Brand wording (§9): where the file lives, not the app that opens it.
+    let label = file.providerName === 'Google Sheets' ? 'Saved to your Google Drive' : `Saved to ${file.providerName}`;
     if (saving) {
         icon = <Loader2 size={14} className="animate-spin text-muted-foreground" />;
         label = 'Saving…';
     } else if (syncStatus === 'error') {
         icon = <AlertTriangle size={14} className="text-destructive" />;
-        label = 'Not saved — see above';
+        label = 'Not saved yet. See above.';
     } else if (syncStatus === 'reauth') {
         icon = <KeyRound size={14} className="text-warning" />;
         label = 'Reconnect needed';
     }
 
     return (
-        <div className="mx-4 mb-3 flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-muted-foreground" aria-live="polite">
+        <div className="mx-3 mb-2 flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs text-muted-foreground" aria-live="polite">
             <span className="flex items-center gap-2 min-w-0">
                 {icon}
                 <span className="truncate">{label}</span>

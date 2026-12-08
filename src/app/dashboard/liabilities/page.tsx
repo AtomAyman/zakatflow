@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { describeLock, effectiveRates, itemToBase } from '@/lib/zakat-data/currency';
 import { useZakatStore } from '@/lib/store';
+import Switch from '@/components/ui/switch';
 import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
 import { ownershipFraction, resolveRules } from '@/lib/zakat-engine';
 import {
@@ -23,6 +24,7 @@ import {
 import { type Liability, type LiabilityType, CURRENCIES } from '@/lib/types';
 import { v4 as uuid } from 'uuid';
 import YearSelector from '@/components/YearSelector';
+import MoneyInput from '@/components/ui/money-input';
 
 // ─── Tab & Type Groupings ─────────────────────────────────
 
@@ -411,15 +413,15 @@ export default function LiabilitiesPage() {
                         <div className="space-y-5">
                             {/* Type — only show types for current tab */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Type</label>
+                                <label className="field-label">Type</label>
                                 <div className="grid grid-cols-2 gap-2">
                                     {activeTabConfig.types.map((t) => (
                                         <button
                                             key={t}
                                             type="button"
                                             onClick={() => setNewType(t)}
-                                            className={`px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border ${newType === t
-                                                ? 'bg-primary/10 text-primary border-primary/30'
+                                            className={`h-10 px-3 rounded-[10px] text-sm font-medium transition-colors border ${newType === t
+                                                ? 'bg-primary-soft text-primary border-primary/30'
                                                 : 'bg-background text-muted-foreground border-border hover:bg-secondary/50'
                                                 }`}
                                         >
@@ -431,20 +433,20 @@ export default function LiabilitiesPage() {
 
                             {/* Name */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Name</label>
+                                <label className="field-label">Name</label>
                                 <input
                                     type="text"
                                     value={newName}
                                     onChange={(e) => setNewName(e.target.value)}
                                     placeholder={typeLabels[newType]}
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    className="field w-full"
                                 />
                             </div>
 
                             {/* Currency & Amounts Row */}
                             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                                 <div className="sm:col-span-2">
-                                    <label className="block text-sm font-medium text-foreground mb-2">Currency</label>
+                                    <label className="field-label">Currency</label>
                                     <div className="flex flex-wrap gap-2">
                                         {CURRENCIES.map((cur) => (
                                             <button
@@ -468,50 +470,26 @@ export default function LiabilitiesPage() {
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-foreground mb-2">Total Amount</label>
-                                    <input
-                                        type="number"
-                                        value={newTotal}
-                                        onChange={(e) => setNewTotal(e.target.value)}
-                                        placeholder="0"
-                                        className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
-                                    />
+                                    <label className="field-label">Total owed</label>
+                                    <MoneyInput currency={newCurrency} value={newTotal} onChange={(e) => setNewTotal(e.target.value)} placeholder="0" />
                                 </div>
 
                                 <div>
-                                    <label className="block text-sm font-medium text-foreground mb-2">Monthly Payment</label>
-                                    <input
-                                        type="number"
-                                        value={newMonthly}
-                                        onChange={(e) => setNewMonthly(e.target.value)}
-                                        placeholder="0"
-                                        className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
-                                    />
+                                    <label className="field-label">Monthly payment</label>
+                                    <MoneyInput currency={newCurrency} value={newMonthly} onChange={(e) => setNewMonthly(e.target.value)} placeholder="0" />
                                 </div>
                             </div>
 
                             {/* Ownership: only me / joint */}
                             <JointOwnershipFields value={joint} onChange={setJoint} kind="liability" />
 
-                            {/* Immediate toggle */}
-                            <div className="flex items-center gap-3 p-4 rounded-lg border border-border bg-secondary/30 mt-2">
-                                <button
-                                    type="button"
-                                    onClick={() => setNewIsImmediate(!newIsImmediate)}
-                                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${newIsImmediate ? 'bg-primary' : 'bg-muted'}`}
-                                >
-                                    <span
-                                        className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${newIsImmediate ? 'translate-x-5' : 'translate-x-0'}`}
-                                    />
-                                </button>
-                                <div className="space-y-0.5">
-                                    <label className="text-sm font-medium text-foreground">
-                                        Immediate/Short-term Debt
-                                    </label>
-                                    <p className="text-xs text-muted-foreground">
-                                        Deduct entire amount from zakatable wealth
-                                    </p>
+                            {/* Due this year: deducted in full */}
+                            <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-secondary/30">
+                                <div>
+                                    <p className="text-sm font-medium text-foreground">Due this year</p>
+                                    <p className="field-help">Deduct the whole amount, where your madhab allows it</p>
                                 </div>
+                                <Switch checked={newIsImmediate} onChange={setNewIsImmediate} label="Due this year" />
                             </div>
 
                             <button

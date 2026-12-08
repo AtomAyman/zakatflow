@@ -5,6 +5,7 @@ import { Plus, Trash2, X } from 'lucide-react';
 import { useZakatStore } from '@/lib/store';
 import { allocationProblems } from '@/lib/donations';
 import type { DonationCategory } from '@/lib/types';
+import MoneyInput from '@/components/ui/money-input';
 
 export interface PaymentDefaults {
     category?: DonationCategory;
@@ -21,7 +22,7 @@ const CATEGORIES: { value: DonationCategory; label: string; active: string }[] =
 ];
 
 const input =
-    'w-full px-3 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-destructive focus:border-transparent';
+    'field';
 
 /**
  * Record one payment, split across one or more recipients. Each recipient is
@@ -75,7 +76,7 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">What is it for?</label>
+                    <label className="field-label">What is it for?</label>
                     <div className="grid grid-cols-4 gap-2">
                         {CATEGORIES.map((c) => (
                             <button
@@ -97,17 +98,17 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
 
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">Date</label>
+                        <label className="field-label">Date</label>
                         <input type="date" value={date} onChange={(e) => setDate(e.target.value)} className={input} />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">Counts toward</label>
+                        <label className="field-label">Counts toward</label>
                         <input value={`Zakat year ${selectedYear}`} readOnly className={`${input} text-muted-foreground`} />
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">
+                    <label className="field-label">
                         Where is it going? ({settings.baseCurrency})
                     </label>
                     <div className="space-y-2">
@@ -117,16 +118,15 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                                     value={r.recipient}
                                     onChange={(e) => update(i, { recipient: e.target.value })}
                                     placeholder="e.g. Local masjid, food bank"
-                                    className={`${input} flex-1`}
+                                    className={`${input} flex-1 min-w-0`}
                                 />
-                                <input
-                                    type="number"
-                                    min="0"
-                                    step="0.01"
+                                <MoneyInput
+                                    currency={settings.baseCurrency}
                                     value={r.amount}
                                     onChange={(e) => update(i, { amount: e.target.value })}
                                     placeholder="0.00"
-                                    className={`${input} w-32`}
+                                    aria-label="Amount"
+                                    className="w-36 shrink-0"
                                 />
                                 {rows.length > 1 && (
                                     <button
@@ -145,7 +145,7 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                         <button
                             type="button"
                             onClick={() => setRows((rs) => [...rs, { recipient: '', amount: '' }])}
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-destructive hover:text-destructive"
+                            className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:text-primary-hover"
                         >
                             <Plus size={14} /> Add another recipient
                         </button>
@@ -156,7 +156,7 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">Notes (optional)</label>
+                    <label className="field-label">Notes (optional)</label>
                     <textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={2} className={`${input} resize-none`} />
                 </div>
 

@@ -107,11 +107,11 @@ export default function YearSelector({ showCopyPrompt = true }: YearSelectorProp
                         </p>
 
                         <div className="mb-4">
-                            <label className="block text-xs text-muted-foreground mb-2 font-medium">Copy from</label>
+                            <label className="field-label">Copy from</label>
                             <select
                                 value={copyFromYear}
                                 onChange={(e) => setCopyFromYear(e.target.value)}
-                                className="w-full px-3 py-2 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all font-medium"
+                                className="field w-full"
                             >
                                 {yearsWithData.map((yr) => (
                                     <option key={yr} value={yr}>{yr}</option>

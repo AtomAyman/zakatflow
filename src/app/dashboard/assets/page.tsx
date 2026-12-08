@@ -40,6 +40,7 @@ import {
 import { calculateRetirementNetAccessible } from '@/lib/tax-data';
 import { v4 as uuid } from 'uuid';
 import YearSelector from '@/components/YearSelector';
+import MoneyInput from '@/components/ui/money-input';
 
 // ─── Tab & Type Groupings ─────────────────────────────────
 
@@ -610,7 +611,7 @@ export default function AssetsPage() {
                         <div className="space-y-5">
                             {/* Type — only show types for current tab */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Type</label>
+                                <label className="field-label">Type</label>
                                 <div className="grid grid-cols-3 gap-2">
                                     {activeTabConfig.types.map((t) => (
                                         <button
@@ -630,13 +631,13 @@ export default function AssetsPage() {
 
                             {/* Name */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Name</label>
+                                <label className="field-label">Name</label>
                                 <input
                                     type="text"
                                     value={newName}
                                     onChange={(e) => setNewName(e.target.value)}
                                     placeholder={typeLabels[newType]}
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    className="field w-full"
                                 />
                             </div>
 
@@ -657,7 +658,7 @@ export default function AssetsPage() {
                                     {isETF ? (
                                         <>
                                             <div>
-                                                <label className="block text-xs text-muted-foreground mb-2">Currency</label>
+                                                <label className="field-label">Currency</label>
                                                 <div className="grid grid-cols-4 gap-2">
                                                     {CURRENCIES.map((cur) => (
                                                         <button key={cur} type="button" onClick={() => setNewCurrency(cur)}
@@ -669,16 +670,14 @@ export default function AssetsPage() {
                                                 </div>
                                             </div>
                                             <div>
-                                                <label className="block text-xs text-muted-foreground mb-2">ETF Value ({newCurrency})</label>
-                                                <input type="number" value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="0"
-                                                    className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
-                                                />
+                                                <label className="field-label">ETF Value ({newCurrency})</label>
+                                                <MoneyInput currency={newCurrency} value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="0" />
                                             </div>
                                         </>
                                     ) : (
                                         <>
                                             <div>
-                                                <label className="block text-xs text-muted-foreground mb-2">Weight Unit</label>
+                                                <label className="field-label">Weight Unit</label>
                                                 <div className="grid grid-cols-3 gap-2">
                                                     {WEIGHT_UNITS.map((u) => (
                                                         <button key={u.value} type="button" onClick={() => setWeightUnit(u.value)}
@@ -690,21 +689,21 @@ export default function AssetsPage() {
                                                 </div>
                                             </div>
                                             <div>
-                                                <label className="block text-xs text-muted-foreground mb-2">
+                                                <label className="field-label">
                                                     Weight ({WEIGHT_UNITS.find((u) => u.value === weightUnit)?.label || weightUnit})
                                                 </label>
                                                 <input type="number" value={weightInput} onChange={(e) => setWeightInput(e.target.value)} placeholder="0"
-                                                    className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-warning/40 transition-all"
+                                                    className="field w-full"
                                                 />
                                                 {weightInput && (
-                                                    <p className="text-[10px] text-muted-foreground mt-1 font-medium">
+                                                    <p className="field-help">
                                                         = {(Number(weightInput) * (WEIGHT_UNITS.find((u) => u.value === weightUnit)?.toGrams ?? 1)).toFixed(2)} grams
                                                     </p>
                                                 )}
                                             </div>
                                             {newType === 'Gold' && (
                                                 <div>
-                                                    <label className="block text-xs text-muted-foreground mb-2">Purity</label>
+                                                    <label className="field-label">Purity</label>
                                                     <div className="grid grid-cols-5 gap-2">
                                                         {GOLD_PURITIES.map((p) => (
                                                             <button key={p.value} type="button" onClick={() => setGoldPurity(p.value)}
@@ -725,7 +724,7 @@ export default function AssetsPage() {
                                                     <p className="text-2xl font-bold text-foreground">
                                                         ${computedValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}
                                                     </p>
-                                                    <p className="text-[10px] text-muted-foreground mt-1">
+                                                    <p className="field-help">
                                                         {newType === 'Gold' ? `Gold $${prices.goldPerGram.toFixed(2)}/g` : `Silver $${prices.silverPerGram.toFixed(2)}/g`}
                                                         {newType === 'Gold' && goldPurity < 24 && ` · ${goldPurity}K (${((goldPurity / 24) * 100).toFixed(0)}% pure)`}
                                                     </p>
@@ -753,7 +752,7 @@ export default function AssetsPage() {
                             {(!['Gold', 'Silver'].includes(newType) || (['Gold', 'Silver'].includes(newType) && isETF)) && (
                                 <>
                                     <div>
-                                        <label className="block text-xs text-muted-foreground mb-2 font-medium">Currency</label>
+                                        <label className="field-label">Currency</label>
                                         <div className="grid grid-cols-4 gap-2">
                                             {CURRENCIES.map((cur) => (
                                                 <button key={cur} type="button" onClick={() => setNewCurrency(cur)}
@@ -770,10 +769,8 @@ export default function AssetsPage() {
                                         )}
                                     </div>
                                     <div>
-                                        <label className="block text-xs text-muted-foreground mb-2 font-medium">Value ({newCurrency})</label>
-                                        <input type="number" value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="0"
-                                            className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
-                                        />
+                                        <label className="field-label">Value ({newCurrency})</label>
+                                        <MoneyInput currency={newCurrency} value={newValue} onChange={(e) => setNewValue(e.target.value)} placeholder="0" />
                                     </div>
                                 </>
                             )}
@@ -781,7 +778,7 @@ export default function AssetsPage() {
                             {/* Stock-specific — Zoya methodology */}
                             {newType === 'Stock' && (
                                 <div className="space-y-4">
-                                    <label className="block text-xs text-muted-foreground font-medium">Holding Type</label>
+                                    <label className="field-label">Holding Type</label>
                                     <div className="grid grid-cols-2 gap-2">
                                         <button type="button" onClick={() => { setStockHoldingType('Short_Term'); setZakatMethod('Market'); }}
                                             className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${stockHoldingType === 'Short_Term'
@@ -803,7 +800,7 @@ export default function AssetsPage() {
 
                                     {stockHoldingType === 'Long_Term' && (
                                         <>
-                                            <label className="block text-xs text-muted-foreground mt-2 font-medium">Zakat Calculation Method</label>
+                                            <label className="field-label">Zakat Calculation Method</label>
                                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                                                 {([
                                                     { val: 'Filings' as ZakatMethod, label: 'From filings', desc: 'Exact, from the company’s balance sheet' },
@@ -856,12 +853,12 @@ export default function AssetsPage() {
                                             )}
                                             {zakatMethod === 'Manual' && (
                                                 <div>
-                                                    <label className="block text-xs text-muted-foreground mb-2 font-medium">Zakatable Current Assets %</label>
+                                                    <label className="field-label">Zakatable Current Assets %</label>
                                                     <input type="number" value={zakatableAssetPercent}
                                                         onChange={(e) => setZakatableAssetPercent(e.target.value)} placeholder="40"
-                                                        className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-chart-5/40 transition-all"
+                                                        className="field w-full"
                                                     />
-                                                    <p className="text-[10px] text-muted-foreground mt-1 font-medium">
+                                                    <p className="field-help">
                                                         Current Assets × (Shares Owned / Outstanding) × 2.5%
                                                     </p>
                                                 </div>
@@ -884,7 +881,7 @@ export default function AssetsPage() {
                             {/* Retirement-specific */}
                             {newType === 'Retirement' && (
                                 <div className="space-y-4">
-                                    <label className="block text-xs text-muted-foreground font-medium">Retirement Type</label>
+                                    <label className="field-label">Retirement Type</label>
                                     <div className="grid grid-cols-2 gap-2">
                                         <button type="button" onClick={() => setRetirementType('Mandatory')}
                                             className={`px-3 py-2 rounded-xl text-xs font-semibold transition-all ${retirementType === 'Mandatory'
@@ -905,7 +902,7 @@ export default function AssetsPage() {
                                     {retirementType === 'Voluntary' && (
                                         <>
                                             {/* Account Type */}
-                                            <label className="block text-xs text-muted-foreground font-medium mt-2">Account Type</label>
+                                            <label className="field-label">Account Type</label>
                                             <div className="grid grid-cols-2 gap-2">
                                                 {([
                                                     { val: 'Taxable_401k' as RetirementAccountType, label: '401(k) / IRA', tag: 'Taxable' },
@@ -971,9 +968,9 @@ export default function AssetsPage() {
                                             )}
 
                                             <div className="mt-4">
-                                                <label className="block text-xs text-muted-foreground mb-2 font-medium">Zakatable Assets %</label>
+                                                <label className="field-label">Zakatable Assets %</label>
                                                 <input type="number" value={zakatableAssetPercent} onChange={(e) => setZakatableAssetPercent(e.target.value)} placeholder="40"
-                                                    className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-chart-3/40 transition-all"
+                                                    className="field w-full"
                                                 />
                                             </div>
                                         </>
@@ -984,7 +981,7 @@ export default function AssetsPage() {
                             {/* Crypto intent */}
                             {newType === 'Crypto' && (
                                 <div className="space-y-3">
-                                    <label className="block text-xs text-muted-foreground font-medium">Intent</label>
+                                    <label className="field-label">Intent</label>
                                     <div className="grid grid-cols-3 gap-2">
                                         {(['Currency', 'Resale', 'Platform_Token'] as CryptoIntent[]).map((i) => (
                                             <button key={i} type="button" onClick={() => setCryptoIntent(i)}
@@ -1005,7 +1002,7 @@ export default function AssetsPage() {
                             {/* Debt receivable strength */}
                             {newType === 'Debt_Receivable' && (
                                 <div className="space-y-3">
-                                    <label className="block text-xs text-muted-foreground font-medium">Debt Strength</label>
+                                    <label className="field-label">Debt Strength</label>
                                     <div className="grid grid-cols-3 gap-2">
                                         {(['Strong', 'Intermediate', 'Weak'] as const).map((s) => (
                                             <button key={s} type="button" onClick={() => setDebtStrength(s)}
@@ -1015,7 +1012,7 @@ export default function AssetsPage() {
                                             >{s}</button>
                                         ))}
                                     </div>
-                                    <p className="text-[10px] text-muted-foreground">
+                                    <p className="field-help">
                                         {debtStrength === 'Strong' && 'Debt for merchandise or loaned cash — zakatable immediately.'}
                                         {debtStrength === 'Intermediate' && 'Debt for non-trade goods — zakatable only after received.'}
                                         {debtStrength === 'Weak' && 'Inheritance, mahr, wages not yet received — zakatable only after received.'}
@@ -1037,7 +1034,7 @@ export default function AssetsPage() {
                                             type="checkbox"
                                             checked={earnsInterest}
                                             onChange={(e) => setEarnsInterest(e.target.checked)}
-                                            className="h-5 w-5 accent-warning"
+                                            className="h-5 w-5 accent-primary"
                                         />
                                     </label>
                                     {earnsInterest && (
@@ -1050,19 +1047,19 @@ export default function AssetsPage() {
                                                     value={interestAmount}
                                                     onChange={(e) => setInterestAmount(e.target.value)}
                                                     placeholder={`Amount (${newCurrency})`}
-                                                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-warning/40"
+                                                    className="field w-full"
                                                 />
                                                 <select
                                                     value={interestPeriod}
                                                     onChange={(e) => setInterestPeriod(e.target.value as InterestEntry['period'])}
-                                                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-input text-foreground text-sm"
+                                                    className="field w-full"
                                                 >
                                                     <option value="month">this month</option>
                                                     <option value="year">this year</option>
                                                     <option value="other">other period</option>
                                                 </select>
                                             </div>
-                                            <p className="text-[11px] text-muted-foreground">
+                                            <p className="field-help">
                                                 {interestRecorded > 0
                                                     ? `Already recorded for this account: ${interestRecorded.toFixed(2)} ${newCurrency}. Anything you enter here is added. `
                                                     : 'Optional: enter it now, or add statements later. '}
@@ -1079,7 +1076,7 @@ export default function AssetsPage() {
                                     <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-secondary/30">
                                         <div>
                                             <p className="text-sm font-medium text-foreground">Planning to sell it?</p>
-                                            <p className="text-[11px] text-muted-foreground">Bought or now held to sell, not to live in or rent out.</p>
+                                            <p className="field-help">Bought or now held to sell, not to live in or rent out.</p>
                                         </div>
                                         <button type="button" role="switch" aria-checked={isForSale} aria-label="Planning to sell it"
                                             onClick={() => setIsForSale(!isForSale)}
@@ -1087,7 +1084,7 @@ export default function AssetsPage() {
                                             <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${isForSale ? 'translate-x-5' : 'translate-x-0'}`} />
                                         </button>
                                     </div>
-                                    <p className="text-[11px] text-muted-foreground">
+                                    <p className="field-help">
                                         {isForSale
                                             ? 'Zakat is due on its full market value.'
                                             : 'No Zakat on your home or a rental property itself. Rent you’ve saved is already counted in your cash and bank balances.'}
@@ -1101,9 +1098,9 @@ export default function AssetsPage() {
                             {/* Valuation % */}
                             {!isGoldSilver && newType !== 'Retirement' && newType !== 'Crypto' && newType !== 'Debt_Receivable' && newType !== 'Real_Estate' && (
                                 <div className="mt-4">
-                                    <label className="block text-xs text-muted-foreground font-medium mb-2">Zakatable % (default 100%)</label>
+                                    <label className="field-label">Zakatable % (default 100%)</label>
                                     <input type="number" value={newValuation} onChange={(e) => setNewValuation(e.target.value)} placeholder="100"
-                                        className="w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all"
+                                        className="field w-full"
                                     />
                                 </div>
                             )}

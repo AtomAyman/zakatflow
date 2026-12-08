@@ -83,7 +83,7 @@ export default function HoldingLookup({
                     }}
                     placeholder="Ticker, e.g. AAPL or VOO"
                     aria-label="Ticker symbol"
-                    className="flex-1 min-w-0 px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground uppercase placeholder:normal-case outline-none focus:ring-2 focus:ring-ring/40"
+                    className="field flex-1 min-w-0 uppercase"
                 />
                 <button
                     type="button"
@@ -163,7 +163,7 @@ export default function HoldingLookup({
                                 step="0.01"
                                 value={manual}
                                 onChange={(e) => setManual(e.target.value)}
-                                className="w-24 px-3 py-2 rounded-lg bg-background border border-border text-sm text-foreground outline-none focus:ring-2 focus:ring-ring/40"
+                                className="field w-24"
                             />
                             <span className="text-sm text-muted-foreground">%</span>
                         </div>

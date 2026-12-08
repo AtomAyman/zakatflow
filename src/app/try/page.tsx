@@ -91,7 +91,7 @@ export default function TryPage() {
                                 <select
                                     value={currency}
                                     onChange={(e) => setCurrency(e.target.value)}
-                                    className="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-foreground text-sm"
+                                    className="field w-full"
                                 >
                                     {CURRENCIES.map((c) => (
                                         <option key={c}>{c}</option>
@@ -134,7 +134,7 @@ export default function TryPage() {
                                         placeholder="0"
                                         value={values[f.key] ?? ''}
                                         onChange={(e) => setValues((v) => ({ ...v, [f.key]: e.target.value }))}
-                                        className="sm:w-40 px-3 py-2 rounded-lg bg-background border border-border text-right tabular-nums text-foreground outline-none focus:ring-2 focus:ring-ring/40"
+                                        className="field sm:w-40 text-right tabular-nums"
                                     />
                                 </label>
                             ))}

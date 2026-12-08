@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import {
     LayoutDashboard,
+    Wallet,
     Settings,
     History,
     HandCoins,
@@ -58,6 +59,14 @@ const toolItems: Item[] = [
     { href: '/dashboard/import', label: 'Import', icon: Upload },
 ];
 
+/** Phone tab bar (brand §12): Overview · Assets · Payments · History · More. */
+const tabItems: Item[] = [
+    mainItems[0],
+    { href: '/dashboard/assets', label: 'Assets', icon: Wallet, also: ['/dashboard/liabilities'] },
+    mainItems[2],
+    mainItems[3],
+];
+
 // Companion apps (Wasiyyah, V2) appear just above Settings when their flag is on.
 const bottomItems: Item[] = withModuleNavItems([{ href: '/dashboard/settings', label: 'Settings', icon: Settings }]);
 
@@ -79,11 +88,11 @@ function NavLink({ item, pathname, onClick }: { item: Item; pathname: string | n
             onClick={onClick}
             aria-current={active ? 'page' : undefined}
             className={cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
-                active ? 'bg-primary/10 text-primary' : 'text-muted-foreground hover:bg-secondary hover:text-foreground'
+                'flex h-10 items-center gap-3 px-3 rounded-[10px] text-sm font-medium transition-colors duration-[var(--duration-fast)]',
+                active ? 'bg-sidebar-accent text-sidebar-accent-foreground font-semibold' : 'text-muted-foreground hover:bg-accent hover:text-foreground'
             )}
         >
-            <Icon size={18} className={active ? 'text-primary' : 'text-muted-foreground/70'} />
+            <Icon size={18} strokeWidth={1.75} className={active ? 'text-primary' : 'text-muted-foreground'} />
             {item.label}
         </Link>
     );
@@ -101,10 +110,10 @@ export default function Sidebar() {
 
     const panel = (
         <div className="flex flex-col h-full">
-            <div className="px-6 py-6 border-b border-border/50">
+            <div className="px-5 py-5 border-b border-sidebar-border">
                 <div className="flex items-center justify-between gap-2">
                     <Link href="/dashboard" className="min-w-0" aria-label={`${BRAND.name} home`}>
-                        <Logo size={30} variant="lockup" />
+                        <Logo size={26} variant="lockup" />
                     </Link>
                     {mounted && (
                         <button
@@ -120,7 +129,7 @@ export default function Sidebar() {
 
             <PersonSwitcher />
 
-            <nav className="flex-1 px-4 py-6 overflow-y-auto" aria-label="Main menu">
+            <nav className="flex-1 px-3 py-5 overflow-y-auto" aria-label="Main menu">
                 <div className="space-y-1">
                     {mainItems.map((item) => (
                         <NavLink key={item.href} item={item} pathname={pathname} onClick={close} />
@@ -143,7 +152,7 @@ export default function Sidebar() {
 
             <SyncStatus />
 
-            <div className="p-4 mx-4 mb-4 rounded-xl bg-secondary/50 border border-border">
+            <div className="p-3 mx-3 mb-3 rounded-xl bg-muted/60 border border-border">
                 <div className="flex items-center gap-3">
                     {session?.user?.image ? (
                         // eslint-disable-next-line @next/next/no-img-element
@@ -176,7 +185,7 @@ export default function Sidebar() {
     return (
         <>
             {/* Desktop: fixed side panel */}
-            <aside className="hidden lg:block fixed left-0 top-0 h-full w-72 bg-card border-r border-border z-40">
+            <aside className="hidden lg:block fixed left-0 top-0 h-full w-60 bg-sidebar border-r border-sidebar-border z-40">
                 {panel}
             </aside>
 
@@ -184,7 +193,7 @@ export default function Sidebar() {
             {moreOpen && (
                 <div className="lg:hidden fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu">
                     <div className="absolute inset-0 bg-background/80 backdrop-blur-sm" onClick={close} />
-                    <aside className="absolute left-0 top-0 h-full w-[85%] max-w-80 bg-card border-r border-border shadow-overlay">
+                    <aside className="absolute left-0 top-0 h-full w-[85%] max-w-80 bg-sidebar border-r border-border shadow-overlay">
                         <button
                             onClick={close}
                             className="absolute top-4 right-4 z-10 p-2 rounded-lg text-muted-foreground hover:bg-secondary"
@@ -203,7 +212,7 @@ export default function Sidebar() {
                 className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur pb-[env(safe-area-inset-bottom)]"
             >
                 <div className="grid grid-cols-5">
-                    {mainItems.map((item) => {
+                    {tabItems.map((item) => {
                         const active = isActive(pathname, item);
                         const Icon = item.icon;
                         return (
@@ -212,20 +221,25 @@ export default function Sidebar() {
                                 href={item.href}
                                 aria-current={active ? 'page' : undefined}
                                 className={cn(
-                                    'flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium',
+                                    'flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold transition-colors duration-[var(--duration-fast)]',
                                     active ? 'text-primary' : 'text-muted-foreground'
                                 )}
                             >
-                                <Icon size={20} />
+                                <Icon size={20} strokeWidth={1.75} />
                                 <span className="truncate max-w-full px-1">{item.short ?? item.label}</span>
                             </Link>
                         );
                     })}
                     <button
                         onClick={() => setMoreOpen(true)}
-                        className="flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground"
+                        aria-haspopup="dialog"
+                        aria-expanded={moreOpen}
+                        className={cn(
+                            'flex min-h-14 flex-col items-center justify-center gap-1 py-2 text-[11px] font-semibold',
+                            !tabItems.some((t) => isActive(pathname, t)) ? 'text-primary' : 'text-muted-foreground'
+                        )}
                     >
-                        <MoreHorizontal size={20} />
+                        <MoreHorizontal size={20} strokeWidth={1.75} />
                         More
                     </button>
                 </div>

@@ -6,11 +6,12 @@ import { v4 as uuid } from 'uuid';
 import { useZakatStore } from '@/lib/store';
 import { FREQUENCY_LABELS, addMonths, paymentsUntil, planSchedule } from '@/lib/donations';
 import type { DonationPlan, PlanFrequency } from '@/lib/types';
+import MoneyInput from '@/components/ui/money-input';
 
 const FREQUENCIES: PlanFrequency[] = ['once', 'weekly', 'biweekly', 'semimonthly', 'monthly', 'quarterly'];
 
 const input =
-    'w-full px-3 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-destructive focus:border-transparent';
+    'field';
 
 /**
  * Payment-plan calculator: pick the total, how often and either an end date or
@@ -87,7 +88,7 @@ export default function PlanForm({
 
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">For</label>
+                        <label className="field-label">For</label>
                         <select value={category} onChange={(e) => setCategory(e.target.value as DonationPlan['category'])} className={input}>
                             <option value="Zakat">Zakat {selectedYear}</option>
                             <option value="Sadaqah">Sadaqah</option>
@@ -95,20 +96,20 @@ export default function PlanForm({
                         </select>
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">Total ({settings.baseCurrency})</label>
-                        <input type="number" min="0" step="0.01" value={total} onChange={(e) => setTotal(e.target.value)} className={input} />
+                        <label className="field-label">Total ({settings.baseCurrency})</label>
+                        <MoneyInput currency={settings.baseCurrency} value={total} onChange={(e) => setTotal(e.target.value)} />
                     </div>
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">How often?</label>
+                    <label className="field-label">How often?</label>
                     <div className="grid grid-cols-3 gap-2">
                         {FREQUENCIES.map((f) => (
                             <button
                                 key={f}
                                 type="button"
                                 onClick={() => setFrequency(f)}
-                                className={`px-2 py-2 rounded-lg text-sm font-medium border transition-all ${frequency === f ? 'bg-destructive/10 text-destructive border-destructive/30' : 'bg-secondary text-muted-foreground border-border hover:bg-secondary/80'}`}
+                                className={`px-2 py-2 rounded-lg text-sm font-medium border transition-all ${frequency === f ? 'bg-primary-soft text-primary border-primary/30' : 'bg-secondary text-muted-foreground border-border hover:bg-secondary/80'}`}
                             >
                                 {FREQUENCY_LABELS[f]}
                             </button>
@@ -118,7 +119,7 @@ export default function PlanForm({
 
                 <div className="grid grid-cols-2 gap-3">
                     <div>
-                        <label className="block text-sm font-medium text-foreground mb-2">{frequency === 'once' ? 'Pay on' : 'First payment'}</label>
+                        <label className="field-label">{frequency === 'once' ? 'Pay on' : 'First payment'}</label>
                         <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className={input} />
                     </div>
                     {frequency !== 'once' && (
@@ -180,7 +181,7 @@ export default function PlanForm({
                 )}
 
                 <div>
-                    <label className="block text-sm font-medium text-foreground mb-2">Notes (optional)</label>
+                    <label className="field-label">Notes (optional)</label>
                     <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="e.g. Monthly to our masjid" className={input} />
                 </div>
 

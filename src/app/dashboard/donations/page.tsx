@@ -201,7 +201,7 @@ export default function DonationsPage() {
                 {payments.length > 0 && <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Payments</h2>}
                 {payments.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                        <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-destructive/10 flex items-center justify-center">
+                        <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-muted flex items-center justify-center">
                             <Heart size={28} strokeWidth={1.75} className="text-muted-foreground" />
                         </div>
                         <p className="text-lg font-semibold text-foreground mb-2">No payments recorded yet</p>

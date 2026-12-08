@@ -219,7 +219,7 @@ export default function ImportPage() {
                         <label className="text-xs text-muted-foreground">
                             What it holds
                             <select
-                                className="block mt-1 rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground"
+                                className="field field-sm block mt-1"
                                 value={status.kind}
                                 disabled={status.kind === 'screenshot'}
                                 onChange={(e) => fileText.current && readCsv(fileText.current, status.source, e.target.value as ImportKind)}
@@ -231,7 +231,7 @@ export default function ImportPage() {
                         {status.kind !== 'zakat_years' && (
                             <label className="text-xs text-muted-foreground">
                                 Add to Zakat year
-                                <select className="block mt-1 rounded-md border border-border bg-background px-2 py-1.5 text-sm text-foreground"
+                                <select className="field field-sm block mt-1"
                                     value={zakatYear} onChange={(e) => setZakatYear(e.target.value)}>
                                     {years.map((y) => <option key={y} value={y}>{y}</option>)}
                                 </select>
@@ -265,7 +265,7 @@ export default function ImportPage() {
                                             <input type="checkbox" checked={d.include} onChange={(e) => update(d.key, { include: e.target.checked })} />
                                         </td>
                                         <td className="p-3">
-                                            <input className="w-full bg-transparent text-foreground" value={d.label}
+                                            <input className="field w-full" value={d.label}
                                                 onChange={(e) => update(d.key, { label: e.target.value })} />
                                             {d.duplicateOf && <span className="text-[10px] text-muted-foreground">Already in your Sheet</span>}
                                         </td>
@@ -292,7 +292,7 @@ export default function ImportPage() {
                                                 <span className="text-foreground">{(d.zakatPaid ?? d.zakatDue ?? 0).toLocaleString()}</span>
                                             ) : (
                                                 <span className="inline-flex items-center gap-1">
-                                                    <input type="number" step="0.01" className="w-28 text-right rounded-md border border-border bg-background px-2 py-1 text-foreground"
+                                                    <input type="number" step="0.01" className="field field-sm w-28 text-right"
                                                         value={d.value} onChange={(e) => update(d.key, { value: Number(e.target.value) })} />
                                                     <span className="text-xs text-muted-foreground">{d.currency}</span>
                                                 </span>

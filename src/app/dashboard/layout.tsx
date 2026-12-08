@@ -8,7 +8,7 @@ import Logo from '@/components/Logo';
 import SyncBanner from '@/components/SyncBanner';
 import SetupPrompt from '@/components/flow/SetupPrompt';
 import { useZakatStore } from '@/lib/store';
-import { setupRoute } from '@/lib/onboarding';
+import { SETUP_DEFERRED_KEY, setupRoute } from '@/lib/onboarding';
 
 export default function DashboardLayout({
     children,
@@ -34,7 +34,13 @@ export default function DashboardLayout({
     const onSetup = pathname === '/dashboard/setup';
 
     useEffect(() => {
-        if (route === 'wizard' && !onSetup) router.replace('/dashboard/setup');
+        if (route !== 'wizard' || onSetup) return;
+        // "Save and finish later" lets a new user look around for the rest of this visit.
+        let deferred = false;
+        try {
+            deferred = window.sessionStorage.getItem(SETUP_DEFERRED_KEY) === '1';
+        } catch {}
+        if (!deferred) router.replace('/dashboard/setup');
     }, [route, onSetup, router]);
     const activeFileId = useZakatStore((s) => s.activeFileId);
     const person = useZakatStore((s) => s.person);
@@ -131,7 +137,7 @@ export default function DashboardLayout({
     return (
         <div className="min-h-screen bg-surface">
             <Sidebar />
-            <main className="lg:ml-72 min-h-screen">
+            <main className="lg:ml-60 min-h-screen">
                 <SyncBanner />
                 {activeFileId && person && (
                     <div className="mx-4 sm:mx-6 lg:mx-8 mt-4 lg:mt-6 rounded-xl border border-primary/30 bg-primary/10 px-4 py-2.5 text-sm text-foreground flex items-center justify-between gap-3 flex-wrap">
@@ -144,7 +150,7 @@ export default function DashboardLayout({
                 )}
                 {/* Bottom padding leaves room for the phone tab bar. */}
                 <div className="p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8">
-                    {route === 'prompt' && <SetupPrompt />}
+                    {(route === 'prompt' || route === 'wizard') && !onSetup && <SetupPrompt />}
                     {children}
                 </div>
             </main>

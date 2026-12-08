@@ -7,18 +7,20 @@
 
 import type { AssetType, CalcBasis, Country, Madhab, NisabStandard, Settings } from './types';
 
-export type SetupStepId = 'welcome' | 'location' | 'madhab' | 'nisab' | 'date' | 'reminders' | 'owned' | 'done';
+export type SetupStepId = 'storage' | 'madhab' | 'date' | 'nisab' | 'owned' | 'done';
 
+/** Brand §13: five questions, one decision per screen, then a finish screen. */
 export const SETUP_STEPS: { id: SetupStepId; title: string }[] = [
-    { id: 'welcome', title: 'Welcome' },
-    { id: 'location', title: 'Where you live' },
-    { id: 'madhab', title: 'Your madhab' },
+    { id: 'storage', title: 'Your numbers' },
+    { id: 'madhab', title: 'Madhab' },
+    { id: 'date', title: 'Zakat date' },
     { id: 'nisab', title: 'Nisab' },
-    { id: 'date', title: 'Your Zakat date' },
-    { id: 'reminders', title: 'Reminders' },
     { id: 'owned', title: 'What you own' },
     { id: 'done', title: 'All set' },
 ];
+
+/** How the Zakat date was chosen on the date step. */
+export type DateMode = 'known' | 'ramadan' | 'unsure';
 
 // ─── "What do you own?" ──────────────────────────────────
 
@@ -48,6 +50,9 @@ export const OWNED_CATEGORIES: OwnedCategoryDef[] = [
     { id: 'business', label: 'Business stock', hint: 'Goods you hold to sell', assetTypes: ['Merchandise'] },
     { id: 'money_owed', label: 'Money owed to you', hint: 'Loans you gave that you expect back', assetTypes: ['Debt_Receivable'] },
 ];
+
+/** Stored alongside the categories when the user said they have debts due this year. */
+export const DEBTS_TOKEN = 'debts';
 
 export function parseOwned(value: string | undefined): OwnedCategory[] {
     if (!value) return [];
@@ -80,6 +85,10 @@ export interface SetupAnswers {
     stateProvince?: string;
     remindersOptIn: boolean;
     owned: OwnedCategory[];
+    /** "Do you have debts due this year?" */
+    hasDebts?: boolean;
+    /** known: picked a Hijri date · ramadan: 1 Ramadan each year · unsure: set later. Default known. */
+    dateMode?: DateMode;
 }
 
 export const COUNTRY_OPTIONS: { value: Country; label: string; currency: string }[] = [
@@ -107,10 +116,19 @@ export function answersFromSettings(s: Settings): SetupAnswers {
         stateProvince: s.stateProvince,
         remindersOptIn: s.remindersOptIn ?? false,
         owned: parseOwned(s.ownedCategories),
+        hasDebts: (s.ownedCategories ?? '').split(',').map((x) => x.trim()).includes(DEBTS_TOKEN),
+        dateMode: m === 9 && d === 1 ? 'ramadan' : 'known',
     };
 }
 
-export function applyAnswers(s: Settings, a: SetupAnswers, today: string): Settings {
+export function applyAnswers(s: Settings, a: SetupAnswers, today: string | undefined): Settings {
+    const date =
+        a.dateMode === 'ramadan'
+            ? { hijriMonth: 9, hijriDay: 1 }
+            : a.dateMode === 'unsure'
+              ? { hijriMonth: undefined, hijriDay: undefined }
+              : { hijriMonth: a.hijriMonth, hijriDay: a.hijriDay };
+    const owned = serializeOwned(a.owned);
     return {
         ...s,
         country: a.country,
@@ -119,20 +137,22 @@ export function applyAnswers(s: Settings, a: SetupAnswers, today: string): Setti
         nisabStandard: a.nisabStandard,
         calculationBasis: a.calculationBasis,
         // The Hawl tracker counts down to this date whichever year length is used.
-        anniversaryHijri: a.hijriMonth && a.hijriDay ? `${a.hijriMonth}-${a.hijriDay}` : s.anniversaryHijri,
+        anniversaryHijri: date.hijriMonth && date.hijriDay ? `${date.hijriMonth}-${date.hijriDay}` : s.anniversaryHijri,
         stateProvince: a.stateProvince ?? s.stateProvince,
         remindersOptIn: a.remindersOptIn,
-        ownedCategories: serializeOwned(a.owned),
-        setupCompletedAt: today,
+        ownedCategories: a.hasDebts ? [owned, DEBTS_TOKEN].filter(Boolean).join(',') : owned,
+        // Left unset by "Save and finish later", so the app offers to finish setup.
+        setupCompletedAt: today ?? s.setupCompletedAt,
     };
 }
 
 /** What's missing before a step can move on. Empty = fine. */
 export function stepProblems(step: SetupStepId, a: SetupAnswers): string[] {
     switch (step) {
-        case 'location':
+        case 'storage':
             return a.baseCurrency ? [] : ['Pick the currency you want to see totals in.'];
         case 'date':
+            if (a.dateMode === 'ramadan' || a.dateMode === 'unsure') return [];
             if (a.calculationBasis === 'Hijri' && !(a.hijriMonth && a.hijriDay)) {
                 return ['Pick the Hijri month and day your Zakat year ends.'];
             }
@@ -153,11 +173,46 @@ export function setupRoute(s: Settings, hasAnyData: boolean): 'wizard' | 'prompt
     return hasAnyData ? 'prompt' : 'wizard';
 }
 
+/** sessionStorage key: the user chose "Save and finish later" in this tab. */
+export const SETUP_DEFERRED_KEY = 'zakatfolio.setupDeferred';
+
 /** Asset types to suggest first on "What I own", from the checklist. */
 export function suggestedAssetTypes(owned: OwnedCategory[]): AssetType[] {
     const types: AssetType[] = [];
     for (const c of OWNED_CATEGORIES) if (owned.includes(c.id)) types.push(...c.assetTypes);
     return types;
+}
+
+/** The nisab most scholars of a madhab use, shown first on the nisab step. */
+export function usualNisab(madhab: Madhab): NisabStandard {
+    return madhab === 'Hanafi' ? 'Silver' : 'Gold';
+}
+
+/** A one-event calendar file for the next Zakat date (all-day, with a reminder 14 days before). */
+export function zakatDateIcs(date: Date, appUrl: string, now = new Date()): string {
+    const ymd = (d: Date) => `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
+    const next = new Date(date.getFullYear(), date.getMonth(), date.getDate() + 1);
+    const stamp = now.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    return [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//Zakatfolio//Zakat date//EN',
+        'BEGIN:VEVENT',
+        `UID:zakat-date-${ymd(date)}@zakatfolio`,
+        `DTSTAMP:${stamp}`,
+        `DTSTART;VALUE=DATE:${ymd(date)}`,
+        `DTEND;VALUE=DATE:${ymd(next)}`,
+        'SUMMARY:Zakat date',
+        `DESCRIPTION:Your Zakat year completes today. Review your numbers: ${appUrl}/dashboard`,
+        'BEGIN:VALARM',
+        'TRIGGER:-P14D',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:Your Zakat date is in 14 days',
+        'END:VALARM',
+        'END:VEVENT',
+        'END:VCALENDAR',
+        '',
+    ].join('\r\n');
 }
 
 // ─── Plain-language explanations ─────────────────────────
@@ -174,5 +229,7 @@ export const EXPLAIN = {
     reminders:
         'We only keep your email address and your Zakat date for this, never your figures. You can turn it off any time in Settings.',
     storage:
-        'Your figures are saved in a spreadsheet in your own Google Drive. We don’t keep a copy on our servers.',
+        'Zakatfolio creates one spreadsheet in your Drive and only works with that file. We never see your bank accounts.',
+    unsureDate:
+        'Your Zakat date is the day your wealth first reached nisab, counted in Hijri years. If you don’t know it, many people pick a date they’ll remember, like 1 Ramadan, and keep to it.',
 } as const;

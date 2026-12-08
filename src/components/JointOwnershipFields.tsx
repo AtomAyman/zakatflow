@@ -1,6 +1,7 @@
 'use client';
 
 import type { CoOwnerZakatStatus, Ownership } from '@/lib/types';
+import Switch from '@/components/ui/switch';
 import { DEFAULT_JOINT_SHARE } from '@/lib/types';
 
 export interface JointOwnershipValue {
@@ -67,7 +68,7 @@ const chip = (active: boolean) =>
         : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`;
 
 const input =
-    'w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all ';
+    'field';
 
 const STATUS_LABELS: Record<CoOwnerZakatStatus, string> = {
     Due: 'Yes',
@@ -98,27 +99,20 @@ export default function JointOwnershipFields({
             <div className="flex items-center justify-between gap-3 p-3 rounded-xl border border-border bg-secondary/30">
                 <div>
                     <p className="text-sm font-medium text-foreground">{kind === 'asset' ? 'Jointly owned' : 'Joint debt'}</p>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="field-help">
                         {isJoint
                             ? 'Shared with someone else'
                             : kind === 'asset' ? 'Owned by me' : 'Owed by me'}
                     </p>
                 </div>
-                <button
-                    type="button" role="switch" aria-checked={isJoint}
-                    aria-label={kind === 'asset' ? 'Jointly owned' : 'Joint debt'}
-                    onClick={() => set({ ownership: isJoint ? 'Sole' : 'Joint' })}
-                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${isJoint ? 'bg-primary' : 'bg-muted'}`}
-                >
-                    <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${isJoint ? 'translate-x-5' : 'translate-x-0'}`} />
-                </button>
+                <Switch checked={isJoint} onChange={(on) => set({ ownership: on ? 'Joint' : 'Sole' })} label={kind === 'asset' ? 'Jointly owned' : 'Joint debt'} />
             </div>
 
             {isJoint && (
                 <div className="space-y-3 rounded-xl border border-border bg-secondary/40 p-3">
                     <div className="grid grid-cols-2 gap-2">
                         <div>
-                            <label className="block text-[11px] text-muted-foreground font-medium mb-1">My share %</label>
+                            <label className="field-label">My share %</label>
                             <input
                                 type="number" min={0} max={100} inputMode="decimal"
                                 value={value.share}
@@ -128,7 +122,7 @@ export default function JointOwnershipFields({
                             />
                         </div>
                         <div>
-                            <label className="block text-[11px] text-muted-foreground font-medium mb-1">Co-owner</label>
+                            <label className="field-label">Co-owner</label>
                             <input
                                 type="text"
                                 value={value.coOwnerName}
@@ -138,7 +132,7 @@ export default function JointOwnershipFields({
                             />
                         </div>
                     </div>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="field-help">
                         {kind === 'asset'
                             ? 'Zakat follows ownership, not the name on the account. Use your share of what was put in; if that can’t be told apart, use 50%. Only your share counts toward your Zakat and your Nisab.'
                             : 'Only your share of a joint debt is deducted from your wealth.'}
@@ -163,7 +157,7 @@ export default function JointOwnershipFields({
 
                             {value.payForCoOwner && (
                                 <div className="space-y-2">
-                                    <label className="block text-[11px] text-muted-foreground font-medium">
+                                    <label className="field-label">
                                         Does {who} have Zakat due this year?
                                     </label>
                                     <div className="grid grid-cols-3 gap-2">
@@ -174,7 +168,7 @@ export default function JointOwnershipFields({
                                             </button>
                                         ))}
                                     </div>
-                                    <p className="text-[11px] text-muted-foreground">
+                                    <p className="field-help">
                                         {value.coOwnerZakatStatus === 'Due'
                                             ? 'Their share is added to what you pay this year.'
                                             : 'Zakat is only due if their own wealth reaches Nisab, so their share is shown as optional giving, not Zakat owed.'}

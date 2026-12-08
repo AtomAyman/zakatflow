@@ -12,13 +12,13 @@ export default function Explain({ label = 'Why?', children }: { label?: string; 
                 type="button"
                 onClick={() => setOpen((o) => !o)}
                 aria-expanded={open}
-                className="inline-flex items-center gap-1 text-primary font-medium hover:underline underline-offset-4"
+                className="inline-flex items-center gap-1.5 text-primary font-semibold hover:text-primary-hover"
             >
-                <HelpCircle size={14} />
+                <HelpCircle size={16} strokeWidth={1.75} />
                 {label}
             </button>
             {open && (
-                <p className="mt-2 rounded-lg bg-secondary/60 border border-border px-3 py-2 text-muted-foreground leading-relaxed">
+                <p className="mt-2 rounded-[10px] bg-muted px-4 py-3 text-foreground leading-relaxed">
                     {children}
                 </p>
             )}

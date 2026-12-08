@@ -103,7 +103,7 @@ export default function NisabCard({
                     {formatCurrency(nisabThreshold)}
                 </p>
                 <p className="text-sm text-muted-foreground mb-6">
-                    {nisabStandard === 'Gold' ? '87.48g gold' : '612.36g silver'} · Live
+                    {nisabStandard === 'Gold' ? '87.48 g gold' : '612.36 g silver'} · Live
                 </p>
 
                 {/* Sparkline */}

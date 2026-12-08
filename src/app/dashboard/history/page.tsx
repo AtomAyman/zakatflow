@@ -379,7 +379,7 @@ export default function HistoryPage() {
                         <div className="space-y-5">
                             {/* Nisab — editable */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">
+                                <label className="field-label">
                                     Nisab Threshold ({settings.nisabStandard})
                                     {selectedYear !== currentYear.toString() && (
                                         <span className="ml-2 text-warning text-xs">
@@ -392,36 +392,36 @@ export default function HistoryPage() {
                                     value={fNisab}
                                     onChange={(e) => setFNisab(e.target.value)}
                                     placeholder="Enter nisab value"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    className="field w-full"
                                 />
                                 <p className="text-xs text-muted-foreground mt-2">
                                     {settings.nisabStandard === 'Gold'
-                                        ? `Gold nisab = 87.48g × price/g at time of calculation`
-                                        : `Silver nisab = 612.36g × price/g at time of calculation`}
+                                        ? `Gold nisab = 87.48 g × price/g at time of calculation`
+                                        : `Silver nisab = 612.36 g × price/g at time of calculation`}
                                 </p>
                             </div>
 
                             {/* Zakat Paid — editable */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Zakat Paid / Due</label>
+                                <label className="field-label">Zakat Paid / Due</label>
                                 <input
                                     type="number"
                                     value={fZakatPaid}
                                     onChange={(e) => setFZakatPaid(e.target.value)}
                                     placeholder="0"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    className="field w-full"
                                 />
                             </div>
 
                             {/* Recipients — optional */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Recipients (optional)</label>
+                                <label className="field-label">Recipients (optional)</label>
                                 <input
                                     type="text"
                                     value={fRecipients}
                                     onChange={(e) => setFRecipients(e.target.value)}
                                     placeholder="e.g. Local masjid, relatives"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    className="field w-full"
                                 />
                             </div>
 
@@ -454,7 +454,7 @@ export default function HistoryPage() {
                         <div className="space-y-5">
                             {/* Year */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Year</label>
+                                <label className="field-label">Year</label>
                                 <div className="grid grid-cols-5 gap-2">
                                     {availableYears.slice(0, 5).map((y) => {
                                         const isFinalized = history.some((h) => h.year === y);
@@ -481,7 +481,7 @@ export default function HistoryPage() {
 
                             {/* Nisab */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">
+                                <label className="field-label">
                                     Nisab Threshold ({settings.nisabStandard})
                                     {qaNisab && (
                                         <span className="ml-2 text-warning text-xs">
@@ -494,43 +494,43 @@ export default function HistoryPage() {
                                     value={qaNisab}
                                     onChange={(e) => setQaNisab(e.target.value)}
                                     placeholder="Enter nisab value for that year"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    className="field w-full"
                                 />
                             </div>
 
                             {/* Total Assets (optional) */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Total Assets (optional)</label>
+                                <label className="field-label">Total Assets (optional)</label>
                                 <input
                                     type="number"
                                     value={qaTotalAssets}
                                     onChange={(e) => setQaTotalAssets(e.target.value)}
                                     placeholder="0"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    className="field w-full"
                                 />
                             </div>
 
                             {/* Zakat Paid */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Zakat Paid</label>
+                                <label className="field-label">Zakat Paid</label>
                                 <input
                                     type="number"
                                     value={qaZakatPaid}
                                     onChange={(e) => setQaZakatPaid(e.target.value)}
                                     placeholder="0"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    className="field w-full"
                                 />
                             </div>
 
                             {/* Recipients */}
                             <div>
-                                <label className="block text-sm font-medium text-foreground mb-2">Recipients (optional)</label>
+                                <label className="field-label">Recipients (optional)</label>
                                 <input
                                     type="text"
                                     value={qaRecipients}
                                     onChange={(e) => setQaRecipients(e.target.value)}
                                     placeholder="e.g. Local masjid, relatives"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
+                                    className="field w-full"
                                 />
                             </div>
 
