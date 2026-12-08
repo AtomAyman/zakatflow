@@ -66,6 +66,12 @@ export default function HistoryPage() {
 
     // ─── Open finalize modal ──────────────────────────────
     const openFinalizeModal = () => {
+        // Holdings without a Zakatable figure count as zero, so the total would be too low.
+        // Send the user to the review step, where each one can be looked up or entered.
+        if ((dashboard.pendingHoldings?.length ?? 0) > 0) {
+            window.location.assign('/dashboard/zakat');
+            return;
+        }
         // Pre-fill with live dashboard values for current year, or historical nisab for past years
         const isCurrentYear = selectedYear === currentYear.toString();
         let nisabDefault = dashboard.nisabThreshold;

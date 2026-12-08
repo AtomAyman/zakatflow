@@ -1,12 +1,14 @@
 'use client';
 
 import { signIn, useSession } from 'next-auth/react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import Sidebar from '@/components/Sidebar';
 import Logo from '@/components/Logo';
 import SyncBanner from '@/components/SyncBanner';
+import SetupPrompt from '@/components/flow/SetupPrompt';
 import { useZakatStore } from '@/lib/store';
+import { setupRoute } from '@/lib/onboarding';
 
 export default function DashboardLayout({
     children,
@@ -22,6 +24,22 @@ export default function DashboardLayout({
     const activeFileId = useZakatStore((s) => s.activeFileId);
     const person = useZakatStore((s) => s.person);
     const switchPerson = useZakatStore((s) => s.switchPerson);
+    const pathname = usePathname();
+    // New users go through setup first; people with data are never forced through it.
+    // A sheet shared view-only can't be set up, so it never gets the wizard.
+    const route = useZakatStore((s) =>
+        s.loadStatus === 'ready' && s.person?.canEdit !== false
+            ? setupRoute(
+                  s.settings,
+                  s.assets.length + s.liabilities.length + s.donations.length + s.history.length > 0
+              )
+            : 'none'
+    );
+    const onSetup = pathname === '/dashboard/setup';
+
+    useEffect(() => {
+        if (route === 'wizard' && !onSetup) router.replace('/dashboard/setup');
+    }, [route, onSetup, router]);
 
     useEffect(() => {
         if (status === 'unauthenticated') {
@@ -87,7 +105,7 @@ export default function DashboardLayout({
                     <p className="text-sm text-muted-foreground">{loadError}</p>
                     <button
                         onClick={() => (reauth ? signIn('google', { callbackUrl: '/dashboard' }) : loadData())}
-                        className="px-5 py-2.5 rounded-xl font-semibold text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm"
+                        className="px-5 py-2.5 rounded-xl font-semibold text-sm bg-primary hover:bg-primary/90 text-primary-foreground shadow-sm"
                     >
                         {reauth ? 'Reconnect Google' : 'Try again'}
                     </button>
@@ -101,21 +119,35 @@ export default function DashboardLayout({
         );
     }
 
+    // The setup wizard is full screen, without the menu.
+    if (onSetup) {
+        return (
+            <div className="min-h-screen bg-surface">
+                <SyncBanner />
+                {children}
+            </div>
+        );
+    }
+
     return (
         <div className="min-h-screen bg-surface">
             <Sidebar />
             <main className="lg:ml-72 min-h-screen">
                 <SyncBanner />
-                {activeFileId && person && (
-                    <div className="mx-6 lg:mx-8 mt-16 lg:mt-6 -mb-10 lg:-mb-2 rounded-xl border border-teal-500/30 bg-teal-500/10 px-4 py-2.5 text-sm text-teal-900 dark:text-teal-200 flex items-center justify-between gap-3 flex-wrap">
-                        <span>
-                            Viewing <strong>{person.name}</strong>&rsquo;s Zakat
-                            {person.canEdit ? '. Changes save to their sheet.' : ' (view only: changes aren’t saved).'}
-                        </span>
-                        <button onClick={() => switchPerson(null)} className="text-xs font-semibold underline">Back to my Zakat</button>
-                    </div>
-                )}
-                <div className="p-6 lg:p-8 pt-16 lg:pt-8">{children}</div>
+                {/* Bottom padding leaves room for the phone tab bar. */}
+                <div className="p-4 sm:p-6 lg:p-8 pb-28 lg:pb-8">
+                    {activeFileId && person && (
+                        <div className="mb-6 rounded-xl border border-teal-500/30 bg-teal-500/10 px-4 py-2.5 text-sm text-teal-900 dark:text-teal-200 flex items-center justify-between gap-3 flex-wrap">
+                            <span>
+                                Viewing <strong>{person.name}</strong>&rsquo;s Zakat
+                                {person.canEdit ? '. Changes save to their sheet.' : ' (view only: changes aren’t saved).'}
+                            </span>
+                            <button onClick={() => switchPerson(null)} className="text-xs font-semibold underline">Back to my Zakat</button>
+                        </div>
+                    )}
+                    {route === 'prompt' && <SetupPrompt />}
+                    {children}
+                </div>
             </main>
         </div>
     );

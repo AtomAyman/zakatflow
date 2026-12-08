@@ -14,14 +14,19 @@
 import type {
     Asset,
     DonationEntry,
+    DonationPlan,
     HistoryEntry,
+    InterestEntry,
     Liability,
     Settings,
 } from '../types';
 import { DEFAULT_SETTINGS } from '../types';
 
 /** Bump when the layout changes; older sheets are upgraded on next load. */
-export const SCHEMA_VERSION = 3;
+// v5: v4 (setup, filings evidence, locked rates) + v3 on a parallel branch
+// (joint ownership, real estate, calculation rules). Added by name, so either
+// branch's sheets upgrade cleanly.
+export const SCHEMA_VERSION = 5;
 
 export type ColumnType = 'string' | 'number' | 'money' | 'percent' | 'year' | 'boolean' | 'enum' | 'date';
 
@@ -43,7 +48,7 @@ export interface Column {
     hidden?: boolean;
 }
 
-export type EntityName = 'settings' | 'assets' | 'liabilities' | 'history' | 'donations';
+export type EntityName = 'settings' | 'assets' | 'liabilities' | 'history' | 'donations' | 'donationPlans' | 'interest';
 
 export interface TabSchema {
     entity: EntityName;
@@ -171,6 +176,18 @@ export const LIABILITY_TYPE_OPTIONS = opts([
     ['Other', 'Other'],
 ]);
 
+const COUNTRY_OPTIONS = opts([
+    ['CA', 'Canada'],
+    ['US', 'United States'],
+    ['UK', 'United Kingdom'],
+    ['Other', 'Other'],
+]);
+
+const FILINGS_METHOD_OPTIONS = opts([
+    ['Asset_Ratio', 'Asset ratio'],
+    ['Per_Share', 'Per share'],
+]);
+
 const MADHAB_OPTIONS = opts([
     ['Hanafi', 'Hanafi'],
     ['Shafi', "Shafi'i"],
@@ -191,7 +208,31 @@ const CALC_BASIS_OPTIONS = opts([
 const DONATION_CATEGORY_OPTIONS = opts([
     ['Zakat', 'Zakat'],
     ['Sadaqah', 'Sadaqah'],
+    ['Interest', 'Interest Given Away'],
     ['Other', 'Other'],
+]);
+
+const PLAN_CATEGORY_OPTIONS = DONATION_CATEGORY_OPTIONS.filter((o) => o.value !== 'Other');
+
+const PLAN_FREQUENCY_OPTIONS = opts([
+    ['once', 'One payment'],
+    ['weekly', 'Weekly'],
+    ['biweekly', 'Every 2 weeks'],
+    ['semimonthly', 'Twice a month'],
+    ['monthly', 'Monthly'],
+    ['quarterly', 'Every 3 months'],
+]);
+
+const PLAN_STATUS_OPTIONS = opts([
+    ['active', 'Active'],
+    ['completed', 'Completed'],
+    ['cancelled', 'Cancelled'],
+]);
+
+const INTEREST_PERIOD_OPTIONS = opts([
+    ['month', 'Month'],
+    ['year', 'Year'],
+    ['other', 'Other'],
 ]);
 
 // ─── Tabs ─────────────────────────────────────────────────
@@ -210,6 +251,13 @@ export const SETTINGS_TAB: TabSchema = {
         { key: 'incomeLevel', header: 'Annual Income', legacy: ['Income_Level'], type: 'money' },
         { key: 'stateProvince', header: 'State / Province', legacy: ['State_Province'], type: 'string' },
         { key: 'isUnderRetirementAge', header: 'Under Retirement Age', legacy: ['Under_Retirement_Age'], type: 'boolean' },
+        // v4: set up in onboarding
+        { key: 'country', header: 'Country', type: 'enum', options: COUNTRY_OPTIONS },
+        { key: 'remindersOptIn', header: 'Email Reminders', type: 'boolean' },
+        { key: 'ownedCategories', header: 'What I Own (setup)', type: 'string' },
+        { key: 'setupCompletedAt', header: 'Setup Completed', type: 'date' },
+        // e.g. "PKR=0.0049; EGP=0.028": the user's own rates, base-currency value of one unit.
+        { key: 'fxRates', header: 'My Exchange Rates', type: 'string' },
         // v3: calculation rules (blank = follow madhab / the Guide)
         { key: 'preset', header: 'Following', type: 'enum', options: PRESET_OPTIONS },
         { key: 'retirementApproach', header: 'Retirement: When', type: 'enum', options: RETIREMENT_APPROACH_OPTIONS },
@@ -247,6 +295,18 @@ export const ASSETS_TAB: TabSchema = {
         { key: 'deductibleTaxPenalty', header: 'Not Zakatable (base currency)', legacy: ['Deductible_Tax_Penalty'], type: 'money' },
         { key: 'netZakatableValue', header: 'Zakatable (base currency)', legacy: ['Net_Zakatable_Value'], type: 'money' },
         { key: 'retirementAccountType', header: 'Retirement Account', legacy: ['Retirement_Account_Type'], type: 'enum', options: RETIREMENT_ACCOUNT_OPTIONS },
+        { key: 'earnsInterest', header: 'Earns Interest', type: 'boolean' },
+        // v4: evidence for a figure taken from filings
+        { key: 'filingsMethod', header: 'Filings Method', type: 'enum', options: FILINGS_METHOD_OPTIONS },
+        { key: 'filingPeriodEnd', header: 'Balance Sheet Date', type: 'date' },
+        { key: 'filingAccession', header: 'Filing', type: 'string' },
+        // Rate locked when the amount was entered (home-currency value of 1 unit)
+        { key: 'lockedRate', header: 'Locked Rate', type: 'number' },
+        { key: 'lockedRateTo', header: 'Locked Into', type: 'string' },
+        { key: 'lockedRateDate', header: 'Rate Date', type: 'date' },
+        { key: 'lockedRateSource', header: 'Rate Source', type: 'string' },
+        { key: 'lockedRateOfficial', header: 'Official Rate', type: 'boolean' },
+        { key: 'lockedRateNote', header: 'Rate Note', type: 'string' },
         { key: 'isForSale', header: 'For Sale', type: 'boolean' },
         ...OWNERSHIP_COLUMNS,
         { key: 'payForCoOwner', header: "I Pay Co-owner's Zakat", type: 'boolean' },
@@ -267,6 +327,13 @@ export const LIABILITIES_TAB: TabSchema = {
         { key: 'totalAmount', header: 'Total Owed', legacy: ['Total_Amount'], type: 'money' },
         { key: 'monthlyPayment', header: 'Monthly Payment', legacy: ['Monthly_Payment'], type: 'money' },
         { key: 'isImmediate', header: 'Due Now', legacy: ['Is_Immediate'], type: 'boolean' },
+        // Rate locked when the amount was entered (home-currency value of 1 unit)
+        { key: 'lockedRate', header: 'Locked Rate', type: 'number' },
+        { key: 'lockedRateTo', header: 'Locked Into', type: 'string' },
+        { key: 'lockedRateDate', header: 'Rate Date', type: 'date' },
+        { key: 'lockedRateSource', header: 'Rate Source', type: 'string' },
+        { key: 'lockedRateOfficial', header: 'Official Rate', type: 'boolean' },
+        { key: 'lockedRateNote', header: 'Rate Note', type: 'string' },
         ...OWNERSHIP_COLUMNS,
     ],
 };
@@ -299,6 +366,43 @@ export const DONATIONS_TAB: TabSchema = {
         { key: 'amount', header: 'Amount', type: 'money' },
         { key: 'recipient', header: 'Recipient', type: 'string' },
         { key: 'notes', header: 'Notes', type: 'string' },
+        // One payment split across recipients shares a Payment ID; plan instalments carry the Plan ID.
+        { key: 'paymentId', header: 'Payment ID', type: 'string', hidden: true },
+        { key: 'planId', header: 'Plan ID', type: 'string', hidden: true },
+    ],
+};
+
+export const DONATION_PLANS_TAB: TabSchema = {
+    entity: 'donationPlans',
+    title: 'Donation Plans',
+    keyField: 'id',
+    columns: [
+        { key: 'id', header: 'ID', type: 'string', hidden: true },
+        { key: 'zakatYear', header: 'Zakat Year', type: 'year' },
+        { key: 'category', header: 'Category', type: 'enum', options: PLAN_CATEGORY_OPTIONS },
+        { key: 'totalAmount', header: 'Total', type: 'money' },
+        { key: 'frequency', header: 'How Often', type: 'enum', options: PLAN_FREQUENCY_OPTIONS },
+        { key: 'startDate', header: 'First Payment', type: 'date' },
+        { key: 'numberOfPayments', header: 'Number of Payments', type: 'number' },
+        { key: 'status', header: 'Status', type: 'enum', options: PLAN_STATUS_OPTIONS },
+        { key: 'notes', header: 'Notes', type: 'string' },
+    ],
+};
+
+export const INTEREST_TAB: TabSchema = {
+    entity: 'interest',
+    title: 'Interest',
+    keyField: 'id',
+    columns: [
+        { key: 'id', header: 'ID', type: 'string', hidden: true },
+        { key: 'zakatYear', header: 'Zakat Year', type: 'year' },
+        { key: 'date', header: 'Date', type: 'date' },
+        { key: 'accountName', header: 'Account', type: 'string' },
+        { key: 'currency', header: 'Currency', type: 'string' },
+        { key: 'amount', header: 'Interest Earned', type: 'money' },
+        { key: 'period', header: 'Period', type: 'enum', options: INTEREST_PERIOD_OPTIONS },
+        { key: 'notes', header: 'Notes', type: 'string' },
+        { key: 'assetId', header: 'Asset ID', type: 'string', hidden: true },
     ],
 };
 
@@ -307,6 +411,8 @@ export const DATA_TABS: TabSchema[] = [
     ASSETS_TAB,
     LIABILITIES_TAB,
     DONATIONS_TAB,
+    DONATION_PLANS_TAB,
+    INTEREST_TAB,
     HISTORY_TAB,
     SETTINGS_TAB,
 ];
@@ -464,6 +570,11 @@ export function toSettings(record: Record<string, unknown> | undefined): Setting
         stateProvince: r.stateProvince as string | undefined,
         isUnderRetirementAge:
             (r.isUnderRetirementAge as boolean | undefined) ?? DEFAULT_SETTINGS.isUnderRetirementAge,
+        country: r.country as Settings['country'],
+        remindersOptIn: r.remindersOptIn as boolean | undefined,
+        ownedCategories: r.ownedCategories as string | undefined,
+        setupCompletedAt: r.setupCompletedAt as string | undefined,
+        fxRates: r.fxRates as string | undefined,
         preset: r.preset as Settings['preset'],
         retirementApproach: r.retirementApproach as Settings['retirementApproach'],
         retirementBasis: r.retirementBasis as Settings['retirementBasis'],
@@ -502,6 +613,12 @@ export function toLiability(r: Record<string, unknown>): Liability {
         totalAmount: (r.totalAmount as number) ?? 0,
         monthlyPayment: (r.monthlyPayment as number) ?? 0,
         isImmediate: (r.isImmediate as boolean) ?? false,
+        lockedRate: r.lockedRate as number | undefined,
+        lockedRateTo: r.lockedRateTo as string | undefined,
+        lockedRateDate: r.lockedRateDate as string | undefined,
+        lockedRateSource: r.lockedRateSource as string | undefined,
+        lockedRateOfficial: r.lockedRateOfficial as boolean | undefined,
+        lockedRateNote: r.lockedRateNote as string | undefined,
         ownership: (r.ownership as Liability['ownership']) ?? 'Sole',
         ownershipShare: r.ownershipShare as number | undefined,
         coOwnerName: r.coOwnerName as string | undefined,
@@ -530,5 +647,36 @@ export function toDonation(r: Record<string, unknown>): DonationEntry {
         recipient: (r.recipient as string) ?? '',
         notes: (r.notes as string) ?? '',
         category: (r.category as DonationEntry['category']) ?? 'Other',
+        paymentId: r.paymentId as string | undefined,
+        planId: r.planId as string | undefined,
+    };
+}
+
+export function toDonationPlan(r: Record<string, unknown>): DonationPlan {
+    const frequency = (r.frequency as DonationPlan['frequency']) ?? 'monthly';
+    return {
+        id: r.id as string,
+        zakatYear: (r.zakatYear as string) ?? thisYear(),
+        category: (r.category as DonationPlan['category']) ?? 'Zakat',
+        totalAmount: (r.totalAmount as number) ?? 0,
+        frequency,
+        startDate: (r.startDate as string) ?? '',
+        numberOfPayments: frequency === 'once' ? 1 : Math.max(1, Math.round((r.numberOfPayments as number) ?? 1)),
+        status: (r.status as DonationPlan['status']) ?? 'active',
+        notes: (r.notes as string) ?? '',
+    };
+}
+
+export function toInterestEntry(r: Record<string, unknown>): InterestEntry {
+    return {
+        id: r.id as string,
+        zakatYear: (r.zakatYear as string) ?? thisYear(),
+        date: (r.date as string) ?? '',
+        assetId: r.assetId as string | undefined,
+        accountName: (r.accountName as string) ?? '',
+        currency: (r.currency as string) ?? 'USD',
+        amount: (r.amount as number) ?? 0,
+        period: (r.period as InterestEntry['period']) ?? 'other',
+        notes: (r.notes as string) ?? '',
     };
 }

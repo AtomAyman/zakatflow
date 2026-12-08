@@ -151,11 +151,11 @@ export function draftToAsset(d: AssetDraft, zakatYear: string): Asset {
     netZakatableValue: 0,
   };
   if (d.type === 'Stock') {
-    // Long-term holding with the 30% proxy until the filings lookup is wired in;
-    // the user can switch method on the Assets page.
+    // Long-term holding, figure not worked out yet: the review step looks it up
+    // from the company's filings or asks the user. Never a silent proxy.
     return {
       ...base, ticker: d.ticker, quantity: d.quantity, stockHoldingType: 'Long_Term',
-      zakatMethod: 'Passive_Proxy', valuationPercent: 30, zakatableAssetPercent: 30,
+      zakatMethod: 'Filings', valuationPercent: 100,
     };
   }
   if (d.type === 'Retirement') {

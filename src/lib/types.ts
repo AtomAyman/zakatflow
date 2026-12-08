@@ -77,7 +77,22 @@ export interface Settings {
   incomeLevel?: number; // annual income for marginal tax estimation
   stateProvince?: string; // US state or Canadian province code
   isUnderRetirementAge?: boolean; // for early withdrawal penalty
+  // Set in onboarding (sheet layout v4)
+  country?: Country;
+  /** Opted in to Zakat-date reminder emails (sent once Phase 3 reminders ship). */
+  remindersOptIn?: boolean;
+  /** Comma-separated OwnedCategory keys picked in "What do you own?". */
+  ownedCategories?: string;
+  /** YYYY-MM-DD; unset means the setup wizard hasn't been finished. */
+  setupCompletedAt?: string;
+  /**
+   * The user's own exchange rates, "PKR=0.0049; EGP=0.028": the base-currency
+   * value of one unit. Used where no published rate exists, and win over it.
+   */
+  fxRates?: string;
 }
+
+export type Country = 'CA' | 'US' | 'UK' | 'Other';
 
 export const DEFAULT_SETTINGS: Settings = {
   madhab: 'Hanafi',
@@ -153,6 +168,17 @@ export interface Asset extends JointOwnership {
   // with their permission. Never counted toward your own Nisab.
   payForCoOwner?: boolean;
   coOwnerZakatStatus?: CoOwnerZakatStatus;
+  // Interest: the account pays interest that must be given away (see InterestEntry)
+  earnsInterest?: boolean;
+
+  // Exchange rate locked when the value was entered (see zakat-data/currency
+  // withRateLock): the value in the home currency doesn't move on each open.
+  lockedRate?: number;        // home-currency units per 1 unit of `currency`
+  lockedRateTo?: string;      // home currency when locked
+  lockedRateDate?: string;    // YYYY-MM-DD
+  lockedRateSource?: string;  // 'Published rate' | 'Market rate' | 'Your rate'
+  lockedRateOfficial?: boolean;
+  lockedRateNote?: string;    // e.g. "GBP 1 = CAD 1.7857 (European Central Bank reference rate, 2026-12-02)"
 
   // Computed (in base currency)
   deductibleTaxPenalty: number;
@@ -170,9 +196,26 @@ export interface Liability extends JointOwnership {
   totalAmount: number;
   monthlyPayment: number;
   isImmediate?: boolean;     // for short-term/immediate debts
+  // Exchange rate locked when the amount was entered (same as Asset).
+  lockedRate?: number;
+  lockedRateTo?: string;
+  lockedRateDate?: string;
+  lockedRateSource?: string;
+  lockedRateOfficial?: boolean;
+  lockedRateNote?: string;
 }
 
 // ─── Donation Entry ──────────────────────────────────────
+
+/**
+ * One allocation of money to one recipient. A payment split across several
+ * charities is several entries sharing a `paymentId`; an instalment of a
+ * payment plan also carries the plan's `planId`.
+ *
+ * 'Interest' = interest given away (purification). It is not Zakat and not
+ * Sadaqah: it never counts toward Zakat due and carries no expectation of reward.
+ */
+export type DonationCategory = 'Zakat' | 'Sadaqah' | 'Interest' | 'Other';
 
 export interface DonationEntry {
   id: string; // Unique identifier for the donation
@@ -181,7 +224,41 @@ export interface DonationEntry {
   amount: number;
   recipient: string;
   notes: string;
-  category: 'Zakat' | 'Sadaqah' | 'Other';
+  category: DonationCategory;
+  /** Groups the allocations of one payment (several recipients, one payment). */
+  paymentId?: string;
+  /** Set when the payment is an instalment of a donation plan. */
+  planId?: string;
+}
+
+// ─── Donation plans (pay once or in instalments) ─────────
+
+export type PlanFrequency = 'once' | 'weekly' | 'biweekly' | 'semimonthly' | 'monthly' | 'quarterly';
+
+export interface DonationPlan {
+  id: string;
+  zakatYear: string;           // the Zakat year this plan pays toward
+  category: Exclude<DonationCategory, 'Other'>;
+  totalAmount: number;         // in base currency
+  frequency: PlanFrequency;
+  startDate: string;           // YYYY-MM-DD, first instalment
+  numberOfPayments: number;    // 1 for 'once'
+  status: 'active' | 'completed' | 'cancelled';
+  notes: string;
+}
+
+// ─── Interest earned (to be given away in full) ──────────
+
+export interface InterestEntry {
+  id: string;
+  zakatYear: string;           // Zakat year the interest was earned in
+  date: string;                // statement date / end of the period
+  assetId?: string;            // account it was earned on, if recorded on an asset
+  accountName: string;
+  currency: string;
+  amount: number;              // in `currency`
+  period: 'month' | 'year' | 'other';
+  notes: string;
 }
 
 // ─── History ──────────────────────────────────────────────
@@ -213,6 +290,8 @@ export interface DashboardSummary {
   totalNetZakatableAssets: number;
   totalLiabilities: number;
   liabilityDeduction: number;
+  /** Interest held but not yet given away: not the owner's wealth, so not Zakatable. */
+  interestToGiveAway: number;
   netZakatableWealth: number;
   nisabThreshold: number;
   isAboveNisab: boolean;
@@ -225,6 +304,13 @@ export interface DashboardSummary {
   onBehalfZakatDue: number;    // lines whose co-owner has Zakat due
   onBehalfOptional: number;    // lines marked Not_Due/Unsure: optional giving
   assetBreakdown: { type: AssetType; value: number; color: string }[];
+  /**
+   * Long-term holdings whose Zakatable share isn't known yet. They count as 0
+   * in the figures above, so Zakat due is a minimum until each is resolved.
+   */
+  pendingHoldings: { id: string; name: string; ticker?: string; value: number }[];
+  /** Currencies in this year's data with no exchange rate (counted as 0 until one is added). */
+  missingRates?: string[];
 }
 
 // ─── Price Data ──────────────────────────────────────────

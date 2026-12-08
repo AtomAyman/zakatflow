@@ -7,7 +7,7 @@
 
 import type { Asset, AssetType, Liability, LiabilityType, PriceData, Settings } from '../types';
 import { calculateAssetNetValue, ownershipFraction } from '../zakat-engine';
-import { convertToBaseCurrency } from '../price-service';
+import { itemToBase } from '../zakat-data/currency';
 
 // v2: joint ownership. valueInBase/amountInBase are now the user's share
 // (what an estate holds); the full figure and the share are given alongside.
@@ -88,7 +88,7 @@ export function buildWealthSnapshot(input: {
         ? liabilities
             .filter((l) => l.zakatYear === zakatYear)
             .map((l) => {
-                const full = convertToBaseCurrency(l.totalAmount || 0, l.currency || base, base, prices.exchangeRates);
+                const full = itemToBase(l.totalAmount || 0, { ...l, currency: l.currency || base }, base, prices.exchangeRates);
                 const share = ownershipFraction(l);
                 return {
                     id: l.id,

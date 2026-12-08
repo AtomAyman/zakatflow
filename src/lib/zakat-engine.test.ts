@@ -114,6 +114,23 @@ describe('calculateAssetNetValue', () => {
         ).toBeCloseTo(300);
     });
 
+    it('uses a figure from filings when one was found', () => {
+        expect(
+            net(asset({ type: 'Stock', stockHoldingType: 'Long_Term', zakatMethod: 'Filings', zakatableAssetPercent: 22.5, grossValue: 1000 }))
+        ).toBeCloseTo(225);
+    });
+
+    it('never applies a silent proxy to a holding whose figure is missing', () => {
+        const pending = asset({ type: 'Stock', stockHoldingType: 'Long_Term', zakatMethod: 'Filings', grossValue: 1000, name: 'Apple', ticker: 'AAPL' });
+        const r = calculateAssetNetValue(pending, hanafi, prices.exchangeRates, prices);
+        expect(r.pending).toBe(true);
+        expect(r.netZakatable).toBe(0);
+        const d = calculateDashboard([pending, asset({ grossValue: 20000 })], [], hanafi, prices);
+        expect(d.pendingHoldings).toEqual([{ id: pending.id, name: 'Apple', ticker: 'AAPL', value: 1000 }]);
+        expect(d.totalGrossAssets).toBe(21000);
+        expect(d.netZakatableWealth).toBe(20000);
+    });
+
     it('counts commodity ETFs in full', () => {
         expect(
             net(asset({ type: 'Stock', stockHoldingType: 'Long_Term', zakatMethod: 'Commodity_ETF', grossValue: 1000 }))
@@ -205,6 +222,21 @@ describe('calculateDashboard', () => {
         const result = calculateDashboard([asset({ grossValue: 5000 })], [], hanafi, prices);
         expect(result.isAboveNisab).toBe(false);
         expect(result.zakatDue).toBe(0);
+    });
+
+    it('deducts interest still to be given away: it is not the owner\'s wealth', () => {
+        const result = calculateDashboard([asset({ grossValue: 20000 })], [], hanafi, prices, 1000);
+        expect(result.interestToGiveAway).toBe(1000);
+        expect(result.netZakatableWealth).toBe(19000);
+        expect(result.zakatDue).toBeCloseTo(475);
+    });
+
+    it('interest still held can take wealth below nisab (gold nisab here: 85 g x 100 = 8,500)', () => {
+        expect(calculateDashboard([asset({ grossValue: 9000 })], [], hanafi, prices).zakatDue).toBeCloseTo(225);
+        const withInterest = calculateDashboard([asset({ grossValue: 9000 })], [], hanafi, prices, 600);
+        expect(withInterest.netZakatableWealth).toBe(8400);
+        expect(withInterest.isAboveNisab).toBe(false);
+        expect(withInterest.zakatDue).toBe(0);
     });
 
     it('never lets debts push wealth below zero', () => {

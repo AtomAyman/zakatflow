@@ -27,6 +27,19 @@ Use `isModuleEnabled('wasiyyah')` anywhere else a module needs a switch.
 enabled modules just above Settings. With every flag off the list is the same
 as before.
 
+### Page slots
+
+Besides the menu item, a module can put a card in two places, through
+`slots` on its `CompanionModule` entry and `<ModuleSlot slot="…" />`:
+
+| Slot | Where it shows | Wasiyyah's card |
+| --- | --- | --- |
+| `overview` | Overview page, under the payment card | "Your Islamic will" with "Open Wasiyyah" |
+| `finalize` | This Year's Zakat, after a year is finalized | "Keep your will up to date" with "Review my will" |
+
+`moduleSlotCards(slot)` returns nothing while the module's flag is off, so V1
+shows no trace of Wasiyyah. `registry.test.ts` checks that.
+
 ## 3. Wealth snapshot (the shared data contract)
 
 `src/lib/modules/wealth-snapshot.ts` exports `buildWealthSnapshot()` and the
