@@ -1,0 +1,171 @@
+/* ==========================================================================
+   Zakatfolio design tokens · v1.0 (December 2026)
+   Palette: Lagoon & Brass. Type: Instrument Serif (display) + Hanken Grotesk.
+
+   Shaped to drop into src/app/globals.css, which uses shadcn/ui variable
+   names, a `.dark` class for dark mode and Tailwind v4 `@theme inline`.
+   How to apply (in the redesign session):
+     1. Replace the `:root { … }` and `.dark { … }` blocks in globals.css
+        with the two blocks below (keep the token names; values change).
+     2. Merge the `@theme inline` block below into the existing one.
+     3. Load the fonts with next/font in src/app/layout.tsx:
+          import { Hanken_Grotesk, Instrument_Serif } from "next/font/google";
+          const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
+          const display = Instrument_Serif({ subsets: ["latin"], weight: "400",
+                                             style: ["normal", "italic"], variable: "--font-display" });
+          <html className={`${sans.variable} ${display.variable}`}>
+   Contrast: every text/background pair below meets WCAG AA (4.5:1);
+   --input and --brass meet 3:1 for non-text UI. See README.md for ratios.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --background: #F4F7F7;          /* mist */
+  --foreground: #10292B;          /* ink */
+  --card: #FFFFFF;
+  --card-foreground: #10292B;
+  --popover: #FFFFFF;
+  --popover-foreground: #10292B;
+
+  /* Brand */
+  --primary: #0E6A66;             /* lagoon */
+  --primary-foreground: #FFFFFF;
+  --primary-hover: #0B5753;
+  --primary-soft: #E3EFEE;        /* sea glass: selected rows, pills */
+  --brass: #A87B2F;               /* highlights, marks (non-text) */
+  --brass-ink: #7D5A1E;           /* brass as text */
+  --brass-soft: #F5EDDD;          /* brass pill background */
+
+  /* shadcn roles */
+  --secondary: #E6EFEE;
+  --secondary-foreground: #10292B;
+  --muted: #E6EFEE;
+  --muted-foreground: #4A6466;    /* stone */
+  --accent: #E3EFEE;              /* hover/active background in menus */
+  --accent-foreground: #10292B;
+  --destructive: #B42318;
+  --success: #1F7A4D;
+  --warning: #8A5A00;
+  --border: #D5E1E1;
+  --input: #738C8D;               /* form-field borders, 3.6:1 on white */
+  --ring: #0E6A66;
+
+  /* Charts: categorical, fixed order (validated for colour-blind separation) */
+  --chart-1: #00897D;             /* lagoon  · e.g. cash */
+  --chart-2: #C08A1E;             /* brass   · gold & silver */
+  --chart-3: #2F78C4;             /* slate   · stocks & funds */
+  --chart-4: #4E9A3E;             /* leaf    · retirement */
+  --chart-5: #A957A6;             /* plum    · crypto */
+  /* Sequential (magnitude), light → dark */
+  --seq-1: #E3F1EF; --seq-2: #B5DCD7; --seq-3: #7FC2BA;
+  --seq-4: #3FA197; --seq-5: #0E6A66; --seq-6: #0A4744;
+
+  --radius: 0.75rem;
+
+  /* Motion durations (easing and overlay shadow are defined in @theme below) */
+  --duration-fast: 120ms;      /* hover, press, focus */
+  --duration-base: 200ms;      /* toggles, tabs, tooltips */
+  --duration-slow: 320ms;      /* drawers, dialogs, page transitions */
+
+  /* Sidebar */
+  --sidebar: #FFFFFF;
+  --sidebar-foreground: #10292B;
+  --sidebar-primary: #0E6A66;
+  --sidebar-primary-foreground: #FFFFFF;
+  --sidebar-accent: #E3EFEE;
+  --sidebar-accent-foreground: #0E6A66;
+  --sidebar-border: #D5E1E1;
+  --sidebar-ring: #0E6A66;
+}
+
+.dark {
+  --background: #0B1718;
+  --foreground: #E4EFEE;
+  --card: #122224;
+  --card-foreground: #E4EFEE;
+  --popover: #122224;
+  --popover-foreground: #E4EFEE;
+
+  --primary: #4CC0B4;
+  --primary-foreground: #062221;
+  --primary-hover: #6FD3C8;
+  --primary-soft: #183133;
+  --brass: #D8B166;
+  --brass-ink: #D8B166;
+  --brass-soft: #2A2618;
+
+  --secondary: #1A2F31;
+  --secondary-foreground: #E4EFEE;
+  --muted: #1A2F31;
+  --muted-foreground: #93ACAC;
+  --accent: #183133;
+  --accent-foreground: #E4EFEE;
+  --destructive: #F08A7C;
+  --success: #6FD19A;
+  --warning: #E8B65A;
+  --border: #24393B;
+  --input: #577173;
+  --ring: #4CC0B4;
+
+  --chart-1: #1FA89C;
+  --chart-2: #BE9038;
+  --chart-3: #5590D8;
+  --chart-4: #62A855;
+  --chart-5: #BC70BA;
+  /* Sequential in dark mode runs dark → light */
+  --seq-1: #123A3A; --seq-2: #175450; --seq-3: #1F7570;
+  --seq-4: #2E9990; --seq-5: #4CC0B4; --seq-6: #9BE0D7;
+
+  --sidebar: #122224;
+  --sidebar-foreground: #E4EFEE;
+  --sidebar-primary: #4CC0B4;
+  --sidebar-primary-foreground: #062221;
+  --sidebar-accent: #183133;
+  --sidebar-accent-foreground: #4CC0B4;
+  --sidebar-border: #24393B;
+  --sidebar-ring: #4CC0B4;
+}
+
+/* Merge into the existing `@theme inline` block in globals.css */
+@theme inline {
+  --font-sans: var(--font-sans), "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: var(--font-display), "Instrument Serif", Georgia, "Times New Roman", serif;
+
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-brass: var(--brass);
+  --color-brass-ink: var(--brass-ink);
+  --color-brass-soft: var(--brass-soft);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-seq-1: var(--seq-1);
+  --color-seq-2: var(--seq-2);
+  --color-seq-3: var(--seq-3);
+  --color-seq-4: var(--seq-4);
+  --color-seq-5: var(--seq-5);
+  --color-seq-6: var(--seq-6);
+  /* (the existing --color-* mappings for background, card, primary, chart-1…5, sidebar etc. stay as they are) */
+
+  /* Type scale (use font-display for display/h1/h2/figure, font-sans for the rest) */
+  --text-display: 4rem;      --text-display--line-height: 1;     --text-display--letter-spacing: -0.01em;
+  --text-h1: 2.75rem;        --text-h1--line-height: 1.1;
+  --text-h2: 2rem;           --text-h2--line-height: 1.2;
+  --text-h3: 1.25rem;        --text-h3--line-height: 1.4;
+  --text-body: 1rem;         --text-body--line-height: 1.625;
+  --text-small: 0.875rem;    --text-small--line-height: 1.55;
+  --text-label: 0.75rem;     --text-label--line-height: 1.35;    --text-label--letter-spacing: 0.08em;
+  --text-figure: 3rem;       --text-figure--line-height: 1;
+
+  /* Elevation & easing → utilities shadow-overlay, ease-soft, ease-soft-in-out */
+  --shadow-overlay: 0 8px 24px rgb(16 41 43 / 0.12);
+  --ease-soft: cubic-bezier(.2,.8,.2,1);
+  --ease-soft-in-out: cubic-bezier(.65,0,.35,1);
+}
+
+/* Respect reduced motion everywhere */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; animation-iteration-count: 1 !important; transition-duration: 1ms !important; scroll-behavior: auto !important; }
+}
+
+/* Logo colours are fixed and never follow the theme:
+   lagoon #0E6A66 · deep lagoon #0A5652 · brass #D8B166 · gold (portion) #F0D594 · grout #052826 */

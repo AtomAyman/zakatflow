@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Zakatfolio Brand Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Hanken+Grotesk:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500&display=swap">
+<style>
+/* Layout: a single editorial column (max 1120px) with full-width sections; specimens sit in grids.
+   Tokens below ARE the Zakatfolio brand tokens (light first, dark redefined). */
+:root{
+  --background:#F4F7F7; --card:#FFFFFF; --foreground:#10292B; --muted:#E6EFEE; --muted-foreground:#4A6466;
+  --primary:#0E6A66; --primary-hover:#0B5753; --primary-foreground:#FFFFFF; --primary-soft:#E3EFEE;
+  --brass:#A87B2F; --brass-ink:#7D5A1E; --brass-soft:#F5EDDD;
+  --border:#D5E1E1; --input:#738C8D; --ring:#0E6A66;
+  --success:#1F7A4D; --warning:#8A5A00; --destructive:#B42318;
+  --viz-1:#00897D; --viz-2:#C08A1E; --viz-3:#2F78C4; --viz-4:#4E9A3E; --viz-5:#A957A6;
+  --seq-1:#E3F1EF; --seq-2:#B5DCD7; --seq-3:#7FC2BA; --seq-4:#3FA197; --seq-5:#0E6A66; --seq-6:#0A4744;
+  --f-display:'Instrument Serif',Georgia,'Times New Roman',serif;
+  --f-sans:'Hanken Grotesk',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --f-ar:'Noto Naskh Arabic','Geeza Pro',serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --background:#0B1718; --card:#122224; --foreground:#E4EFEE; --muted:#1A2F31; --muted-foreground:#93ACAC;
+  --primary:#4CC0B4; --primary-hover:#6FD3C8; --primary-foreground:#062221; --primary-soft:#183133;
+  --brass:#D8B166; --brass-ink:#D8B166; --brass-soft:#2A2618;
+  --border:#24393B; --input:#577173; --ring:#4CC0B4;
+  --success:#6FD19A; --warning:#E8B65A; --destructive:#F08A7C;
+  --viz-1:#1FA89C; --viz-2:#BE9038; --viz-3:#5590D8; --viz-4:#62A855; --viz-5:#BC70BA;
+  --seq-1:#123A3A; --seq-2:#175450; --seq-3:#1F7570; --seq-4:#2E9990; --seq-5:#4CC0B4; --seq-6:#9BE0D7;
+  color-scheme:dark}}
+:root[data-theme="dark"]{
+  --background:#0B1718; --card:#122224; --foreground:#E4EFEE; --muted:#1A2F31; --muted-foreground:#93ACAC;
+  --primary:#4CC0B4; --primary-hover:#6FD3C8; --primary-foreground:#062221; --primary-soft:#183133;
+  --brass:#D8B166; --brass-ink:#D8B166; --brass-soft:#2A2618;
+  --border:#24393B; --input:#577173; --ring:#4CC0B4;
+  --success:#6FD19A; --warning:#E8B65A; --destructive:#F08A7C;
+  --viz-1:#1FA89C; --viz-2:#BE9038; --viz-3:#5590D8; --viz-4:#62A855; --viz-5:#BC70BA;
+  --seq-1:#123A3A; --seq-2:#175450; --seq-3:#1F7570; --seq-4:#2E9990; --seq-5:#4CC0B4; --seq-6:#9BE0D7;
+  color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--background);color:var(--foreground);font:16px/1.6 var(--f-sans);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 80px}
+h1,h2,h3,h4{margin:0;text-wrap:balance;font-weight:400}
+p{margin:0}
+.wrap{max-width:1120px;margin:0 auto;display:flex;flex-direction:column;gap:88px}
+.eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600}
+.lead{font-size:18px;color:var(--muted-foreground);max-width:62ch}
+.muted{color:var(--muted-foreground)}
+.num{font-variant-numeric:tabular-nums}
+section{display:flex;flex-direction:column;gap:28px}
+.sec-head{display:grid;grid-template-columns:200px 1fr;gap:24px;align-items:baseline;border-top:1px solid var(--border);padding-top:20px}
+.sec-head h2{font-family:var(--f-display);font-size:clamp(34px,4vw,44px);line-height:1.05}
+.sec-head .eyebrow{padding-top:6px}
+@media (max-width:720px){.sec-head{grid-template-columns:1fr;gap:6px}}
+.body-col{margin-left:224px;display:flex;flex-direction:column;gap:24px;min-width:0}
+@media (max-width:720px){.body-col{margin-left:0}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+@media (max-width:820px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.grid2,.grid3{grid-template-columns:1fr}}
+.panel{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;min-width:0}
+.cap{font-size:13px;color:var(--muted-foreground);margin-top:10px}
+h3{font-family:var(--f-sans);font-weight:600;font-size:17px}
+
+/* ---- cover ---- */
+.cover{padding-top:56px;display:flex;flex-direction:column;gap:28px}
+.cover .lockup{height:72px;width:auto;max-width:100%;color:var(--foreground)}
+.cover h1{font-family:var(--f-display);font-size:clamp(48px,7vw,84px);line-height:1;letter-spacing:-.01em}
+.cover h1 em{color:var(--primary)}
+.cover-meta{display:flex;flex-wrap:wrap;gap:8px 28px;font-size:14px;color:var(--muted-foreground)}
+.cover-meta b{color:var(--foreground);font-weight:600}
+.toc{display:flex;flex-wrap:wrap;gap:8px}
+.toc a{font-size:13px;color:var(--foreground);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:5px 12px;background:var(--card)}
+.toc a:hover{border-color:var(--primary)}
+.toc a:focus-visible,button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+
+/* ---- logo ---- */
+.mark-c{color:var(--primary)} .mark-a{color:var(--brass)}
+.logo-stage{display:flex;align-items:center;justify-content:center;min-height:200px;border-radius:14px}
+.stage-light{background:#F4F7F7;border:1px solid #D5E1E1}
+.stage-dark{background:#0B1718}
+.stage-teal{background:#0E6A66}
+.logo-stage svg{max-width:84%;height:auto}
+.anatomy{display:grid;grid-template-columns:240px 1fr;gap:24px;align-items:center}
+@media (max-width:640px){.anatomy{grid-template-columns:1fr}}
+.anatomy ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:8px}
+.sizes{display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.sizes figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted-foreground)}
+.dont{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+@media (max-width:720px){.dont{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dont figure{margin:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 12px;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:12.5px;color:var(--muted-foreground);text-align:center}
+.dont .x{color:var(--destructive);font-weight:700}
+.alts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.alts{grid-template-columns:1fr}}
+.alts figure{margin:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-size:13px;color:var(--muted-foreground)}
+.alts figure.chosen{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.alts b{color:var(--foreground)}
+
+/* ---- colour ---- */
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}
+.sw{border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--card)}
+.sw .chip{height:76px;display:flex;align-items:flex-end;padding:8px 10px;font-size:12px;font-weight:600}
+.sw .meta{padding:8px 10px;font-size:12px;color:var(--muted-foreground);display:flex;flex-direction:column;gap:2px}
+.sw .meta b{color:var(--foreground);font-weight:600;font-size:13px}
+.tbl-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13.5px;min-width:640px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:middle}
+th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted-foreground);font-weight:600}
+tr:last-child td{border-bottom:0}
+td code{font-size:12.5px}
+.dot{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:6px;border:1px solid rgba(127,127,127,.35)}
+.pass{color:var(--success);font-weight:600}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.9em}
+
+/* ---- type ---- */
+.spec{display:grid;grid-template-columns:150px 1fr;gap:16px;align-items:baseline;padding-block:14px;border-bottom:1px solid var(--border)}
+.spec:last-child{border-bottom:0}
+.spec .lbl{font-size:12.5px;color:var(--muted-foreground)}
+@media (max-width:560px){.spec{grid-template-columns:1fr;gap:4px}}
+.fam{display:flex;flex-direction:column;gap:6px}
+.fam .big{font-size:64px;line-height:1}
+.serif{font-family:var(--f-display)}
+.ar{font-family:var(--f-ar)}
+
+/* ---- voice ---- */
+.voice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:640px){.voice-grid{grid-template-columns:1fr}}
+.vp{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:10px}
+.vp .ex{display:grid;grid-template-columns:52px 1fr;gap:8px;font-size:14.5px}
+.vp .ex b{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding-top:3px}
+.vp .do b{color:var(--success)} .vp .no b{color:var(--destructive)}
+.vp .no span{color:var(--muted-foreground);text-decoration:line-through;text-decoration-color:var(--destructive)}
+
+/* ---- icons ---- */
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.icons figure{margin:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:16px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;font-size:12px;color:var(--muted-foreground)}
+.icons svg{width:24px;height:24px;color:var(--foreground)}
+
+/* ---- charts ---- */
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted-foreground)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.tip{position:absolute;pointer-events:none;background:var(--foreground);color:var(--background);font-size:12.5px;padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translate(-50%,-110%);opacity:0;transition:opacity .12s}
+.tip b{font-weight:600}
+.ramp{display:grid;grid-template-columns:repeat(6,1fr);border-radius:10px;overflow:hidden;height:36px}
+.status{display:flex;flex-wrap:wrap;gap:8px}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:4px 10px;border-radius:999px;border:1px solid currentColor}
+
+/* ---- mockups (scoped "app" ui) ---- */
+.mock{background:var(--background);border:1px solid var(--border);border-radius:18px;overflow:hidden}
+.mock-nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 22px;border-bottom:1px solid var(--border);background:var(--card)}
+.mock-nav .lk{height:26px;width:auto;color:var(--foreground)}
+.mock-nav nav{display:flex;gap:18px;font-size:14px;color:var(--muted-foreground)}
+@media (max-width:640px){.mock-nav nav{display:none}}
+.btn{display:inline-flex;align-items:center;gap:8px;font:600 14px var(--f-sans);border-radius:10px;padding:10px 16px;border:1px solid transparent;cursor:default}
+.btn.p{background:var(--primary);color:var(--primary-foreground)}
+.btn.s{background:var(--card);color:var(--foreground);border-color:var(--border)}
+.btn.sm{padding:7px 12px;font-size:13px}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:32px;padding:44px 32px;align-items:center}
+@media (max-width:820px){.hero{grid-template-columns:1fr;padding:32px 20px}}
+.hero h3{font-family:var(--f-display);font-weight:400;font-size:clamp(40px,5vw,58px);line-height:1.02;letter-spacing:-.01em}
+.hero h3 em{color:var(--primary)}
+.hero p{color:var(--muted-foreground);font-size:17px;max-width:46ch;margin-top:14px}
+.ctas{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.trust{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;font-size:13.5px;color:var(--muted-foreground)}
+.trust span{display:inline-flex;align-items:center;gap:7px}
+.trust svg{width:16px;height:16px;color:var(--primary)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.card .lbl{font-size:13px;color:var(--muted-foreground);font-weight:500}
+.amt{font-family:var(--f-display);font-size:48px;line-height:1;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:var(--primary-soft);color:var(--primary);white-space:nowrap}
+.pill.brass{background:var(--brass-soft);color:var(--brass-ink)}
+.meter{height:8px;border-radius:99px;background:var(--muted);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--primary);border-radius:inherit}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;color:var(--muted-foreground);font-variant-numeric:tabular-nums}
+.row b{color:var(--foreground);font-weight:600}
+.dash{display:grid;grid-template-columns:220px 1fr;min-height:560px}
+@media (max-width:820px){.dash{grid-template-columns:1fr}}
+.side{border-right:1px solid var(--border);background:var(--card);padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+@media (max-width:820px){.side{display:none}}
+.side .lk{height:24px;width:auto;margin:2px 8px 18px;color:var(--foreground)}
+.side a{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--muted-foreground);text-decoration:none;padding:8px 10px;border-radius:9px}
+.side a svg{width:18px;height:18px}
+.side a.on{background:var(--primary-soft);color:var(--primary);font-weight:600}
+.side .sheet{margin-top:auto;font-size:12.5px;color:var(--muted-foreground);border:1px solid var(--border);border-radius:10px;padding:10px;display:flex;gap:8px;align-items:flex-start}
+.side .sheet svg{width:16px;height:16px;color:var(--success);flex:none;margin-top:2px}
+.main{padding:24px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.main-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}
+.main-head h4{font-family:var(--f-display);font-size:34px;line-height:1.05}
+.dgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px}
+@media (max-width:980px){.dgrid{grid-template-columns:1fr}}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:560px){.kv{grid-template-columns:1fr}}
+.kv .card{gap:6px;padding:16px}
+.kv .v{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.hawl{display:flex;align-items:center;gap:14px}
+.onb{display:grid;grid-template-columns:1fr;justify-items:center;padding:36px 20px 40px;gap:22px}
+.onb .inner{width:100%;max-width:560px;display:flex;flex-direction:column;gap:20px}
+.steps{display:flex;gap:6px}
+.steps i{flex:1;height:4px;border-radius:99px;background:var(--muted)}
+.steps i.on{background:var(--primary)}
+.onb h4{font-family:var(--f-display);font-size:38px;line-height:1.05}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:480px){.choices{grid-template-columns:1fr}}
+.choice{border:1px solid var(--border);background:var(--card);border-radius:12px;padding:14px 16px;display:flex;flex-direction:column;gap:2px}
+.choice b{font-weight:600}
+.choice span{font-size:13px;color:var(--muted-foreground)}
+.choice.sel{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary);background:var(--primary-soft)}
+.note{display:flex;gap:10px;font-size:13.5px;color:var(--muted-foreground);background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px}
+.note svg{width:18px;height:18px;flex:none;color:var(--primary);margin-top:1px}
+.email{max-width:600px;margin:0 auto;background:#FFFFFF;color:#10292B;border:1px solid #D5E1E1;border-radius:12px;overflow:hidden;font-family:var(--f-sans)}
+.email .eh{display:flex;justify-content:space-between;align-items:center;padding:22px 28px;border-bottom:1px solid #D5E1E1}
+.email .eh svg{height:24px;width:auto;color:#10292B}
+.email .eh span{font-size:12px;color:#4A6466}
+.email .eb{padding:28px;display:flex;flex-direction:column;gap:14px}
+.email h5{margin:0;font-family:var(--f-display);font-weight:400;font-size:30px;line-height:1.1}
+.email p{color:#4A6466;font-size:15px}
+.email .ebtn{align-self:flex-start;background:#0E6A66;color:#fff;border-radius:10px;padding:11px 18px;font-weight:600;font-size:14px}
+.email .ef{padding:16px 28px;background:#F4F7F7;font-size:12px;color:#4A6466}
+.files{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px;font-size:13.5px}
+.files div{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.files code{color:var(--foreground)}
+.files span{display:block;color:var(--muted-foreground);font-size:12.5px}
+.vseg{display:inline-flex;background:var(--muted);border-radius:10px;padding:3px;gap:2px}
+.vseg button{font:500 13px var(--f-sans);border:0;background:transparent;color:var(--muted-foreground);padding:6px 12px;border-radius:8px;cursor:pointer}
+.vseg button[aria-pressed="true"]{background:var(--card);color:var(--foreground);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.vseg button:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+#asset-table{min-width:520px}
+#asset-table td:not(:first-child),#asset-table th:not(:first-child){text-align:right}
+.donut-wrap{display:flex;gap:28px;align-items:center;flex-wrap:wrap;justify-content:center}
+.donut-wrap svg{width:280px;max-width:100%;height:auto}
+[hidden]{display:none!important}
+.flow-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--border);padding-top:14px}
+@media (max-width:640px){.flow-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow-sum div{display:flex;flex-direction:column;gap:2px}
+.flow-sum b{font-size:20px;font-weight:600}
+.flow-sum .zk b{font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--primary)}
+.sk-link{transition:opacity .15s}
+#flow-zakat[aria-pressed="true"]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.cmp{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:13.5px;font-weight:600}
+.field .st{font-weight:500;font-size:11px;color:var(--muted-foreground);background:var(--muted);border-radius:99px;padding:1px 7px;margin-left:6px}
+.inp{display:flex;align-items:center;gap:8px;height:40px;border:1px solid var(--input);border-radius:10px;background:var(--card);padding:0 12px}
+.inp input{border:0;outline:0;background:transparent;font:500 15px var(--f-sans);color:var(--foreground);width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.inp .pre{color:var(--muted-foreground);font-size:14px}
+.inp.focus{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in srgb,var(--primary) 22%,transparent)}
+.inp.err{border-color:var(--destructive)}
+.inp.dis{background:var(--muted);border-color:var(--border)}
+.inp.dis input{color:var(--muted-foreground)}
+.inp.sel{justify-content:space-between;font-size:14px}
+.inp .chev{color:var(--muted-foreground);font-size:11px}
+.help{font-size:12.5px;color:var(--muted-foreground);display:flex;gap:6px;align-items:center}
+.errtx{color:var(--destructive)}
+.tg-row{display:flex;gap:10px;align-items:center;font-size:14px;padding-block:4px}
+.tg{width:36px;height:22px;border-radius:99px;background:var(--muted);border:1px solid var(--input);position:relative;flex:none}
+.tg i{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tg.on{background:var(--primary);border-color:var(--primary)}
+.tg.on i{left:16px}
+.btnrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn.g{background:transparent;color:var(--foreground)}
+.btn.d{background:var(--card);color:var(--destructive);border-color:color-mix(in srgb,var(--destructive) 45%,transparent)}
+.btn.off{opacity:.45}
+.btn.busy{gap:8px}
+.spin{width:14px;height:14px;border-radius:50%;border:2px solid color-mix(in srgb,var(--primary-foreground) 35%,transparent);border-top-color:var(--primary-foreground);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 14px;box-shadow:0 8px 24px rgb(16 41 43 / .12)}
+.toast svg{width:18px;height:18px;flex:none}
+.toast div{display:flex;flex-direction:column;flex:1;min-width:0;font-size:13.5px}
+.toast div span{color:var(--muted-foreground);font-size:12.5px}
+.toast.er{border-color:color-mix(in srgb,var(--destructive) 35%,var(--border))}
+.empty{border:1px dashed var(--input);border-radius:14px;padding:22px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:14px}
+.empty svg{width:24px;height:24px;color:var(--muted-foreground)}
+.empty span{color:var(--muted-foreground);font-size:13px;max-width:34ch}
+.skel-card{border:1px solid var(--border);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;background:var(--card)}
+.skel-card i{display:block;height:12px;border-radius:6px;background:linear-gradient(90deg,var(--muted) 25%,color-mix(in srgb,var(--muted) 40%,var(--card)) 50%,var(--muted) 75%);background-size:200% 100%;animation:shim 1.4s ease-in-out infinite}
+@keyframes shim{to{background-position:-200% 0}}
+@media (prefers-reduced-motion:reduce){.skel-card i,.spin{animation:none}}
+.spacing{display:flex;flex-direction:column;gap:8px;font-size:13px}
+.spacing div{display:grid;grid-template-columns:100px 28px 1fr;gap:10px;align-items:center}
+.spacing i{display:block;height:12px;background:var(--primary);border-radius:3px}
+.spacing span{color:var(--muted-foreground)}
+.kvlist{display:flex;flex-direction:column;font-size:13.5px}
+.kvlist div{display:grid;grid-template-columns:170px 1fr;gap:12px;padding:8px 0;border-bottom:1px solid var(--border)}
+.kvlist div:last-child{border-bottom:0}
+.kvlist span{color:var(--muted-foreground)}
+.kvlist b{font-weight:500}
+@media (max-width:560px){.kvlist div{grid-template-columns:1fr;gap:2px}}
+.phones{display:flex;gap:24px;flex-wrap:wrap;justify-content:center}
+.phone{width:300px;max-width:100%;height:600px;border:10px solid #1B2A2B;border-radius:40px;background:var(--background);overflow:hidden;display:flex;flex-direction:column}
+.phone .scr{flex:1;padding:18px 14px 14px;display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.ph-top{display:flex;align-items:center;gap:10px}
+.ph-donut{display:flex;gap:14px;align-items:center}
+.tabs{display:flex;justify-content:space-around;border-top:1px solid var(--border);background:var(--card);padding:8px 4px 14px}
+.tabs span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted-foreground)}
+.tabs span.on{color:var(--primary);font-weight:600}
+.tabs svg{width:20px;height:20px}
+.flow{display:flex;flex-direction:column;gap:0;border-left:2px solid var(--border);margin-left:14px}
+.fstep{display:grid;grid-template-columns:30px 1fr;gap:14px;padding:0 0 18px;margin-left:-16px}
+.fstep .n{width:30px;height:30px;border-radius:50%;background:var(--card);border:2px solid var(--primary);color:var(--primary);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px}
+.fstep.done .n{background:var(--primary);color:var(--primary-foreground)}
+.fstep div{display:flex;flex-direction:column;gap:3px;font-size:14px;padding-top:4px}
+.fstep div span{color:var(--muted-foreground)}
+.fstep em{font-style:normal;color:var(--warning);font-weight:500}
+pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;overflow-x:auto;font-size:12.5px;line-height:1.55}
+@media (prefers-reduced-motion:no-preference){.toc a,.tip{transition:all .15s}}
+</style>
+
+<!-- ===== shared SVG symbols ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="mkw" viewBox="4 4 40 40"><defs><mask id="zf-w" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect x="5" y="5" width="38" height="38" rx="8" fill="#fff"/><g stroke="#000" stroke-width="1.7000000000000002" fill="none" stroke-linejoin="miter"><polygon points="14,12.55 34,12.55 34,17.55 21.1,30.45 34,30.45 34,35.45 14,35.45 14,30.45 26.9,17.55 14,17.55"/><path d="M14 12.55 L0 -1.45 M34 12.55 L48 -1.45 M34 35.45 L48 49.45 M14 35.45 L0 49.45 M24 12.55 V0 M24 35.45 V48 M20.45 24 H0 M27.55 24 H48 M19.5 12.55 V17.55"/></g></mask></defs><rect x="5" y="5" width="38" height="38" rx="8" fill="#FFFFFF" mask="url(#zf-w)"/></symbol>
+    <symbol id="mk" viewBox="4 4 40 40"><defs><clipPath id="mk-c"><rect x="5" y="5" width="38" height="38" rx="8"/></clipPath></defs><g clip-path="url(#mk-c)"><rect x="5" y="5" width="38" height="38" fill="#0E6A66"/><g fill="#0A5652"><polygon points="5,5 24,5 24,12.55 14,12.55"/><polygon points="43,43 24,43 24,35.45 34,35.45"/><polygon points="43,5 43,24 27.55,24 34,17.55 34,12.55"/><polygon points="5,43 5,24 20.45,24 14,30.45 14,35.45"/></g><polygon points="14,12.55 34,12.55 34,17.55 21.1,30.45 34,30.45 34,35.45 14,35.45 14,30.45 26.9,17.55 14,17.55" fill="#D8B166"/><g fill="#F0D594"><rect x="14" y="12.55" width="5.5" height="5"/></g><g stroke="#052826" stroke-width="1.3" fill="none" stroke-linejoin="miter"><polygon points="14,12.55 34,12.55 34,17.55 21.1,30.45 34,30.45 34,35.45 14,35.45 14,30.45 26.9,17.55 14,17.55"/><path d="M14 12.55 L0 -1.45 M34 12.55 L48 -1.45 M34 35.45 L48 49.45 M14 35.45 L0 49.45 M24 12.55 V0 M24 35.45 V48 M20.45 24 H0 M27.55 24 H48 M19.5 12.55 V17.55"/></g></g></symbol>
+    <symbol id="wm" viewBox="18 -748 3336 757"><path fill="currentColor" d="M40 0Q26 0 20.5 -8.0Q15 -16 21 -29L310 -674Q316 -690 299 -690H199Q162 -690 131.5 -666.5Q101 -643 81 -577L66 -527Q63 -514 52 -514Q37 -514 39 -531L57 -717Q59 -740 74 -740Q81 -740 87.0 -735.0Q93 -730 107.5 -725.0Q122 -720 154 -720H375Q389 -720 394.5 -712.5Q400 -705 394 -691L105 -46Q99 -30 116 -30H227Q255 -30 282.0 -38.0Q309 -46 330.0 -71.5Q351 -97 361 -148L374 -215Q377 -228 389 -228Q403 -228 401 -211L389 -23Q387 0 364 0Z M542.0 9Q500.0 9 473.0 -17.5Q446.0 -44 446.0 -88Q446.0 -131 473.0 -169.5Q500.0 -208 547.0 -239.0Q594.0 -270 654.0 -289Q667.0 -293 667.0 -306V-397Q667.0 -445 652.0 -465.5Q637.0 -486 611.0 -486Q586.0 -486 565.5 -463.5Q545.0 -441 536.0 -388Q531.0 -356 514.5 -341.5Q498.0 -327 481.0 -327Q453.0 -327 453.0 -355Q453.0 -384 469.5 -412.5Q486.0 -441 513.0 -464.5Q540.0 -488 572.0 -502.0Q604.0 -516 636.0 -516Q735.0 -516 735.0 -401V-95Q735.0 -53 756.0 -53Q769.0 -53 780.0 -70.5Q791.0 -88 791.0 -130Q791.0 -146 804.0 -146Q816.0 -146 816.0 -129Q816.0 -56 790.5 -23.5Q765.0 9 733.0 9Q709.0 9 695.0 -10.5Q681.0 -30 676.0 -57Q675.0 -67 667.5 -67.5Q660.0 -68 653.0 -58Q629.0 -25 604.0 -8.0Q579.0 9 542.0 9ZM569.0 -37Q595.0 -37 617.0 -55.5Q639.0 -74 653.0 -105.0Q667.0 -136 667.0 -175V-248Q667.0 -267 646.0 -259Q585.0 -237 551.5 -198.5Q518.0 -160 518.0 -106Q518.0 -37 569.0 -37Z M843.0 0Q831.0 0 831.0 -11Q831.0 -21 842.0 -23L856.0 -25Q877.0 -28 883.5 -37.0Q890.0 -46 890.0 -67V-640Q890.0 -658 884.5 -664.5Q879.0 -671 865.0 -673L844.0 -676Q833.0 -678 833.0 -688Q833.0 -698 844.0 -700Q872.0 -706 891.0 -714.0Q910.0 -722 923.0 -730Q939.0 -740 947.0 -740Q958.0 -740 958.0 -724V-305Q958.0 -295 966.5 -292.5Q975.0 -290 983.0 -299L1100.0 -425Q1121.0 -448 1117.5 -463.5Q1114.0 -479 1094.0 -483L1071.0 -487Q1058.0 -490 1058.0 -500Q1058.0 -510 1072.0 -510H1244.0Q1258.0 -510 1258.0 -499Q1258.0 -488 1245.0 -487L1236.0 -486Q1213.0 -484 1190.0 -468.5Q1167.0 -453 1135.0 -420L1073.0 -354Q1052.0 -331 1063.0 -309L1189.0 -67Q1200.0 -47 1213.0 -38.0Q1226.0 -29 1245.0 -25L1255.0 -23Q1267.0 -20 1267.0 -11Q1267.0 0 1253.0 0H1079.0Q1065.0 0 1065.0 -11Q1065.0 -21 1078.0 -23L1095.0 -25Q1133.0 -30 1111.0 -74L1016.0 -259Q1011.0 -269 1001.5 -270.0Q992.0 -271 984.0 -263L973.0 -252Q964.0 -243 961.0 -234.0Q958.0 -225 958.0 -214V-67Q958.0 -46 964.5 -37.0Q971.0 -28 992.0 -26L1019.0 -23Q1030.0 -21 1030.0 -11Q1030.0 0 1018.0 0Z M1360.0 9Q1318.0 9 1291.0 -17.5Q1264.0 -44 1264.0 -88Q1264.0 -131 1291.0 -169.5Q1318.0 -208 1365.0 -239.0Q1412.0 -270 1472.0 -289Q1485.0 -293 1485.0 -306V-397Q1485.0 -445 1470.0 -465.5Q1455.0 -486 1429.0 -486Q1404.0 -486 1383.5 -463.5Q1363.0 -441 1354.0 -388Q1349.0 -356 1332.5 -341.5Q1316.0 -327 1299.0 -327Q1271.0 -327 1271.0 -355Q1271.0 -384 1287.5 -412.5Q1304.0 -441 1331.0 -464.5Q1358.0 -488 1390.0 -502.0Q1422.0 -516 1454.0 -516Q1553.0 -516 1553.0 -401V-95Q1553.0 -53 1574.0 -53Q1587.0 -53 1598.0 -70.5Q1609.0 -88 1609.0 -130Q1609.0 -146 1622.0 -146Q1634.0 -146 1634.0 -129Q1634.0 -56 1608.5 -23.5Q1583.0 9 1551.0 9Q1527.0 9 1513.0 -10.5Q1499.0 -30 1494.0 -57Q1493.0 -67 1485.5 -67.5Q1478.0 -68 1471.0 -58Q1447.0 -25 1422.0 -8.0Q1397.0 9 1360.0 9ZM1387.0 -37Q1413.0 -37 1435.0 -55.5Q1457.0 -74 1471.0 -105.0Q1485.0 -136 1485.0 -175V-248Q1485.0 -267 1464.0 -259Q1403.0 -237 1369.5 -198.5Q1336.0 -160 1336.0 -106Q1336.0 -37 1387.0 -37Z M1775.0 9Q1740.0 9 1717.5 -15.5Q1695.0 -40 1695.0 -96V-470Q1695.0 -482 1683.0 -482H1654.0Q1638.0 -482 1638.0 -494Q1638.0 -502 1647.0 -508Q1680.0 -531 1700.0 -557.5Q1720.0 -584 1735.0 -630Q1742.0 -651 1752.0 -651Q1763.0 -651 1763.0 -635V-524Q1763.0 -510 1777.0 -510H1842.0Q1858.0 -510 1858.0 -496Q1858.0 -482 1842.0 -482H1777.0Q1763.0 -482 1763.0 -468V-95Q1763.0 -73 1770.0 -60.5Q1777.0 -48 1796.0 -48Q1817.0 -48 1830.5 -69.0Q1844.0 -90 1848.0 -137Q1850.0 -151 1861.0 -151Q1873.0 -151 1873.0 -136Q1870.0 -59 1841.5 -25.0Q1813.0 9 1775.0 9Z M1967.0 -67V-458Q1967.0 -482 1943.0 -482H1920.0Q1908.0 -482 1908.0 -492Q1908.0 -502 1920.0 -503Q1967.0 -508 1967.0 -544V-550Q1967.0 -602 1982.5 -647.0Q1998.0 -692 2027.5 -720.0Q2057.0 -748 2100.0 -748Q2140.0 -748 2167.0 -725.0Q2194.0 -702 2194.0 -670Q2194.0 -651 2184.5 -641.5Q2175.0 -632 2159.0 -632Q2139.0 -632 2130.5 -645.0Q2122.0 -658 2117.0 -674.5Q2112.0 -691 2104.5 -704.0Q2097.0 -717 2078.0 -717Q2058.0 -717 2046.5 -694.5Q2035.0 -672 2035.0 -610V-522Q2035.0 -510 2047.0 -510H2133.0Q2148.0 -510 2148.0 -496Q2148.0 -482 2133.0 -482H2047.0Q2035.0 -482 2035.0 -470V-67Q2035.0 -46 2041.5 -38.0Q2048.0 -30 2069.0 -28L2122.0 -23Q2133.0 -21 2133.0 -12Q2133.0 0 2118.0 0H1910.0Q1895.0 0 1895.0 -11Q1895.0 -22 1908.0 -23L1933.0 -25Q1954.0 -27 1960.5 -36.5Q1967.0 -46 1967.0 -67Z M2338.0 9Q2287.0 9 2246.5 -25.5Q2206.0 -60 2182.0 -120.0Q2158.0 -180 2158.0 -254Q2158.0 -328 2182.0 -387.0Q2206.0 -446 2247.0 -481.0Q2288.0 -516 2338.0 -516Q2389.0 -516 2429.5 -481.0Q2470.0 -446 2494.0 -387.0Q2518.0 -328 2518.0 -254Q2518.0 -180 2494.5 -120.0Q2471.0 -60 2430.0 -25.5Q2389.0 9 2338.0 9ZM2338.0 -16Q2442.0 -16 2442.0 -254Q2442.0 -491 2338.0 -491Q2234.0 -491 2234.0 -254Q2234.0 -16 2338.0 -16Z M2558.0 0Q2546.0 0 2546.0 -11Q2546.0 -21 2557.0 -23L2571.0 -25Q2592.0 -28 2602.0 -37.0Q2612.0 -46 2612.0 -67V-640Q2612.0 -658 2606.5 -665.0Q2601.0 -672 2587.0 -673L2564.0 -676Q2553.0 -678 2553.0 -688Q2553.0 -698 2564.0 -700Q2592.0 -706 2612.0 -714.0Q2632.0 -722 2645.0 -730Q2661.0 -740 2669.0 -740Q2680.0 -740 2680.0 -724V-67Q2680.0 -46 2686.5 -37.5Q2693.0 -29 2714.0 -26L2737.0 -23Q2748.0 -21 2748.0 -11Q2748.0 0 2736.0 0Z M2867.0 -605Q2846.0 -605 2831.5 -620.0Q2817.0 -635 2817.0 -658Q2817.0 -681 2831.5 -695.5Q2846.0 -710 2867.0 -710Q2888.0 -710 2902.0 -695.5Q2916.0 -681 2916.0 -658Q2916.0 -635 2902.0 -620.0Q2888.0 -605 2867.0 -605ZM2783.0 0Q2768.0 0 2768.0 -11Q2768.0 -20 2781.0 -23L2793.0 -25Q2818.0 -29 2825.0 -37.5Q2832.0 -46 2832.0 -67V-403Q2832.0 -421 2826.5 -427.5Q2821.0 -434 2807.0 -436L2786.0 -439Q2773.0 -440 2773.0 -450Q2773.0 -458 2789.0 -461Q2820.0 -466 2839.0 -477.0Q2858.0 -488 2876.0 -504Q2885.0 -513 2891.0 -513Q2900.0 -513 2900.0 -501V-67Q2900.0 -46 2906.0 -37.0Q2912.0 -28 2929.0 -26L2954.0 -23Q2965.0 -21 2965.0 -12Q2965.0 0 2950.0 0Z M3174.0 9Q3123.0 9 3082.5 -25.5Q3042.0 -60 3018.0 -120.0Q2994.0 -180 2994.0 -254Q2994.0 -328 3018.0 -387.0Q3042.0 -446 3083.0 -481.0Q3124.0 -516 3174.0 -516Q3225.0 -516 3265.5 -481.0Q3306.0 -446 3330.0 -387.0Q3354.0 -328 3354.0 -254Q3354.0 -180 3330.5 -120.0Q3307.0 -60 3266.0 -25.5Q3225.0 9 3174.0 9ZM3174.0 -16Q3278.0 -16 3278.0 -254Q3278.0 -491 3174.0 -491Q3070.0 -491 3070.0 -254Q3070.0 -16 3174.0 -16Z"/></symbol>
+    <symbol id="alt-star" viewBox="4 4 40 40"><mask id="as-m" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><rect x="5" y="5" width="38" height="38" rx="8" fill="#fff"/><g fill="none" stroke="#000" stroke-width="2.2"><polygon points="24.00,10.42 27.98,14.40 33.60,14.40 33.60,20.02 37.58,24.00 33.60,27.98 33.60,33.60 27.98,33.60 24.00,37.58 20.02,33.60 14.40,33.60 14.40,27.98 10.42,24.00 14.40,20.02 14.40,14.40 20.02,14.40"/><path d="M24 10.42 V0 M24 37.58 V48 M10.42 24 H0 M37.58 24 H48 M14.4 14.4 L0 0 M33.6 14.4 L48 0 M33.6 33.6 L48 48 M14.4 33.6 L0 48"/></g></mask><rect x="5" y="5" width="38" height="38" rx="8" fill="currentColor" mask="url(#as-m)"/><rect x="20.6" y="20.6" width="6.8" height="6.8" fill="#D8B166" transform="rotate(45 24 24)"/></symbol>
+    <symbol id="alt-folio" viewBox="4 4 40 40">
+      <rect x="11" y="11" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" transform="rotate(45 24 24)"/>
+      <path d="M11 11 H30 L37 18 V37 H11 Z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/>
+      <path d="M30 11 V18 H37 Z" fill="currentColor"/>
+      <rect x="20.75" y="20.75" width="6.5" height="6.5" fill="currentColor" transform="rotate(45 24 24)"/>
+    </symbol>
+    <!-- Lucide-style UI icons, 24 grid, 1.75 stroke -->
+    <symbol id="i-calc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2.5" width="16" height="19" rx="2.5"/><path d="M8 6.5h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15v3M8 18h4"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/><path d="M15.5 13.2a2.6 2.6 0 1 1-2.9-1.2 2 2 0 0 0 2.9 1.2z"/></symbol>
+    <symbol id="i-sheet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2.5H6.5A2 2 0 0 0 4.5 4.5v15a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V8z"/><path d="M14 2.5V8h5.5M8 12h8M8 16h8M12 12v6"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21.5s7.5-3.5 7.5-9.5V5.5L12 2.5 4.5 5.5V12c0 6 7.5 9.5 7.5 9.5z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-gold" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 19.5h18l-2.2-6H5.2z"/><path d="M7.5 13.5l1.6-4.5h5.8l1.6 4.5"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 3.5v17h17"/><path d="M8 16v-4M12.5 16V8M17 16v-6"/></symbol>
+    <symbol id="i-hand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 15.5h3l4 2.5h5.5a1.8 1.8 0 0 0 0-3.6H11"/><path d="M5.5 13l2.8-2a3 3 0 0 1 1.9-.6h4.3l5-2.4a1.6 1.6 0 0 1 1.5 2.8L15 15"/><circle cx="15.5" cy="4.5" r="2"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5c-2-1.6-4.7-2-8.5-2v14c3.8 0 6.5.4 8.5 2 2-1.6 4.7-2 8.5-2v-14c-3.8 0-6.5.4-8.5 2z"/><path d="M12 6.5v14"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 6.5 2.5 8 2.5 8h-17S6 15.5 6 9z"/><path d="M10.2 20.5a2 2 0 0 0 3.6 0"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 7.5V5.5a1.5 1.5 0 0 0-1.5-1.5H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v3.5"/><path d="M3 6v12a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-3.5"/><path d="M21.5 12h-4a2 2 0 0 0 0 4h4z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4.5M12 8h.01"/></symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+
+<!-- ===== Cover ===== -->
+<header class="cover">
+  <svg class="lockup" viewBox="0 0 487 100" role="img" aria-label="Zakatfolio"><use href="#mk" x="0" y="0" width="100" height="100" class="mark-c" style="--k:#D8B166"/><use href="#wm" x="126" y="9" width="361" height="82"/></svg>
+  <span class="eyebrow">Brand guide · v1.0 · December 2026</span>
+  <h1>Zakat, made <em>clear.</em></h1>
+  <p class="lead">Zakatfolio helps Muslims calculate, track and pay their Zakat with confidence. Every year's numbers live in the user's own spreadsheet, never on our servers. This guide is the source of truth for the redesign: name, voice, colour, type, logo, icons, charts and sample screens.</p>
+  <div class="cover-meta"><span><b>Name</b> Zakatfolio · zuh-KAAT-foh-lee-oh</span><span><b>Tagline</b> Zakat, made clear.</span><span><b>Files</b> <code>docs/brand/</code></span></div>
+  <nav class="toc" aria-label="Sections">
+    <a href="#idea">Idea</a><a href="#voice">Voice</a><a href="#logo">Logo</a><a href="#icon">App icon</a><a href="#colour">Colour</a><a href="#type">Type</a><a href="#icons">Icons</a><a href="#data">Data viz</a><a href="#email">Email</a><a href="#mockups">Mockups</a><a href="#components">Components</a><a href="#layout">Layout</a><a href="#mobile">Mobile</a><a href="#onboarding">Onboarding</a><a href="#files">Files</a>
+  </nav>
+</header>
+
+<!-- ===== Idea ===== -->
+<section id="idea">
+  <div class="sec-head"><span class="eyebrow">01 · Idea</span><h2>A clear record, kept in your hands</h2></div>
+  <div class="body-col">
+    <p class="lead">A <em>folio</em> is a leaf of a ledger: the page where an honest account is written down. Zakatfolio is that page for your Zakat. It weighs your wealth carefully, shows the working for your madhab, and keeps every year's record in a spreadsheet you own.</p>
+    <div class="grid3">
+      <div class="panel"><h3>Clarity</h3><p class="cap">Plain-language answers to "does this count, and why?" for each line, across the four Sunni madhabs.</p></div>
+      <div class="panel"><h3>Custody</h3><p class="cap">Your data lives in your own Google Sheet (Excel next). We don't store your finances, and we don't link to your bank.</p></div>
+      <div class="panel"><h3>Continuity</h3><p class="cap">Your Hawl date on the Hijri calendar, a reminder before it arrives, and a folio for every year.</p></div>
+    </div>
+    <div class="panel"><h3>Positioning line</h3><p style="font-family:var(--f-display);font-size:28px;line-height:1.2;margin-top:6px">Calculate, track and pay your Zakat with confidence. Your numbers stay in your own spreadsheet.</p><p class="cap">Use this under the tagline on the landing page, in app-store descriptions and in press copy. App Store title: <b>Zakatfolio: Zakat Calculator</b>; subtitle: <b>Track, pay and remember Zakat</b>.</p></div>
+    <div class="panel">
+      <h3>Messaging</h3>
+      <div style="border-left:3px solid var(--brass);padding:4px 0 4px 16px;margin:10px 0 6px">
+        <div class="serif" style="font-size:34px;line-height:1.1">Zakat, made <em style="color:var(--primary)">clear.</em></div>
+        <div style="color:var(--muted-foreground);font-size:17px;margin-top:4px">Your numbers stay in your own spreadsheet.</div>
+      </div>
+      <p class="cap">The tagline names the benefit; the promise line carries our real difference. Use them together wherever there's room.</p>
+      <div class="tbl-wrap" style="margin-top:12px"><table>
+        <thead><tr><th>Level</th><th>Line</th><th>Where</th></tr></thead>
+        <tbody>
+          <tr><td><b>Tagline</b></td><td>Zakat, made clear.</td><td>Lockups, hero, social image, email footer</td></tr>
+          <tr><td><b>Promise</b></td><td>Your numbers stay in your own spreadsheet.</td><td>Directly under the tagline</td></tr>
+          <tr><td><b>Positioning</b></td><td>Calculate, track and pay your Zakat with confidence. Your numbers stay in your own spreadsheet.</td><td>Hero subheading, store descriptions, press</td></tr>
+          <tr><td><b>Descriptor</b></td><td>Zakat calculator and tracker</td><td>Page titles, search snippets</td></tr>
+          <tr><td><b>App Store</b></td><td>Zakatfolio: Zakat Calculator · Track, pay and remember Zakat</td><td>Apple App Store, Google Play</td></tr>
+          <tr><td><b>Proof points</b></td><td>All four madhabs · Hijri Zakat date · No bank linking</td><td>Trust row, store screenshots</td></tr>
+          <tr><td><b>Seasonal</b></td><td>Ready before Ramadan. · Never miss your Zakat date. · Last year's folio, ready to update.</td><td>Campaigns, reminder emails, notifications</td></tr>
+        </tbody></table></div>
+      <p class="cap">Never stack more than two slogan lines. Only <em>clear</em> may be set in the serif italic. Every privacy claim must be literally true. To A/B test later: "Know what you owe, and why." and "Every year, accounted for.", always with the promise line underneath.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Voice ===== -->
+<section id="voice">
+  <div class="sec-head"><span class="eyebrow">02 · Voice &amp; tone</span><h2>A knowledgeable friend who shows the working</h2></div>
+  <div class="body-col">
+    <p class="lead">Calm, exact and warm. We explain once, clearly, and never rush or pressure. We're careful with religious matters: we cite, we say where scholars differ, and we never overclaim.</p>
+    <div class="voice-grid">
+      <div class="vp"><h3>Explain the why</h3>
+        <div class="ex do"><b>Do</b><span>"Your gold is above nisab, so it counts this year. Here's how we got there."</span></div>
+        <div class="ex no"><b>Don't</b><span>"Unlock your Zakat potential!"</span></div></div>
+      <div class="vp"><h3>Be honest about privacy</h3>
+        <div class="ex do"><b>Do</b><span>"We write to your Google Sheet. We never see your balances."</span></div>
+        <div class="ex no"><b>Don't</b><span>"Bank-grade military encryption keeps you 100% safe."</span></div></div>
+      <div class="vp"><h3>Name differences of opinion</h3>
+        <div class="ex do"><b>Do</b><span>"Hanafi scholars include this; the other three schools don't. We've used your choice: Hanafi."</span></div>
+        <div class="ex no"><b>Don't</b><span>"This is obligatory for everyone."</span></div></div>
+      <div class="vp"><h3>Remind, don't nag</h3>
+        <div class="ex do"><b>Do</b><span>"Your Zakat date is in 14 days. Your numbers are ready to review."</span></div>
+        <div class="ex no"><b>Don't</b><span>"Don't miss your deadline! Act now!"</span></div></div>
+      <div class="vp"><h3>Gloss the terms once</h3>
+        <div class="ex do"><b>Do</b><span>"Nisab (the minimum wealth before Zakat is due) is $10,880 today."</span></div>
+        <div class="ex no"><b>Don't</b><span>"Your NW exceeds the nisab threshold per the hawl."</span></div></div>
+      <div class="vp"><h3>Keep it plain and short</h3>
+        <div class="ex do"><b>Do</b><span>Buttons say what happens: "Save to my sheet", "Mark as paid".</span></div>
+        <div class="ex no"><b>Don't</b><span>"Submit", "Proceed", "Sync data payload".</span></div></div>
+    </div>
+    <div class="panel"><h3>Words we use</h3><p class="cap" style="font-size:14px">Zakat (not Zakah or Zakaat in UI copy) · nisab · Hawl / your Zakat date · madhab · "your sheet" · "mark as paid" · "this year's folio". We write Arabic terms in plain Latin letters in the UI, with Arabic script (<span class="ar">زكاة</span>) only as an accent in marketing. No Quranic verses as decoration; when we cite one, we cite it in full with its reference.</p></div>
+  </div>
+</section>
+
+<!-- ===== Logo ===== -->
+<section id="logo">
+  <div class="sec-head"><span class="eyebrow">03 · Logo</span><h2>The Z tile</h2></div>
+  <div class="body-col">
+    <div class="anatomy">
+      <div class="logo-stage stage-light" style="min-height:240px"><svg viewBox="4 4 40 40" width="180" height="180" style="color:#0E6A66;--k:#D8B166" aria-label="Zakatfolio mark"><use href="#mk"/></svg></div>
+      <ol>
+        <li><b>The tile.</b> A square of lagoon teal, cut into pieces by fine dark grout like a panel of zellige. Eight lines radiate from the letter to every corner and edge, the way they radiate from the star in a traditional tile. Alternate pieces are glazed a deeper teal.</li>
+        <li><b>The Z.</b> Inlaid in brass at the centre: a geometric, point-symmetric Z drawn on the same 45° lines as the pattern around it. Zakatfolio's initial, set like a jewel in the tile.</li>
+        <li><b>The portion.</b> The first piece of the Z is a separate, brighter gold inlay: the share of your wealth that is set aside first, as Zakat. A whole Z at a glance; the meaning rewards a second look.</li>
+      </ol>
+    </div>
+    <div class="panel"><h3>Mark colours</h3><p class="cap">The mark always uses these five colours, on every background. They are fixed and do not switch with the theme.</p><div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:12px;font-size:13px"><span style="display:inline-flex;align-items:center;gap:8px"><span class="dot" style="width:22px;height:22px;background:#0E6A66"></span><span><b>Lagoon</b> <code class="muted">#0E6A66</code></span></span><span style="display:inline-flex;align-items:center;gap:8px"><span class="dot" style="width:22px;height:22px;background:#0A5652"></span><span><b>Deep lagoon</b> <code class="muted">#0A5652</code></span></span><span style="display:inline-flex;align-items:center;gap:8px"><span class="dot" style="width:22px;height:22px;background:#D8B166"></span><span><b>Brass</b> <code class="muted">#D8B166</code></span></span><span style="display:inline-flex;align-items:center;gap:8px"><span class="dot" style="width:22px;height:22px;background:#F0D594"></span><span><b>Gold (portion)</b> <code class="muted">#F0D594</code></span></span><span style="display:inline-flex;align-items:center;gap:8px"><span class="dot" style="width:22px;height:22px;background:#052826"></span><span><b>Grout</b> <code class="muted">#052826</code></span></span></div><p class="cap">One-colour versions (<code>-mono</code> in ink, <code>-white</code>) cut the Z, the portion and the lines out of a solid tile, for embossing, stamps and single-colour print.</p></div>
+    <div class="grid3">
+      <div><div class="logo-stage stage-light"><svg viewBox="0 0 487 100" style="width:84%;color:#10292B" aria-label="Zakatfolio"><use href="#mk" width="100" height="100" style="color:#0E6A66;--k:#D8B166"/><use href="#wm" x="126" y="9" width="361" height="82"/></svg></div><p class="cap">Primary lockup on light</p></div>
+      <div><div class="logo-stage stage-dark"><svg viewBox="0 0 487 100" style="width:84%;color:#E4EFEE" aria-label="Zakatfolio"><use href="#mk" width="100" height="100" style="color:#4CC0B4;--k:#D8B166"/><use href="#wm" x="126" y="9" width="361" height="82"/></svg></div><p class="cap">Reverse lockup on dark</p></div>
+      <div><div class="logo-stage stage-teal"><svg viewBox="0 0 487 100" style="width:84%;color:#FFFFFF" aria-label="Zakatfolio"><use href="#mkw" width="100" height="100"/><use href="#wm" x="126" y="9" width="361" height="82"/></svg></div><p class="cap">One-colour white on lagoon teal (marketing only)</p></div>
+    </div>
+    <div class="grid2">
+      <div class="panel"><h3>Clear space &amp; sizes</h3>
+        <p class="cap">Keep clear space of a quarter of the mark's height on every side. Minimum sizes: the lockup at 96px wide, the mark at 16px (use <code>favicon.svg</code> below 24px).</p>
+        <div class="sizes" style="margin-top:14px">
+          <figure><svg viewBox="4 4 40 40" width="16" height="16" style="color:var(--primary);--k:#D8B166"><use href="#mk"/></svg>16</figure>
+          <figure><svg viewBox="4 4 40 40" width="24" height="24" style="color:var(--primary);--k:#D8B166"><use href="#mk"/></svg>24</figure>
+          <figure><svg viewBox="4 4 40 40" width="32" height="32" style="color:var(--primary);--k:#D8B166"><use href="#mk"/></svg>32</figure>
+          <figure><svg viewBox="4 4 40 40" width="48" height="48" style="color:var(--primary);--k:#D8B166"><use href="#mk"/></svg>48</figure>
+          <figure><svg viewBox="0 0 487 100" width="120" style="color:var(--foreground)"><use href="#mk" width="100" height="100" style="color:var(--primary);--k:#D8B166"/><use href="#wm" x="126" y="9" width="361" height="82"/></svg>lockup 120</figure>
+        </div></div>
+      <div class="panel"><h3>Wordmark</h3>
+        <p class="cap">"Zakatfolio" is set in Instrument Serif with tracking of −0.5%, converted to outlines. One word, capital Z only. Never "ZakatFolio", "Zakat Folio" or "ZAKATFOLIO".</p>
+        <svg viewBox="18 -748 3336 757" style="width:100%;max-width:340px;margin-top:18px;color:var(--foreground)" aria-label="Zakatfolio wordmark"><use href="#wm" x="18" y="-748" width="3336" height="757"/></svg></div>
+    </div>
+    <h3>Don't</h3>
+    <div class="dont">
+      <figure><svg viewBox="4 4 40 40" width="56" height="56" style="filter:hue-rotate(150deg) saturate(1.6)"><use href="#mk"/></svg><span><span class="x">✗</span> Recolour outside the palette</span></figure>
+      <figure><svg viewBox="4 4 40 40" width="80" height="44" preserveAspectRatio="none" style="color:var(--primary);--k:#D8B166"><use href="#mk"/></svg><span><span class="x">✗</span> Stretch or squash</span></figure>
+      <figure><svg viewBox="4 4 40 40" width="56" height="56" style="color:var(--primary);--k:#D8B166;filter:drop-shadow(3px 4px 3px rgba(0,0,0,.45))"><use href="#mk"/></svg><span><span class="x">✗</span> Add shadows, glows or bevels</span></figure>
+      <figure><svg viewBox="4 4 40 40" width="56" height="56" style="color:var(--primary);--k:#D8B166;transform:rotate(22deg)"><use href="#mk"/></svg><span><span class="x">✗</span> Rotate the mark</span></figure>
+    </div>
+    <h3>Alternatives considered</h3>
+    <div class="alts">
+      <figure class="chosen"><svg viewBox="4 4 40 40" width="64" height="64"><use href="#mk"/></svg><b>Z tile (chosen)</b>A brass Z inlaid in a zellige tile, with its first piece set apart as the portion given.</figure>
+      <figure><svg viewBox="4 4 40 40" width="64" height="64" style="color:var(--primary)"><use href="#alt-star"/></svg><b>Star tile</b>The same tile structure with an eight-point star and a brass keystone. Beautiful, but says nothing about the name.</figure>
+      <figure><svg viewBox="4 4 40 40" width="64" height="64" style="color:var(--primary)"><use href="#alt-folio"/></svg><b>Folio seal (v1)</b>The first version: seal with a folded page corner.</figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== App icon ===== -->
+<section id="icon">
+  <div class="sec-head"><span class="eyebrow">04 · App icon &amp; favicon</span><h2>One tile, edge to edge</h2></div>
+  <div class="body-col">
+    <div style="display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end">
+      <figure style="margin:0;text-align:center" class="muted"><svg viewBox="5 5 38 38" width="180" height="180" aria-label="App icon"><use href="#mk" x="4" y="4" width="40" height="40"/></svg><figcaption class="cap">App icon · 1024</figcaption></figure>
+      <figure style="margin:0;text-align:center"><svg viewBox="5 5 38 38" width="76" height="76" aria-label="App icon"><use href="#mk" x="4" y="4" width="40" height="40"/></svg><figcaption class="cap">Home screen · 76</figcaption></figure>
+      <figure style="margin:0;text-align:center"><svg viewBox="4 4 40 40" width="32" height="32" aria-label="Favicon" style="color:#0E6A66;--k:#D8B166"><use href="#mk"/></svg><figcaption class="cap">Favicon · 32</figcaption></figure>
+      <figure style="margin:0;text-align:center"><svg viewBox="4 4 40 40" width="16" height="16" aria-label="Favicon" style="color:#0E6A66;--k:#D8B166"><use href="#mk"/></svg><figcaption class="cap">16</figcaption></figure>
+    </div>
+    <p class="muted">The app-store icon is a full square (<code>zakatfolio-app-icon.svg</code>); the stores round the corners themselves. The web and PWA version has the corners rounded already (<code>zakatfolio-app-icon-rounded.svg</code>). Export PNGs at 1024, 512, 192 and 180 (Apple touch icon) from these files. The favicon (<code>favicon.svg</code>) is the same tile with slightly heavier grout so the lines survive at 32px; at 16px it reads as a gold Z on teal, which is all it needs to do.</p>
+  </div>
+</section>
+
+<!-- ===== Colour ===== -->
+<section id="colour">
+  <div class="sec-head"><span class="eyebrow">05 · Colour</span><h2>Lagoon, mist and a little brass</h2></div>
+  <div class="body-col">
+    <p class="lead">One calm primary (lagoon teal), soft cool neutrals, and brass used sparingly for the moments that matter: the Z, a highlight, a "paid" seal. Green-and-gold is the category cliché; teal with brass is our own version of it, cooler and quieter.</p>
+    <div class="swatches" id="swatches"></div>
+    <h3>Tokens · light and dark</h3>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>Token</th><th>Light</th><th>Dark</th><th>Use</th><th>Contrast (L / D)</th></tr></thead>
+      <tbody id="tokrows"></tbody>
+    </table></div>
+    <p class="cap">All text pairs meet WCAG AA (4.5:1 for body text). Input borders and the brass mark meet 3:1 for non-text UI. Contrast is measured against the surface each token sits on.</p>
+  </div>
+</section>
+
+<!-- ===== Type ===== -->
+<section id="type">
+  <div class="sec-head"><span class="eyebrow">06 · Typography</span><h2>An elegant serif for moments, a clear sans for everything else</h2></div>
+  <div class="body-col">
+    <div class="grid2">
+      <div class="panel fam"><span class="eyebrow">Display</span><span class="big serif">Aa</span><b>Instrument Serif</b><span class="cap">Headlines, the big Zakat figure, section titles. One weight (Regular) plus Italic for emphasis. Never below 24px.</span></div>
+      <div class="panel fam"><span class="eyebrow">Interface &amp; text</span><span class="big" style="font-weight:500">Aa</span><b>Hanken Grotesk</b><span class="cap">UI, body, labels, numbers in tables (with tabular figures). Weights 400, 500, 600, 700.</span></div>
+    </div>
+    <div class="panel">
+      <div class="spec"><span class="lbl">Display · 64/64 · serif</span><span class="serif" style="font-size:clamp(40px,6vw,64px);line-height:1">Zakat, made <em>clear.</em></span></div>
+      <div class="spec"><span class="lbl">H1 · 44/48 · serif</span><span class="serif" style="font-size:clamp(32px,4.5vw,44px);line-height:1.1">This year's folio</span></div>
+      <div class="spec"><span class="lbl">H2 · 32/38 · serif</span><span class="serif" style="font-size:32px;line-height:1.2">Your assets</span></div>
+      <div class="spec"><span class="lbl">H3 · 20/28 · sans 600</span><span style="font-size:20px;font-weight:600">Gold and silver</span></div>
+      <div class="spec"><span class="lbl">Body · 16/26 · sans 400</span><span>Gold you wear regularly is exempt for most schools; Hanafi scholars include it. We've followed your choice.</span></div>
+      <div class="spec"><span class="lbl">Small · 14/22 · sans 400</span><span style="font-size:14px" class="muted">Prices updated 9:04 today from the London bullion market.</span></div>
+      <div class="spec"><span class="lbl">Label · 12/16 · sans 600 · +8%</span><span style="font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase" class="muted">Zakat due</span></div>
+      <div class="spec"><span class="lbl">Figure · serif 48</span><span class="serif num" style="font-size:48px;line-height:1">$11,250.00</span></div>
+      <div class="spec"><span class="lbl">Table figure · sans 500 · tnum</span><span class="num" style="font-weight:500">$18,400.00 &nbsp; $9,850.00 &nbsp; $41,200.00</span></div>
+      <div class="spec"><span class="lbl">Arabic accent · Noto Naskh Arabic</span><span class="ar" style="font-size:28px">زكاة · نصاب · حول</span></div>
+    </div>
+    <p class="muted">Pairing rules: the serif is for single statements and the main figure; it is never used for paragraphs, buttons or form labels. Numbers that line up in columns always use tabular figures (<code>font-variant-numeric: tabular-nums</code>).</p>
+  </div>
+</section>
+
+<!-- ===== Icons ===== -->
+<section id="icons">
+  <div class="sec-head"><span class="eyebrow">07 · Icon style</span><h2>Lucide, drawn lightly</h2></div>
+  <div class="body-col">
+    <p class="muted">Use <b>Lucide</b> (already in the app via <code>lucide-react</code>) at a stroke width of <b>1.75</b>, with round caps and joins, at 16, 20 or 24px. Icons are drawn in the text colour; use primary only for an active or selected state. No filled, duotone or emoji icons. The logo's seal is never used as a UI icon.</p>
+    <div class="icons">
+      <figure><svg><use href="#i-calc"/></svg>Calculate</figure>
+      <figure><svg><use href="#i-cal"/></svg>Hawl date</figure>
+      <figure><svg><use href="#i-sheet"/></svg>Your sheet</figure>
+      <figure><svg><use href="#i-shield"/></svg>Privacy</figure>
+      <figure><svg><use href="#i-gold"/></svg>Gold &amp; silver</figure>
+      <figure><svg><use href="#i-chart"/></svg>History</figure>
+      <figure><svg><use href="#i-hand"/></svg>Payments</figure>
+      <figure><svg><use href="#i-book"/></svg>Guides</figure>
+      <figure><svg><use href="#i-bell"/></svg>Reminders</figure>
+      <figure><svg><use href="#i-wallet"/></svg>Assets</figure>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Data viz ===== -->
+<section id="data">
+  <div class="sec-head"><span class="eyebrow">08 · Data visualisation</span><h2>Quiet charts, one story each</h2></div>
+  <div class="body-col">
+    <p class="muted">Five categorical colours in a fixed order, checked for colour-blind separation and contrast in both themes. Charts sit on card surfaces, use thin marks with rounded ends, light gridlines, legends for two or more series, and a hover tooltip. Status colours (success, warning, destructive) are for state only and are never used as series colours.</p>
+    <div class="grid2">
+      <div class="panel">
+        <h3>Categorical (fixed order)</h3>
+        <div id="cats" style="display:flex;flex-direction:column;gap:8px;margin-top:12px"></div>
+      </div>
+      <div class="panel">
+        <h3>Sequential (one hue)</h3>
+        <div class="ramp" style="margin-top:12px"><i style="background:var(--seq-1)"></i><i style="background:var(--seq-2)"></i><i style="background:var(--seq-3)"></i><i style="background:var(--seq-4)"></i><i style="background:var(--seq-5)"></i><i style="background:var(--seq-6)"></i></div>
+        <p class="cap">For magnitude (e.g. Zakat by month). Light to dark in light mode; dark to light in dark mode.</p>
+        <h3 style="margin-top:16px">Status</h3>
+        <div class="status" style="margin-top:10px">
+          <span class="badge" style="color:var(--success)"><svg width="14" height="14"><use href="#i-check"/></svg>Paid</span>
+          <span class="badge" style="color:var(--warning)"><svg width="14" height="14"><use href="#i-info"/></svg>Due in 14 days</span>
+          <span class="badge" style="color:var(--destructive)"><svg width="14" height="14"><use href="#i-info"/></svg>Price feed unavailable</span>
+        </div>
+        <p class="cap">Always with an icon and a label, never colour alone.</p>
+      </div>
+    </div>
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline"><h3>Zakat paid, last five Hijri years</h3><span class="cap" style="margin:0">Sample data</span></div>
+      <div class="chart" id="hist" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Email ===== -->
+<section id="email">
+  <div class="sec-head"><span class="eyebrow">09 · Email</span><h2>Light, plain, one action</h2></div>
+  <div class="body-col">
+    <div class="email" role="img" aria-label="Sample reminder email">
+      <div class="eh"><svg viewBox="0 0 487 100" aria-hidden="true"><use href="#mk" width="100" height="100" style="color:#0E6A66;--k:#D8B166"/><use href="#wm" x="126" y="9" width="361" height="82"/></svg><span>Reminder</span></div>
+      <div class="eb">
+        <h5>Your Zakat date is in 14 days</h5>
+        <p>Assalamu alaikum Aisha. Your Hawl completes on <b style="color:#10292B">1 Ramadan 1448</b> (about 8 February 2027). Your figures from last year are in your sheet, ready to update.</p>
+        <span class="ebtn">Review this year's folio</span>
+        <p style="font-size:13px">Prices for gold and silver will update automatically when you open it.</p>
+      </div>
+      <div class="ef">You're getting this because you turned on reminders in Zakatfolio. Your financial details stay in your Google Sheet; this email contains none of them. · Turn off reminders</div>
+    </div>
+    <p class="muted">Header: the lockup at 24px high on white, left-aligned, with a hairline below. Always light, even in dark-mode mail apps (many apps re-colour dark emails badly). One button in lagoon teal. Never put financial figures in an email.</p>
+  </div>
+</section>
+
+<!-- ===== Mockups ===== -->
+<section id="mockups">
+  <div class="sec-head"><span class="eyebrow">10 · Mockups</span><h2>The brand in the product</h2></div>
+  <div class="body-col">
+    <h3>Landing hero</h3>
+    <div class="mock">
+      <div class="mock-nav"><svg class="lk" viewBox="0 0 487 100" aria-label="Zakatfolio"><use href="#mk" width="100" height="100" style="color:var(--primary);--k:#D8B166"/><use href="#wm" x="126" y="9" width="361" height="82"/></svg>
+        <nav><span>How it works</span><span>Madhabs</span><span>Privacy</span><span>Guides</span></nav><span class="btn sm s">Sign in</span></div>
+      <div class="hero">
+        <div>
+          <h3>Zakat, made <em>clear.</em></h3>
+          <p>Know exactly what you owe and why, with guidance for all four madhabs. Your numbers stay in your own spreadsheet.</p>
+          <div class="ctas"><span class="btn p">Calculate my Zakat</span><span class="btn s">Try it without signing up</span></div>
+          <div class="trust"><span><svg><use href="#i-sheet"/></svg>Your sheet, your data</span><span><svg><use href="#i-shield"/></svg>No bank linking</span><span><svg><use href="#i-book"/></svg>Hanafi · Maliki · Shafi'i · Hanbali</span></div>
+        </div>
+        <div class="card" aria-label="Sample Zakat summary">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="lbl">Zakat due this year</div><div class="amt" style="margin-top:6px">$11,250.00</div></div><span class="pill">Above nisab</span></div>
+          <div class="row"><span>Zakatable wealth</span><b>$450,000.00</b></div>
+          <div class="row"><span>Nisab (gold, 85 g)</span><b>$10,880.00</b></div>
+          <div class="row"><span>Your Zakat date</span><b>1 Ramadan 1448</b></div>
+          <div class="cap" style="margin:0;font-size:12.5px">Sample figures</div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Dashboard</h3>
+    <div class="mock">
+      <div class="dash">
+        <aside class="side">
+          <svg class="lk" viewBox="0 0 487 100" aria-label="Zakatfolio"><use href="#mk" width="100" height="100" style="color:var(--primary);--k:#D8B166"/><use href="#wm" x="126" y="9" width="361" height="82"/></svg>
+          <a class="on"><svg><use href="#i-home"/></svg>Overview</a>
+          <a><svg><use href="#i-wallet"/></svg>Assets</a>
+          <a><svg><use href="#i-calc"/></svg>Debts</a>
+          <a><svg><use href="#i-hand"/></svg>Payments</a>
+          <a><svg><use href="#i-chart"/></svg>History</a>
+          <a><svg><use href="#i-book"/></svg>Guides</a>
+          <div class="sheet"><svg><use href="#i-check"/></svg><span>Saved to <b style="color:var(--foreground)">Zakatfolio 1448</b> in your Google Drive · 2 min ago</span></div>
+        </aside>
+        <div class="main">
+          <div class="main-head"><div><span class="eyebrow">Hijri year 1448 · Hanafi</span><h4>This year's folio</h4></div><span class="btn p sm">Mark a payment</span></div>
+          <div class="dgrid">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="lbl">Zakat due</div><div class="amt" style="margin-top:6px">$11,250.00</div></div><span class="pill brass">40% paid</span></div>
+              <div class="meter" role="img" aria-label="40% paid"><i style="width:40%"></i></div>
+              <div class="row"><span>Paid <b>$4,500.00</b></span><span>Remaining <b>$6,750.00</b></span></div>
+              <div class="row" style="border-top:1px solid var(--border);padding-top:10px"><span>Zakatable wealth</span><b>$450,000</b></div>
+              <div class="row"><span>Rate</span><b>2.5%</b></div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
+              <div class="card"><div class="hawl"><svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="Hawl progress 83%"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--muted)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="109.4 131.9" transform="rotate(-90 26 26)"/></svg><div><div class="lbl">Your Zakat date</div><div style="font-weight:600;font-size:18px">1 Ramadan 1448</div><div class="cap" style="margin:0">≈ 8 Feb 2027 · in 62 days · reminder set</div></div></div></div>
+              <div class="card" style="gap:10px">
+                <div class="row"><span>Nisab today <span class="muted">(gold, 85 g)</span></span><b>$10,880</b></div>
+                <div class="row"><span>Debts deducted</span><b>$0</b></div>
+                <div class="row"><span>Last year <span class="muted">(1447, paid)</span></span><b>$10,480.00</b></div>
+              </div>
+            </div>
+          </div>
+          <div class="card" id="flow-card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap">
+              <div style="min-width:0"><div class="lbl">Where your wealth goes</div><div class="cap" style="margin:2px 0 0" id="view-cap">Each asset flows to what you keep, what is exempt, and the 2.5% that is Zakat. Hover any flow for details.</div></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+                <div class="vseg" role="group" aria-label="Chart view"><button type="button" data-v="flow" aria-pressed="true">Flow</button><button type="button" data-v="bar" aria-pressed="false">Breakdown</button><button type="button" data-v="donut" aria-pressed="false">Donut</button></div>
+                <button type="button" class="btn s sm" id="flow-zakat" aria-pressed="false" style="cursor:pointer">Highlight Zakat</button>
+              </div>
+            </div>
+            <div id="view-flow" style="overflow-x:auto"><div class="chart" id="sankey" style="min-width:560px"></div></div>
+            <div id="view-bar" hidden><div class="chart" id="stack"></div><div class="tbl-wrap" style="margin-top:14px"><table class="num" id="asset-table"></table></div></div>
+            <div id="view-donut" hidden><div class="chart" id="donut"></div></div>
+            <div class="flow-sum">
+              <div><span class="lbl">Total assets</span><b class="num">$500,000</b></div>
+              <div><span class="lbl">Exempt</span><b class="num">−$50,000</b></div>
+              <div><span class="lbl">Zakatable</span><b class="num">$450,000</b></div>
+              <div class="zk"><span class="lbl">Zakat due · 2.5%</span><b class="num">$11,250</b></div>
+            </div>
+            <div class="cap" style="margin:0">Sample figures. "Exempt" is the estimated tax and early-withdrawal penalty on retirement funds, which isn't zakatable. Debts are deducted separately.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <h3>Onboarding step</h3>
+    <div class="mock">
+      <div class="onb">
+        <div class="inner">
+          <div class="steps" aria-label="Step 2 of 5"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+          <span class="eyebrow">Step 2 of 5</span>
+          <h4>Which madhab do you follow?</h4>
+          <p class="muted">The four schools agree on most of Zakat. Where they differ (jewellery, debts, some investments), we'll follow your choice and show you the difference.</p>
+          <div class="choices">
+            <div class="choice sel"><b>Hanafi</b><span>Includes gold and silver you wear</span></div>
+            <div class="choice"><b>Shafi'i</b><span>Exempts jewellery you wear regularly</span></div>
+            <div class="choice"><b>Maliki</b><span>Exempts jewellery you wear regularly</span></div>
+            <div class="choice"><b>Hanbali</b><span>Exempts jewellery you wear regularly</span></div>
+          </div>
+          <div class="note"><svg><use href="#i-sheet"/></svg><span>Not sure? Choose "I'll decide later" and we'll explain each difference as it comes up. Your answers are saved to your own Google Sheet.</span></div>
+          <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap"><span class="btn s">Back</span><span style="display:flex;gap:10px;flex-wrap:wrap"><span class="btn s">I'll decide later</span><span class="btn p">Continue</span></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Components & states ===== -->
+<section id="components">
+  <div class="sec-head"><span class="eyebrow">11 · Components &amp; states</span><h2>Forms, buttons and feedback</h2></div>
+  <div class="body-col">
+    <p class="muted">Built on the app's shadcn/ui components, restyled with the tokens. Every field has a visible label, helper text where it helps, and one clear error message that says how to fix it. Money fields use tabular figures and the user's currency.</p>
+    <div class="grid2">
+      <div class="panel cmp">
+        <h3>Text and money fields</h3>
+        <div class="field"><label for="f1">Cash in bank</label><div class="inp"><span class="pre">$</span><input id="f1" value="18,400.00" class="num"></div><span class="help">Include current and savings accounts.</span></div>
+        <div class="field"><label for="f2">Cash at home <span class="st">Focus</span></label><div class="inp focus"><span class="pre">$</span><input id="f2" value="1,250" class="num"></div><span class="help">Count money you can access today.</span></div>
+        <div class="field"><label for="f3">Money owed to you <span class="st">Error</span></label><div class="inp err"><span class="pre">$</span><input id="f3" value="12,5O0" class="num" aria-invalid="true"></div><span class="help errtx"><svg width="14" height="14"><use href="#i-info"/></svg>Enter a number, like 12,500.00</span></div>
+        <div class="field"><label for="f4">Gold value <span class="st">Disabled</span></label><div class="inp dis"><span class="pre">$</span><input id="f4" value="9,850.00" class="num" disabled></div><span class="help">Worked out from the weight and karat you entered.</span></div>
+      </div>
+      <div class="panel cmp">
+        <h3>Choices</h3>
+        <div class="field"><label for="f5">Gold you own</label><div style="display:grid;grid-template-columns:1fr 84px 92px;gap:8px"><div class="inp"><input id="f5" value="85.00" class="num"></div><div class="inp sel"><span>g</span><span class="chev">▾</span></div><div class="inp sel"><span>21k</span><span class="chev">▾</span></div></div><span class="help">Weight, unit and purity. We'll use today's price.</span></div>
+        <div class="field"><label>Calendar</label><div class="vseg" role="group" aria-label="Calendar"><button type="button" aria-pressed="true">Hijri</button><button type="button" aria-pressed="false">Gregorian</button></div></div>
+        <div class="field"><label>Reminders</label><div class="tg-row"><span class="tg on" aria-hidden="true"><i></i></span><span>Email me 14 days before my Zakat date</span></div><div class="tg-row"><span class="tg" aria-hidden="true"><i></i></span><span>Add my Zakat date to my calendar</span></div></div>
+        <div class="field"><label>Status</label><div class="status"><span class="badge" style="color:var(--success)"><svg width="14" height="14"><use href="#i-check"/></svg>Paid</span><span class="badge" style="color:var(--warning)"><svg width="14" height="14"><use href="#i-info"/></svg>Due in 14 days</span><span class="badge" style="color:var(--muted-foreground)"><svg width="14" height="14"><use href="#i-info"/></svg>Below nisab</span></div></div>
+      </div>
+    </div>
+    <div class="panel cmp">
+      <h3>Buttons</h3>
+      <div class="btnrow"><span class="btn p">Calculate my Zakat</span><span class="btn s">Add an asset</span><span class="btn g">Cancel</span><span class="btn d">Delete asset</span><span class="btn p busy"><span class="spin" aria-hidden="true"></span>Saving…</span><span class="btn p off">Continue</span><span class="btn p sm">Mark as paid</span></div>
+      <p class="cap">Primary (one per view) · Secondary · Ghost · Destructive (always confirmed in the page, never by a browser dialog) · Loading (keeps its width, label says what's happening) · Disabled · Small. Heights: 40px default, 32px small; radius 10px. Labels say exactly what happens.</p>
+    </div>
+    <div class="grid2">
+      <div class="panel cmp">
+        <h3>Toasts and banners</h3>
+        <div class="toast"><svg style="color:var(--success)"><use href="#i-check"/></svg><div><b>Saved to your sheet</b><span>Zakatfolio 1448 · just now</span></div></div>
+        <div class="toast"><svg style="color:var(--primary)"><use href="#i-info"/></svg><div><b>Gold price updated</b><span>$128.04 per gram · 9:04</span></div></div>
+        <div class="toast er"><svg style="color:var(--destructive)"><use href="#i-info"/></svg><div><b>Couldn't reach Google Sheets</b><span>Your changes are safe on this device. We'll try again in 30 seconds.</span></div><span class="btn s sm">Retry</span></div>
+        <p class="cap">Bottom-right on desktop, top on mobile. Success toasts leave after 4 seconds; errors stay until resolved. Never use a toast for the only copy of important information.</p>
+      </div>
+      <div class="panel cmp">
+        <h3>Empty and loading states</h3>
+        <div class="empty"><svg><use href="#i-wallet"/></svg><b>No assets yet</b><span>Add what you own and we'll work out which parts are zakatable.</span><div class="btnrow" style="justify-content:center"><span class="btn p sm">Add an asset</span><span class="btn s sm">Copy from last year</span></div></div>
+        <div class="skel-card" aria-label="Loading"><i style="width:40%"></i><i style="width:70%;height:30px"></i><i style="width:100%"></i><i style="width:55%"></i></div>
+        <p class="cap">Empty states say what will appear and offer the first action. Loading uses skeletons shaped like the content (shimmer off with reduced motion), never a spinner over the whole page.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Layout, spacing, motion ===== -->
+<section id="layout">
+  <div class="sec-head"><span class="eyebrow">12 · Layout &amp; motion</span><h2>Space to breathe, movement that stays out of the way</h2></div>
+  <div class="body-col">
+    <div class="grid2">
+      <div class="panel">
+        <h3>Spacing scale (4px base)</h3>
+        <div class="spacing">
+          <div><i style="width:4px"></i><code>1</code><span>4px · icon to label</span></div>
+          <div><i style="width:8px"></i><code>2</code><span>8px · inside controls</span></div>
+          <div><i style="width:12px"></i><code>3</code><span>12px · label to field</span></div>
+          <div><i style="width:16px"></i><code>4</code><span>16px · between cards</span></div>
+          <div><i style="width:24px"></i><code>6</code><span>24px · card padding (desktop)</span></div>
+          <div><i style="width:32px"></i><code>8</code><span>32px · between sections in the app</span></div>
+          <div><i style="width:48px"></i><code>12</code><span>48px · page top padding</span></div>
+          <div><i style="width:96px"></i><code>24</code><span>96px · between marketing sections</span></div>
+        </div>
+        <p class="cap">These are Tailwind's default spacing steps (<code>--spacing: 0.25rem</code>); use only these values.</p>
+      </div>
+      <div class="panel">
+        <h3>Layout</h3>
+        <div class="kvlist">
+          <div><span>App sidebar</span><b>240px (desktop); bottom tab bar below 768px</b></div>
+          <div><span>App content</span><b>max 1080px, 24px gutters (16px on mobile)</b></div>
+          <div><span>Marketing content</span><b>max 1200px; text columns 65ch</b></div>
+          <div><span>Breakpoints</span><b>640 · 768 · 1024 · 1280 (Tailwind)</b></div>
+          <div><span>Radius</span><b>10px controls · 12px base · 16px cards · 22% app icon</b></div>
+          <div><span>Elevation</span><b>Borders for cards; shadow only on overlays</b></div>
+          <div><span>Overlay shadow</span><b><code>0 8px 24px rgb(16 41 43 / .12)</code></b></div>
+        </div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3>Motion</h3>
+      <div class="kvlist">
+        <div><span>120ms · ease-out</span><b>Hover, press, focus ring</b></div>
+        <div><span>200ms · ease-out</span><b>Toggles, tabs, view switches, tooltips</b></div>
+        <div><span>320ms · ease-in-out</span><b>Drawers, dialogs, page transitions</b></div>
+        <div><span>Easing</span><b><code>cubic-bezier(.2,.8,.2,1)</code> out · <code>cubic-bezier(.65,0,.35,1)</code> in-out</b></div>
+        <div><span>Charts</span><b>Draw in once (400ms) on first view; no looping animation</b></div>
+        <div><span>Money</span><b>Figures never count up or animate; they must be readable instantly</b></div>
+        <div><span>Reduced motion</span><b>All transitions become instant fades or none; no shimmer</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Mobile ===== -->
+<section id="mobile">
+  <div class="sec-head"><span class="eyebrow">13 · Mobile</span><h2>The same folio, in one hand</h2></div>
+  <div class="body-col">
+    <p class="muted">Below 768px the sidebar becomes a bottom tab bar (Overview · Assets · Payments · History · More), cards stack in one column, and the chart card opens on the <b>Donut</b> view; Flow scrolls sideways inside its card. Touch targets are at least 44px.</p>
+    <div class="phones">
+      <div class="phone"><div class="scr">
+        <div class="ph-top"><svg viewBox="5 5 38 38" width="26" height="26"><use href="#mk" x="4" y="4" width="40" height="40"/></svg><span class="serif" style="font-size:20px">This year's folio</span></div>
+        <div class="card" style="padding:14px;gap:8px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div class="lbl">Zakat due</div><div class="amt" style="font-size:36px;margin-top:4px">$11,250</div></div><span class="pill brass">40% paid</span></div><div class="meter"><i style="width:40%"></i></div><div class="row" style="font-size:12.5px"><span>Paid <b>$4,500</b></span><span>Left <b>$6,750</b></span></div></div>
+        <div class="card" style="padding:12px"><div class="hawl"><svg width="40" height="40" viewBox="0 0 52 52"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--muted)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="109.4 131.9" transform="rotate(-90 26 26)"/></svg><div><div style="font-weight:600">1 Ramadan 1448</div><div class="cap" style="margin:0">in 62 days · reminder set</div></div></div></div>
+        <div class="card" style="padding:12px;gap:10px"><div class="vseg" style="align-self:flex-start"><button type="button" aria-pressed="false">Flow</button><button type="button" aria-pressed="false">Breakdown</button><button type="button" aria-pressed="true">Donut</button></div><div class="ph-donut"><svg viewBox="0 0 100 100" width="96" height="96" aria-hidden="true"><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-3)" stroke-width="16"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-1)" stroke-width="16" stroke-dasharray="21.2 238.8" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-2)" stroke-width="16" stroke-dasharray="26.5 238.8" stroke-dashoffset="-21.2" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-5)" stroke-width="16" stroke-dasharray="31.8 238.8" stroke-dashoffset="-47.7" transform="rotate(-90 50 50)"/><circle cx="50" cy="50" r="38" fill="none" stroke="var(--viz-4)" stroke-width="16" stroke-dasharray="53 238.8" stroke-dashoffset="-185.8" transform="rotate(-90 50 50)"/></svg><div class="cap" style="margin:0">Stocks &amp; funds 44%<br>Retirement 22%<br>Crypto 13%<br>Gold &amp; silver 11%<br>Cash 9%</div></div></div>
+      </div><nav class="tabs"><span class="on"><svg><use href="#i-home"/></svg>Overview</span><span><svg><use href="#i-wallet"/></svg>Assets</span><span><svg><use href="#i-hand"/></svg>Payments</span><span><svg><use href="#i-chart"/></svg>History</span><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg>More</span></nav></div>
+      <div class="phone"><div class="scr">
+        <div class="steps" aria-label="Step 3 of 5"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+        <span class="eyebrow">Step 3 of 5</span>
+        <span class="serif" style="font-size:28px;line-height:1.1">When is your Zakat date?</span>
+        <p class="cap" style="margin:0">Your Zakat is due one lunar year after your wealth first reached nisab.</p>
+        <div class="choice sel"><b>I know my date</b><span>1 Ramadan 1448 · ≈ 8 Feb 2027</span></div>
+        <div class="choice"><b>Use 1 Ramadan each year</b><span>A common, easy-to-remember choice</span></div>
+        <div class="choice"><b>I'm not sure</b><span>We'll help you work it out</span></div>
+        <div style="margin-top:auto;display:flex;gap:8px"><span class="btn s" style="flex:1;justify-content:center">Back</span><span class="btn p" style="flex:2;justify-content:center">Continue</span></div>
+      </div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Onboarding flow ===== -->
+<section id="onboarding">
+  <div class="sec-head"><span class="eyebrow">14 · Onboarding flow</span><h2>Five questions, then your folio</h2></div>
+  <div class="body-col">
+    <p class="muted">One decision per screen, a five-part step bar, Back and Continue on every step, and "Save and finish later" in the corner. Every answer can be changed later in Settings. Guests ("Try it without signing up") skip step 1; their numbers stay in this browser until they connect a sheet.</p>
+    <div class="flow">
+      <div class="fstep"><span class="n">1</span><div><b>Where should we keep your numbers?</b><span>Connect Google Sheets (Excel on OneDrive coming soon) or try without signing up. Copy: "Zakatfolio creates one spreadsheet in your Drive and only works with that file. We never see your bank accounts." <em>Confirm this matches the OAuth scope before launch.</em></span></div></div>
+      <div class="fstep"><span class="n">2</span><div><b>Which madhab do you follow?</b><span>Hanafi · Shafi'i · Maliki · Hanbali, each with its one-line consequence, plus "I'll decide later" (we explain each difference as it comes up).</span></div></div>
+      <div class="fstep"><span class="n">3</span><div><b>When is your Zakat date?</b><span>"I know my date" (Hijri date picker, Gregorian shown beside it) · "Use 1 Ramadan each year" · "I'm not sure" (a short guide: the date your wealth first reached nisab).</span></div></div>
+      <div class="fstep"><span class="n">4</span><div><b>Which nisab should we use?</b><span>Gold (85 g) or silver (595 g), each with today's value. Show your madhab's usual view first and explain plainly: "Silver gives a lower threshold, so more people pay; many scholars recommend it for that reason."</span></div></div>
+      <div class="fstep"><span class="n">5</span><div><b>What do you own?</b><span>Tick the types that apply: Cash · Gold &amp; silver · Stocks &amp; funds · Retirement · Crypto · Money owed to you, and "Do you have debts due this year?". Amounts are entered next, on the dashboard.</span></div></div>
+      <div class="fstep done"><span class="n"><svg width="16" height="16"><use href="#i-check"/></svg></span><div><b>Your folio is ready</b><span>Land on the dashboard with empty states for each chosen type, and a card offering reminders: "Email me 14 days before my Zakat date" · "Add it to my calendar".</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== Files ===== -->
+<section id="files">
+  <div class="sec-head"><span class="eyebrow">15 · Files</span><h2>What's in <code>docs/brand/</code></h2></div>
+  <div class="body-col">
+    <div class="files">
+      <div><code>README.md</code><span>This guide in Markdown</span></div>
+      <div><code>tokens.css</code><span>CSS variables + Tailwind v4 @theme for globals.css</span></div>
+      <div><code>logo/zakatfolio-lockup.svg</code><span>Primary lockup (+ -reverse, -mono, -white)</span></div>
+      <div><code>logo/zakatfolio-mark.svg</code><span>Z tile mark, full colour (+ -mono, -white one-colour versions)</span></div>
+      <div><code>logo/zakatfolio-wordmark.svg</code><span>Wordmark in outlines (+ -reverse, -white)</span></div>
+      <div><code>logo/zakatfolio-app-icon.svg</code><span>Store icon, square (+ -rounded for web/PWA)</span></div>
+      <div><code>logo/favicon.svg</code><span>Favicon, 16–32px</span></div>
+      <div><code>png/</code><span>App icons 1024/512/192/180, favicon.ico, social image 1200×630</span></div>
+      <div><code>name-clearance.md</code><span>Domain and trademark findings</span></div>
+    </div>
+    <pre><code>/* globals.css — Zakatfolio tokens (excerpt) */
+@import "./tokens.css";   /* or paste its :root / .dark blocks */
+
+@theme inline {
+  --font-sans: "Hanken Grotesk", system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --color-primary: var(--primary);
+  --color-brass: var(--brass);
+  --color-chart-1: var(--chart-1);   /* … chart-5 */
+}</code></pre>
+  </div>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var T=[
+    ['background','#F4F7F7','#0B1718','Page background (mist)','—'],
+    ['card','#FFFFFF','#122224','Cards, popovers, inputs','—'],
+    ['foreground','#10292B','#E4EFEE','Main text (ink)','14.2 / 15.6'],
+    ['muted','#E6EFEE','#1A2F31','Quiet surfaces, tracks','—'],
+    ['muted-foreground','#4A6466','#93ACAC','Secondary text','5.9 / 6.8'],
+    ['primary','#0E6A66','#4CC0B4','Buttons, links, active states (lagoon)','6.4 / 7.4'],
+    ['primary-foreground','#FFFFFF','#062221','Text on primary','6.4 / 7.6'],
+    ['primary-hover','#0B5753','#6FD3C8','Primary hover/pressed','8.4 / 9.4'],
+    ['primary-soft','#E3EFEE','#183133','Selected backgrounds, pills','5.5 / 6.2'],
+    ['brass','#A87B2F','#D8B166','Highlights and marks (non-text)','3.8 / —'],
+    ['brass-ink','#7D5A1E','#D8B166','Brass text (e.g. "40% paid")','6.3 / 8.1'],
+    ['brass-soft','#F5EDDD','#2A2618','Brass pill background','5.4 / 7.5'],
+    ['border','#D5E1E1','#24393B','Hairlines, card borders','—'],
+    ['input','#738C8D','#577173','Form field borders','3.6 / 3.1'],
+    ['ring','#0E6A66','#4CC0B4','Focus ring','6.4 / 7.4'],
+    ['success','#1F7A4D','#6FD19A','Paid, saved','5.3 / 8.8'],
+    ['warning','#8A5A00','#E8B65A','Due soon, check this','5.9 / 8.8'],
+    ['destructive','#B42318','#F08A7C','Errors, delete','6.6 / 6.7']
+  ];
+  var rows=document.getElementById('tokrows');
+  rows.innerHTML=T.map(function(t){return '<tr><td><code>--'+t[0]+'</code></td><td><span class="dot" style="background:'+t[1]+'"></span><code>'+t[1]+'</code></td><td><span class="dot" style="background:'+t[2]+'"></span><code>'+t[2]+'</code></td><td>'+t[3]+'</td><td class="num">'+(t[4]==='—'?'<span class="muted">surface</span>':'<span class="pass">AA</span> '+t[4])+'</td></tr>'}).join('');
+  var S=[['Lagoon','var(--primary)','#0E6A66 / #4CC0B4','var(--primary-foreground)'],['Ink','var(--foreground)','#10292B / #E4EFEE','var(--background)'],['Mist','var(--background)','#F4F7F7 / #0B1718','var(--foreground)'],['Brass','var(--brass)','#A87B2F / #D8B166','#10292B'],['Sea glass','var(--primary-soft)','#E3EFEE / #183133','var(--primary)'],['Stone','var(--muted-foreground)','#4A6466 / #93ACAC','var(--card)']];
+  document.getElementById('swatches').innerHTML=S.map(function(s){return '<div class="sw"><div class="chip" style="background:'+s[1]+';color:'+s[3]+'">'+s[0]+'</div><div class="meta"><b>'+s[0]+'</b><span>'+s[2]+'</span></div></div>'}).join('');
+  var C=[['--viz-1','Lagoon','#00897D','#1FA89C','Cash'],['--viz-2','Brass','#C08A1E','#BE9038','Gold & silver'],['--viz-3','Slate blue','#2F78C4','#5590D8','Stocks & funds'],['--viz-4','Leaf','#4E9A3E','#62A855','Retirement'],['--viz-5','Plum','#A957A6','#BC70BA','Crypto']];
+  document.getElementById('cats').innerHTML=C.map(function(c,i){return '<div style="display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;font-size:13.5px"><span style="height:20px;border-radius:5px;background:var('+c[0]+')"></span><span><b>'+(i+1)+' · '+c[1]+'</b> <span class="muted">e.g. '+c[4]+'</span></span><code class="muted">'+c[2]+' / '+c[3]+'</code></div>'}).join('');
+
+  function css(v){return getComputedStyle(document.documentElement).getPropertyValue(v).trim()}
+  function tipFor(el){var t=document.createElement('div');t.className='tip';el.appendChild(t);return t}
+
+  // Breakdown view: zakatable wealth by asset (stacked bar) + table
+  function drawStack(){
+    var host=document.getElementById('stack'); if(!host) return;
+    var W=Math.max(300,host.clientWidth||700), H=16, tot=ZK.reduce(function(s,v){return s+v},0), gap=2, x=0;
+    var html='<div class="lbl" style="margin-bottom:8px">Zakatable wealth · '+money(tot)+'</div><svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Zakatable wealth by asset type">';
+    SRC.forEach(function(a,i){var w=(ZK[i]/tot)*(W-gap*(SRC.length-1));html+='<rect data-i="'+i+'" x="'+x.toFixed(1)+'" y="0" width="'+w.toFixed(1)+'" height="'+H+'" rx="4" fill="'+css(a[2])+'"/>';x+=w+gap});
+    html+='</svg><div class="legend" style="margin-top:10px">'+SRC.map(function(a,i){return '<span><i style="background:var('+a[2]+')"></i>'+a[0]+' <b class="num" style="color:var(--foreground);font-weight:600">'+money(ZK[i])+'</b></span>'}).join('')+'</div>';
+    host.innerHTML=html; var tip=tipFor(host);
+    host.querySelectorAll('rect').forEach(function(r){
+      r.addEventListener('mousemove',function(e){var i=+r.dataset.i,b=host.getBoundingClientRect();tip.innerHTML='<b>'+SRC[i][0]+'</b> · '+money(ZK[i])+' · '+(ZK[i]/tot*100).toFixed(1)+'% · Zakat '+money(ZK[i]*0.025);tip.style.left=(e.clientX-b.left)+'px';tip.style.top=(e.clientY-b.top)+'px';tip.style.opacity=1});
+      r.addEventListener('mouseleave',function(){tip.style.opacity=0});
+    });
+    var tb=document.getElementById('asset-table');
+    tb.innerHTML='<thead><tr><th>Asset</th><th>Value</th><th>Exempt</th><th>Zakatable</th><th>Zakat</th></tr></thead><tbody>'+
+      SRC.map(function(a,i){var ex=a[1]-ZK[i];return '<tr><td><span class="dot" style="background:var('+a[2]+')"></span>'+a[0]+'</td><td>'+money(a[1])+'</td><td>'+(ex?'−'+money(ex):'—')+'</td><td>'+money(ZK[i])+'</td><td>'+money(ZK[i]*0.025)+'</td></tr>'}).join('')+
+      '<tr><td><b>Total</b></td><td><b>$500,000</b></td><td><b>−$50,000</b></td><td><b>$450,000</b></td><td><b style="color:var(--primary)">$11,250</b></td></tr></tbody>';
+  }
+  // Donut view: zakatable wealth by asset, Zakat due in the centre
+  function drawDonut(){
+    var host=document.getElementById('donut'); if(!host) return;
+    var S=280,cx=S/2,cy=S/2,R=128,r=86,tot=ZK.reduce(function(s,v){return s+v},0),a0=-Math.PI/2,surf=css('--card');
+    function arc(a1,a2){var l=(a2-a1)>Math.PI?1:0,p=function(rr,a){return (cx+rr*Math.cos(a)).toFixed(2)+' '+(cy+rr*Math.sin(a)).toFixed(2)};
+      return 'M'+p(R,a1)+' A'+R+' '+R+' 0 '+l+' 1 '+p(R,a2)+' L'+p(r,a2)+' A'+r+' '+r+' 0 '+l+' 0 '+p(r,a1)+' Z'}
+    var s='<svg viewBox="0 0 '+S+' '+S+'" width="'+S+'" height="'+S+'" role="img" aria-label="Donut chart of zakatable wealth by asset, Zakat due $11,250">';
+    SRC.forEach(function(a,i){var a1=a0+ZK[i]/tot*Math.PI*2;s+='<path data-i="'+i+'" d="'+arc(a0,a1)+'" fill="'+css(a[2])+'" stroke="'+surf+'" stroke-width="2"/>';a0=a1});
+    s+='<text x="'+cx+'" y="'+(cy-14)+'" text-anchor="middle" font-size="12" fill="'+css('--muted-foreground')+'" font-family="Hanken Grotesk, sans-serif">Zakat due</text>';
+    s+='<text x="'+cx+'" y="'+(cy+18)+'" text-anchor="middle" font-size="32" fill="'+css('--primary')+'" font-family="Instrument Serif, Georgia, serif">$11,250</text>';
+    s+='<text x="'+cx+'" y="'+(cy+38)+'" text-anchor="middle" font-size="11.5" fill="'+css('--muted-foreground')+'" font-family="Hanken Grotesk, sans-serif">2.5% of $450,000</text></svg>';
+    var leg='<div style="display:flex;flex-direction:column;gap:10px;min-width:220px">'+SRC.map(function(a,i){return '<div style="display:grid;grid-template-columns:14px 1fr auto auto;gap:10px;align-items:center;font-size:14px"><span style="width:12px;height:12px;border-radius:3px;background:var('+a[2]+')"></span><span>'+a[0]+'</span><b class="num" style="font-weight:600">'+money(ZK[i])+'</b><span class="muted num" style="font-size:12.5px;width:44px;text-align:right">'+(ZK[i]/tot*100).toFixed(0)+'%</span></div>'}).join('')+'<div class="cap" style="margin:4px 0 0">Retirement shown after tax and penalty.</div></div>';
+    host.innerHTML='<div class="donut-wrap">'+s+leg+'</div>'; var tip=tipFor(host);
+    host.querySelectorAll('path[data-i]').forEach(function(p){
+      p.addEventListener('mousemove',function(e){var i=+p.dataset.i,b=host.getBoundingClientRect();tip.innerHTML='<b>'+SRC[i][0]+'</b> · '+money(ZK[i])+' · '+(ZK[i]/tot*100).toFixed(1)+'% · Zakat '+money(ZK[i]*0.025);tip.style.left=(e.clientX-b.left)+'px';tip.style.top=(e.clientY-b.top)+'px';tip.style.opacity=1;p.style.opacity=.85});
+      p.addEventListener('mouseleave',function(){tip.style.opacity=0;p.style.opacity=1});
+    });
+  }
+  var VIEW='flow', CAPS={flow:'Each asset flows to what you keep, what is exempt, and the 2.5% that is Zakat. Hover any flow for details.',bar:'Your zakatable wealth by asset, with the Zakat on each.',donut:'The share of your zakatable wealth in each asset.'};
+  document.querySelectorAll('.vseg button').forEach(function(b){b.addEventListener('click',function(){
+    VIEW=b.dataset.v; document.querySelectorAll('.vseg button').forEach(function(x){x.setAttribute('aria-pressed',x===b)});
+    ['flow','bar','donut'].forEach(function(v){document.getElementById('view-'+v).hidden=v!==VIEW});
+    document.getElementById('flow-zakat').hidden=VIEW!=='flow'; document.getElementById('view-cap').textContent=CAPS[VIEW]; draw();
+  })});
+  // Bar chart: history
+  var Hd=[['1444',7900],['1445',8650],['1446',9420],['1447',10480],['1448',11250]];
+  function drawHist(){
+    var host=document.getElementById('hist'); var W=Math.max(300,host.clientWidth||600), H=220, pl=52, pb=28, pt=10, max=12000;
+    var iw=W-pl-8, ih=H-pb-pt, bw=Math.min(56,iw/Hd.length*0.5), fg=css('--muted-foreground'), grid=css('--border'), bar=css('--viz-1'), brass=css('--brass');
+    var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Zakat paid per Hijri year, 1444 to 1448">';
+    [0,3000,6000,9000,12000].forEach(function(v){var y=pt+ih-(v/max)*ih;s+='<line x1="'+pl+'" x2="'+(W-8)+'" y1="'+y+'" y2="'+y+'" stroke="'+grid+'" stroke-width="1"/><text x="'+(pl-8)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="'+fg+'" font-family="Hanken Grotesk, sans-serif">$'+(v/1000).toFixed(v%1000?1:0)+'k</text>'});
+    Hd.forEach(function(d,i){var cx=pl+iw*(i+.5)/Hd.length, h=(d[1]/max)*ih, y=pt+ih-h, last=i===Hd.length-1;
+      s+='<path data-i="'+i+'" d="M'+(cx-bw/2)+' '+(pt+ih)+' V'+(y+4)+' q0 -4 4 -4 H'+(cx+bw/2-4)+' q4 0 4 4 V'+(pt+ih)+' Z" fill="'+bar+'"'+(last?' fill-opacity=".55" stroke="'+bar+'" stroke-width="1.5" stroke-dasharray="4 3"':'')+'/>';
+      s+='<rect data-i="'+i+'" x="'+(cx-iw/Hd.length/2)+'" y="'+pt+'" width="'+(iw/Hd.length)+'" height="'+ih+'" fill="transparent"/>';
+      s+='<text x="'+cx+'" y="'+(H-8)+'" text-anchor="middle" font-size="12" fill="'+fg+'" font-family="Hanken Grotesk, sans-serif">'+d[0]+(last?' (est.)':'')+'</text>';
+      if(last){s+='<text x="'+cx+'" y="'+(y-8)+'" text-anchor="middle" font-size="12" font-weight="600" fill="'+css('--foreground')+'" font-family="Hanken Grotesk, sans-serif">$11,250</text>'}
+    });
+    s+='</svg>'; host.innerHTML=s; var tip=tipFor(host);
+    host.querySelectorAll('rect[data-i]').forEach(function(r){
+      r.addEventListener('mousemove',function(e){var d=Hd[+r.dataset.i],b=host.getBoundingClientRect();tip.innerHTML='<b>'+d[0]+' AH</b> · $'+d[1].toLocaleString('en-US',{minimumFractionDigits:2})+(d[0]==='1448'?' · estimate':' · paid');tip.style.left=(e.clientX-b.left)+'px';tip.style.top=(e.clientY-b.top)+'px';tip.style.opacity=1});
+      r.addEventListener('mouseleave',function(){tip.style.opacity=0});
+    });
+  }
+
+  // ---- Sankey: assets -> retained / zakat / exempt (sample figures, $K) ----
+  var SRC=[['Cash',40,'--viz-1'],['Gold & silver',50,'--viz-2'],['Crypto',60,'--viz-5'],['Stocks & funds',200,'--viz-3'],['Retirement',150,'--viz-4']];
+  var TGT=[['Retained',438.75],['Zakat due',11.25],['Exempt',50]];
+  var FL=[[0,0,39],[0,1,1],[1,0,48.75],[1,1,1.25],[2,0,58.5],[2,1,1.5],[3,0,195],[3,1,5],[4,0,97.5],[4,1,2.5],[4,2,50]];
+  var NOTE={'4-2':'Estimated tax and early-withdrawal penalty on retirement funds'};
+  var ZK=[40,50,60,200,100]; // zakatable value per asset ($K)
+  var zOn=false;
+  function money(k){var v=k*1000;return '$'+v.toLocaleString('en-US',{maximumFractionDigits:0})}
+  function drawSankey(){
+    var host=document.getElementById('sankey'); if(!host) return;
+    var W=Math.max(560,host.clientWidth||760), H=380, lw=150, rw=180, bw=12, sg=14, tg=26;
+    var k=(H-20-sg*(SRC.length-1))/500, x0=lw, x1=W-rw-bw;
+    var fg=css('--foreground'), mu=css('--muted-foreground'), pr=css('--primary');
+    var tgtCol=[css('--muted-foreground'),pr,css('--input')];
+    var sy=[],y=10; SRC.forEach(function(s){sy.push(y);y+=s[1]*k+sg});
+    var tH=500*k+tg*2, ty=[],yy=(H-tH)/2; TGT.forEach(function(tt,i){ty.push(yy);yy+=Math.max(tt[1]*k,3)+tg});
+    var so=SRC.map(function(){return 0}), to=TGT.map(function(){return 0});
+    var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Sankey chart: each asset flows to retained, Zakat due and exempt">';
+    var links='';
+    FL.forEach(function(f,i){var a=f[0],b=f[1],v=f[2],h=v*k;
+      var ya=sy[a]+so[a], yb=ty[b]+to[b]; so[a]+=h; to[b]+=h;
+      var xa=x0+bw, xb=x1, xm=(xa+xb)/2, isZ=b===1;
+      var col=css(SRC[a][2]);
+      if(h<1.2){ // hairline flows drawn as a stroke so they stay visible
+        links+='<path class="sk-link" data-i="'+i+'" data-z="'+(isZ?1:0)+'" d="M'+xa+' '+(ya+h/2)+' C'+xm+' '+(ya+h/2)+' '+xm+' '+(yb+h/2)+' '+xb+' '+(yb+h/2)+'" stroke="'+col+'" stroke-width="1.6" fill="none" stroke-opacity=".85"/>';
+      } else {
+        links+='<path class="sk-link" data-i="'+i+'" data-z="'+(isZ?1:0)+'" d="M'+xa+' '+ya+' C'+xm+' '+ya+' '+xm+' '+yb+' '+xb+' '+yb+' L'+xb+' '+(yb+h)+' C'+xm+' '+(yb+h)+' '+xm+' '+(ya+h)+' '+xa+' '+(ya+h)+' Z" fill="'+col+'" fill-opacity="'+(isZ?.85:.3)+'"/>';
+      }
+      links+='<path data-i="'+i+'" class="sk-hit" d="M'+xa+' '+(ya+h/2)+' C'+xm+' '+(ya+h/2)+' '+xm+' '+(yb+h/2)+' '+xb+' '+(yb+h/2)+'" stroke="transparent" stroke-width="'+Math.max(10,h)+'" fill="none"/>';
+    });
+    s+=links;
+    SRC.forEach(function(n,i){var h=n[1]*k;
+      s+='<rect x="'+x0+'" y="'+sy[i]+'" width="'+bw+'" height="'+h+'" rx="3" fill="'+css(n[2])+'"/>';
+      s+='<text x="'+(x0-12)+'" y="'+(sy[i]+h/2-2)+'" text-anchor="end" font-size="14" font-weight="600" fill="'+fg+'" font-family="Hanken Grotesk, sans-serif">'+n[0]+'</text>';
+      s+='<text x="'+(x0-12)+'" y="'+(sy[i]+h/2+15)+'" text-anchor="end" font-size="12.5" fill="'+mu+'" font-family="Hanken Grotesk, sans-serif">'+money(n[1])+'</text>';
+    });
+    TGT.forEach(function(n,i){var h=Math.max(n[1]*k,3), isZ=i===1;
+      s+='<rect x="'+x1+'" y="'+ty[i]+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+tgtCol[i]+'"/>';
+      if(isZ){
+        s+='<text x="'+(x1+bw+12)+'" y="'+(ty[i]+h/2-3)+'" font-size="15" font-weight="700" fill="'+pr+'" font-family="Hanken Grotesk, sans-serif">Zakat due</text>';
+        s+='<text x="'+(x1+bw+12)+'" y="'+(ty[i]+h/2+15)+'" font-size="13" fill="'+pr+'" font-family="Hanken Grotesk, sans-serif">$11,250 · 2.5% of $450K</text>';
+      } else {
+        s+='<text x="'+(x1+bw+12)+'" y="'+(ty[i]+h/2-2)+'" font-size="14" font-weight="600" fill="'+fg+'" font-family="Hanken Grotesk, sans-serif">'+n[0]+'</text>';
+        s+='<text x="'+(x1+bw+12)+'" y="'+(ty[i]+h/2+15)+'" font-size="12.5" fill="'+mu+'" font-family="Hanken Grotesk, sans-serif">'+money(n[1])+'</text>';
+      }
+    });
+    s+='</svg>';
+    host.innerHTML=s; var tip=tipFor(host);
+    function apply(focus){host.querySelectorAll('.sk-link').forEach(function(p){
+      var on = focus===null ? (!zOn || p.dataset.z==='1') : p.dataset.i===String(focus);
+      p.style.opacity = on ? 1 : .15;})}
+    apply(null);
+    host.querySelectorAll('.sk-hit').forEach(function(p){
+      p.addEventListener('mousemove',function(e){var f=FL[+p.dataset.i],a=SRC[f[0]],b=TGT[f[1]],b2=host.getBoundingClientRect();
+        var extra=f[1]===1?' · 2.5% of '+money(f[2]/0.025):(NOTE[f[0]+'-'+f[1]]?' · '+NOTE[f[0]+'-'+f[1]]:'');
+        tip.innerHTML='<b>'+a[0]+' → '+b[0]+'</b> · '+money(f[2])+extra;tip.style.left=(e.clientX-b2.left)+'px';tip.style.top=(e.clientY-b2.top)+'px';tip.style.opacity=1;apply(+p.dataset.i)});
+      p.addEventListener('mouseleave',function(){tip.style.opacity=0;apply(null)});
+    });
+  }
+  var zb=document.getElementById('flow-zakat');
+  if(zb) zb.addEventListener('click',function(){zOn=!zOn;zb.setAttribute('aria-pressed',zOn);drawSankey()});
+  function draw(){drawSankey();drawStack();drawDonut();drawHist()}
+  draw();
+  var rt; window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(draw,150)});
+  if(window.matchMedia){matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw)}
+  new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+})();
+</script>
+
+</body>
+</html>
