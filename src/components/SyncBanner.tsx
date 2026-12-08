@@ -15,20 +15,20 @@ export default function SyncBanner() {
 
     const unsaved =
         pendingChanges > 0
-            ? ` ${pendingChanges} change${pendingChanges === 1 ? ' is' : 's are'} not saved yet.`
+            ? ` ${pendingChanges} change${pendingChanges === 1 ? 'is' : 's are'} not saved yet.`
             : '';
 
     if (syncStatus === 'reauth') {
         return (
-            <div role="alert" className="flex flex-wrap items-center gap-3 px-6 lg:px-8 py-3 bg-amber-500/10 border-b border-amber-500/20 text-sm">
-                <KeyRound size={16} className="text-amber-600 dark:text-amber-400 shrink-0" />
+            <div role="alert" className="flex flex-wrap items-center gap-3 px-6 lg:px-8 py-3 bg-warning/10 border-b border-warning/20 text-sm">
+                <KeyRound size={16} className="text-warning shrink-0" />
                 <p className="flex-1 min-w-[200px] text-foreground">
                     {syncError || 'Your Google connection has expired.'}
                     {unsaved && <span className="text-muted-foreground">{unsaved} Reconnecting reloads the page, so re-enter them afterwards.</span>}
                 </p>
                 <button
                     onClick={() => signIn('google', { callbackUrl: window.location.pathname })}
-                    className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-amber-600 hover:bg-amber-700 text-white"
+                    className="px-3 py-1.5 rounded-lg text-sm font-semibold bg-warning hover:bg-warning/90 text-warning-foreground"
                 >
                     Reconnect Google
                 </button>

@@ -10,7 +10,7 @@ import type { DonationPlan, PlanFrequency } from '@/lib/types';
 const FREQUENCIES: PlanFrequency[] = ['once', 'weekly', 'biweekly', 'semimonthly', 'monthly', 'quarterly'];
 
 const input =
-    'w-full px-3 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent';
+    'w-full px-3 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-destructive focus:border-transparent';
 
 /**
  * Payment-plan calculator: pick the total, how often and either an end date or
@@ -108,7 +108,7 @@ export default function PlanForm({
                                 key={f}
                                 type="button"
                                 onClick={() => setFrequency(f)}
-                                className={`px-2 py-2 rounded-lg text-sm font-medium border transition-all ${frequency === f ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/30' : 'bg-secondary text-muted-foreground border-border hover:bg-secondary/80'}`}
+                                className={`px-2 py-2 rounded-lg text-sm font-medium border transition-all ${frequency === f ? 'bg-destructive/10 text-destructive border-destructive/30' : 'bg-secondary text-muted-foreground border-border hover:bg-secondary/80'}`}
                             >
                                 {FREQUENCY_LABELS[f]}
                             </button>
@@ -191,7 +191,7 @@ export default function PlanForm({
                     <button
                         onClick={save}
                         disabled={!(amount > 0) || !startDate}
-                        className="flex-1 py-2 rounded-md text-sm font-medium bg-rose-600 text-white hover:bg-rose-700 shadow-sm disabled:opacity-50"
+                        className="flex-1 py-2 rounded-md text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm disabled:opacity-50"
                     >
                         Save plan
                     </button>

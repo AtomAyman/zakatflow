@@ -63,11 +63,11 @@ export function jointOwnershipFields(v: JointOwnershipValue, withPayment: boolea
 
 const chip = (active: boolean) =>
     `px-2 py-2 rounded-xl text-[11px] font-semibold transition-all ${active
-        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 shadow-sm'
+        ? 'bg-primary/15 text-primary border border-primary/30 shadow-sm'
         : 'bg-secondary text-muted-foreground border border-border hover:bg-secondary/80'}`;
 
 const input =
-    'w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40 transition-all shadow-sm';
+    'w-full px-4 py-3 rounded-xl bg-background border border-input text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary/40 transition-all shadow-sm';
 
 const STATUS_LABELS: Record<CoOwnerZakatStatus, string> = {
     Due: 'Yes',
@@ -108,7 +108,7 @@ export default function JointOwnershipFields({
                     type="button" role="switch" aria-checked={isJoint}
                     aria-label={kind === 'asset' ? 'Jointly owned' : 'Joint debt'}
                     onClick={() => set({ ownership: isJoint ? 'Sole' : 'Joint' })}
-                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${isJoint ? 'bg-emerald-600' : 'bg-muted'}`}
+                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${isJoint ? 'bg-primary' : 'bg-muted'}`}
                 >
                     <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition ${isJoint ? 'translate-x-5' : 'translate-x-0'}`} />
                 </button>
@@ -151,7 +151,7 @@ export default function JointOwnershipFields({
                                     type="checkbox"
                                     checked={value.payForCoOwner}
                                     onChange={(e) => set({ payForCoOwner: e.target.checked })}
-                                    className="mt-0.5 accent-emerald-600"
+                                    className="mt-0.5 accent-primary"
                                 />
                                 <span>
                                     I also pay {who}&rsquo;s Zakat on their share

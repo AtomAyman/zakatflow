@@ -14,14 +14,14 @@ export interface PaymentDefaults {
 }
 
 const CATEGORIES: { value: DonationCategory; label: string; active: string }[] = [
-    { value: 'Zakat', label: 'Zakat', active: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30' },
-    { value: 'Sadaqah', label: 'Sadaqah', active: 'bg-purple-500/10 text-purple-600 dark:text-purple-400 border-purple-500/30' },
-    { value: 'Interest', label: 'Interest', active: 'bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-500/30' },
-    { value: 'Other', label: 'Other', active: 'bg-blue-500/10 text-blue-600 dark:text-blue-400 border-blue-500/30' },
+    { value: 'Zakat', label: 'Zakat', active: 'bg-primary/10 text-primary border-primary/30' },
+    { value: 'Sadaqah', label: 'Sadaqah', active: 'bg-chart-5/10 text-chart-5 border-chart-5/30' },
+    { value: 'Interest', label: 'Interest', active: 'bg-warning/10 text-warning border-warning/30' },
+    { value: 'Other', label: 'Other', active: 'bg-chart-3/10 text-chart-3 border-chart-3/30' },
 ];
 
 const input =
-    'w-full px-3 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:border-transparent';
+    'w-full px-3 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-destructive focus:border-transparent';
 
 /**
  * Record one payment, split across one or more recipients. Each recipient is
@@ -145,7 +145,7 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                         <button
                             type="button"
                             onClick={() => setRows((rs) => [...rs, { recipient: '', amount: '' }])}
-                            className="inline-flex items-center gap-1.5 text-sm font-medium text-rose-600 hover:text-rose-700"
+                            className="inline-flex items-center gap-1.5 text-sm font-medium text-destructive hover:text-destructive"
                         >
                             <Plus size={14} /> Add another recipient
                         </button>
@@ -175,7 +175,7 @@ export default function PaymentForm({ defaults, onClose }: { defaults?: PaymentD
                     <button
                         onClick={submit}
                         disabled={saving}
-                        className="flex-1 py-2 rounded-md text-sm font-medium bg-rose-600 text-white hover:bg-rose-700 shadow-sm disabled:opacity-60"
+                        className="flex-1 py-2 rounded-md text-sm font-medium bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm disabled:opacity-60"
                     >
                         Save payment
                     </button>

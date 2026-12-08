@@ -13,7 +13,7 @@ export default function SyncStatus() {
 
     const saving = syncStatus === 'saving' || (syncStatus === 'idle' && pendingChanges > 0);
 
-    let icon = <CheckCircle2 size={14} className="text-emerald-600 dark:text-emerald-400" />;
+    let icon = <CheckCircle2 size={14} className="text-primary" />;
     let label = `Saved to ${file.providerName}`;
     if (saving) {
         icon = <Loader2 size={14} className="animate-spin text-muted-foreground" />;
@@ -22,7 +22,7 @@ export default function SyncStatus() {
         icon = <AlertTriangle size={14} className="text-destructive" />;
         label = 'Not saved — see above';
     } else if (syncStatus === 'reauth') {
-        icon = <KeyRound size={14} className="text-amber-600 dark:text-amber-400" />;
+        icon = <KeyRound size={14} className="text-warning" />;
         label = 'Reconnect needed';
     }
 

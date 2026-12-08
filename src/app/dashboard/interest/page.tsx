@@ -33,14 +33,14 @@ export default function InterestPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
                     <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                        <Percent size={24} className="text-amber-500" />
+                        <Percent size={24} className="text-warning" />
                         Interest
                     </h1>
                     <p className="text-sm font-medium text-muted-foreground">Track interest your accounts paid you, and give all of it away</p>
                 </div>
                 <div className="flex gap-2">
                     {allTime.outstanding > 0 && (
-                        <button onClick={() => setGivingAway(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-amber-600 text-white hover:bg-amber-700 shadow-sm">
+                        <button onClick={() => setGivingAway(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-warning text-warning-foreground hover:bg-warning/90 shadow-sm">
                             <HandCoins size={16} /> Give it away
                         </button>
                     )}
@@ -50,8 +50,8 @@ export default function InterestPage() {
                 </div>
             </div>
 
-            <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-4 text-sm text-foreground flex gap-3">
-                <Info size={18} className="text-amber-600 flex-shrink-0 mt-0.5" />
+            <div className="rounded-xl border border-warning/30 bg-warning/5 p-4 text-sm text-foreground flex gap-3">
+                <Info size={18} className="text-warning flex-shrink-0 mt-0.5" />
                 <p>
                     Interest (ribā) is not yours to keep. Give <strong>all</strong> of it away: it does not count as Zakat or Sadaqah, and
                     is given without expecting reward. Until it is given away it is not counted as your wealth, so it is taken off your
@@ -62,7 +62,7 @@ export default function InterestPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="rounded-xl border border-border bg-card shadow-sm p-4">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Still to give away</p>
-                    <p className="text-2xl font-bold tabular-nums text-amber-700 dark:text-amber-500">{fmt(allTime.outstanding)}</p>
+                    <p className="text-2xl font-bold tabular-nums text-warning">{fmt(allTime.outstanding)}</p>
                 </div>
                 <div className="rounded-xl border border-border bg-card shadow-sm p-4">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Earned (all time)</p>
@@ -71,7 +71,7 @@ export default function InterestPage() {
                 </div>
                 <div className="rounded-xl border border-border bg-card shadow-sm p-4">
                     <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">Given away</p>
-                    <p className="text-2xl font-bold tabular-nums text-emerald-600 dark:text-emerald-500">{fmt(allTime.givenAway)}</p>
+                    <p className="text-2xl font-bold tabular-nums text-primary">{fmt(allTime.givenAway)}</p>
                 </div>
             </div>
 

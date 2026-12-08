@@ -30,23 +30,23 @@ export default function ZakatPaymentCard({ linkToLedger = false }: { linkToLedge
     if (!(due > 0)) return null;
 
     return (
-        <div className="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-5 space-y-4">
+        <div className="rounded-2xl border border-border bg-card text-card-foreground p-4 sm:p-6 space-y-4">
             <div className="flex items-start justify-between gap-4">
                 <div>
-                    <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Zakat for {selectedYear}</p>
-                    <p className="text-2xl font-bold text-foreground tabular-nums mt-1">{fmt(due)}</p>
+                    <p className="text-label uppercase font-semibold text-muted-foreground">Zakat due · {selectedYear}</p>
+                    <p className="font-display text-[2.5rem] leading-none text-foreground tabular-nums mt-2">{fmt(due)}</p>
                 </div>
                 <div className="text-right text-sm">
-                    <p className="text-emerald-600 dark:text-emerald-400 font-medium tabular-nums">Paid {fmt(paid)}</p>
+                    <p className="text-success font-semibold tabular-nums">Paid {fmt(paid)}</p>
                     <p className="text-muted-foreground tabular-nums">Left {fmt(remaining)}</p>
                 </div>
             </div>
             <div className="h-2 rounded-full bg-secondary overflow-hidden">
-                <div className="h-full bg-emerald-500" style={{ width: `${Math.min(100, (paid / due) * 100)}%` }} />
+                <div className="h-full bg-success rounded-full" style={{ width: `${Math.min(100, (paid / due) * 100)}%` }} />
             </div>
 
             {remaining <= 0 ? (
-                <p className="flex items-center gap-2 text-sm text-emerald-600 dark:text-emerald-400">
+                <p className="flex items-center gap-2 text-sm text-success">
                     <CheckCircle2 size={16} /> Your Zakat for {selectedYear} is fully paid. May Allah accept it.
                 </p>
             ) : plan && progress ? (
@@ -60,29 +60,29 @@ export default function ZakatPaymentCard({ linkToLedger = false }: { linkToLedge
                                 {new Date(`${progress.next.date}T00:00:00Z`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })}
                             </>
                         )}
-                        {progress.overdue > 0 && <span className="text-amber-600"> · {progress.overdue} overdue</span>}
+                        {progress.overdue > 0 && <span className="text-warning"> · {progress.overdue} overdue</span>}
                     </p>
                     {linkToLedger ? (
-                        <Link href="/dashboard/donations" className="font-medium text-rose-600 hover:text-rose-700">
+                        <Link href="/dashboard/donations" className="font-semibold text-primary hover:text-primary-hover">
                             Open donation ledger →
                         </Link>
                     ) : null}
                 </div>
             ) : (
                 <div className="space-y-3">
-                    <p className="text-sm font-medium text-foreground">How would you like to pay?</p>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <p className="text-sm text-muted-foreground">How would you like to pay?</p>
+                    <div className="flex flex-wrap gap-2">
                         <button
                             onClick={() => setModal('pay')}
-                            className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium bg-rose-600 text-white hover:bg-rose-700 shadow-sm"
+                            className="flex-1 whitespace-nowrap flex h-10 items-center justify-center gap-2 px-4 rounded-[10px] text-sm font-semibold bg-primary text-primary-foreground hover:bg-primary-hover transition-colors"
                         >
-                            <HandCoins size={16} /> Pay it all now
+                            <HandCoins size={16} strokeWidth={1.75} /> Mark as paid
                         </button>
                         <button
                             onClick={() => setModal('plan')}
-                            className="flex items-center justify-center gap-2 px-4 py-3 rounded-lg text-sm font-medium bg-secondary border border-border hover:bg-secondary/80"
+                            className="flex-1 whitespace-nowrap flex h-10 items-center justify-center gap-2 px-4 rounded-[10px] text-sm font-semibold bg-card border border-input text-foreground hover:bg-accent transition-colors"
                         >
-                            <CalendarClock size={16} /> Pay in instalments
+                            <CalendarClock size={16} strokeWidth={1.75} /> Pay in instalments
                         </button>
                     </div>
                 </div>

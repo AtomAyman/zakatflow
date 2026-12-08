@@ -158,13 +158,13 @@ export default function ImportPage() {
                 <p className="text-sm font-medium text-muted-foreground">
                     Bring in holdings, account balances or past Zakat years from a CSV export, a spreadsheet or a screenshot.
                 </p>
-                <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400">
+                <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-primary">
                     <Lock size={12} /> Files and screenshots are read in your browser. Nothing is saved until you add rows to your Sheet.
                 </p>
             </div>
 
             {error && (
-                <div className="rounded-lg border border-red-300 bg-red-50 dark:bg-red-950/30 dark:border-red-900 p-3 text-sm text-red-700 dark:text-red-300 flex gap-2">
+                <div className="rounded-lg border border-destructive/50 bg-destructive/10 p-3 text-sm text-destructive flex gap-2">
                     <AlertTriangle size={16} className="shrink-0 mt-0.5" /> {error}
                 </div>
             )}
@@ -175,7 +175,7 @@ export default function ImportPage() {
                         onClick={() => inputRef.current?.click()}
                         onDragOver={(e) => e.preventDefault()}
                         onDrop={(e) => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) onFile(f); }}
-                        className="w-full rounded-xl border-2 border-dashed border-border bg-card p-10 text-center hover:border-emerald-500 transition-colors"
+                        className="w-full rounded-xl border-2 border-dashed border-border bg-card p-10 text-center hover:border-primary transition-colors"
                     >
                         <Upload className="mx-auto mb-3 text-muted-foreground" size={28} />
                         <p className="font-semibold text-foreground">Drop a file or screenshot, or click to choose</p>
@@ -189,7 +189,7 @@ export default function ImportPage() {
                             <div key={k} className="rounded-xl border border-border bg-card p-4">
                                 <FileSpreadsheet size={16} className="text-muted-foreground mb-2" />
                                 <p className="text-sm font-semibold text-foreground">{KIND_LABELS[k]}</p>
-                                <button onClick={() => downloadTemplate(k)} className="mt-2 inline-flex items-center gap-1 text-xs text-emerald-700 dark:text-emerald-400 hover:underline">
+                                <button onClick={() => downloadTemplate(k)} className="mt-2 inline-flex items-center gap-1 text-xs text-primary hover:underline">
                                     <Download size={12} /> Download a template
                                 </button>
                             </div>
@@ -241,7 +241,7 @@ export default function ImportPage() {
                     </div>
 
                     {(status.warnings.length > 0 || status.skipped > 0) && (
-                        <div className="text-xs text-amber-700 dark:text-amber-400 space-y-1">
+                        <div className="text-xs text-warning space-y-1">
                             {status.warnings.map((w) => <p key={w}>{w}</p>)}
                             {status.skipped > 0 && <p>{status.skipped} rows were left out (totals, cash lines or rows without a value).</p>}
                         </div>
@@ -274,7 +274,7 @@ export default function ImportPage() {
                                                 <span className="text-foreground">{d.year}</span>
                                             ) : (
                                                 <select
-                                                    className={`rounded-md border bg-background px-2 py-1 text-sm text-foreground ${d.confident ? 'border-border' : 'border-amber-500'}`}
+                                                    className={`rounded-md border bg-background px-2 py-1 text-sm text-foreground ${d.confident ? 'border-border' : 'border-warning'}`}
                                                     value={`${d.target}:${d.type}`}
                                                     onChange={(e) => changeType(d, e.target.value)}
                                                 >
@@ -312,12 +312,12 @@ export default function ImportPage() {
                         <button
                             disabled={selected.length === 0 || missingValue}
                             onClick={save}
-                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-emerald-600 text-white hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed"
+                            className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed"
                         >
                             Add {selected.length} to my Sheet
                         </button>
                     </div>
-                    {missingValue && <p className="text-xs text-amber-700 dark:text-amber-400 text-right">Enter a value for every ticked row first.</p>}
+                    {missingValue && <p className="text-xs text-warning text-right">Enter a value for every ticked row first.</p>}
                 </div>
             )}
 
@@ -329,10 +329,10 @@ export default function ImportPage() {
 
             {status.step === 'done' && (
                 <div className="rounded-xl border border-border bg-card p-8 text-center space-y-2">
-                    <CheckCircle2 className="mx-auto text-emerald-600" size={28} />
+                    <CheckCircle2 className="mx-auto text-primary" size={28} />
                     <p className="text-sm text-foreground">Added {status.added} {status.added === 1 ? 'row' : 'rows'} to your Sheet.</p>
-                    {status.failed > 0 && <p className="text-xs text-red-600">{status.failed} not saved yet. They stay queued: use Retry in the banner at the top of the page.</p>}
-                    <button onClick={reset} className="text-sm text-emerald-700 dark:text-emerald-400 hover:underline">Import another file</button>
+                    {status.failed > 0 && <p className="text-xs text-destructive">{status.failed} not saved yet. They stay queued: use Retry in the banner at the top of the page.</p>}
+                    <button onClick={reset} className="text-sm text-primary hover:underline">Import another file</button>
                 </div>
             )}
         </div>

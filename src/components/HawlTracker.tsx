@@ -58,7 +58,7 @@ export default function HawlTracker({ anniversaryHijri }: HawlTrackerProps) {
             <Card className="transition-all hover:shadow-md">
                 <CardContent className="p-6">
                     <div className="flex items-center gap-2 mb-3">
-                        <div className="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-lg bg-chart-3/10 text-chart-3 flex items-center justify-center">
                             <Calendar size={16} />
                         </div>
                         <h3 className="text-sm font-medium text-muted-foreground tracking-wide">
@@ -86,9 +86,9 @@ export default function HawlTracker({ anniversaryHijri }: HawlTrackerProps) {
                 {/* Header */}
                 <div className="flex items-center gap-2 mb-6">
                     <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${
-                        isImminent ? 'bg-red-100 text-red-600 dark:bg-red-500/10 dark:text-red-400' :
-                        isUrgent ? 'bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400' :
-                        'bg-indigo-100 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400'
+                        isImminent ? 'bg-destructive/10 text-destructive' :
+                        isUrgent ? 'bg-brass-soft text-warning' :
+                        'bg-chart-3/10 text-chart-3'
                     }`}>
                         <Calendar size={16} />
                     </div>
@@ -127,8 +127,8 @@ export default function HawlTracker({ anniversaryHijri }: HawlTrackerProps) {
                         {/* Center text */}
                         <div className="absolute inset-0 flex flex-col items-center justify-center">
                             <span className={`text-3xl font-bold tracking-tight ${
-                                isImminent ? 'text-red-600 dark:text-red-400' :
-                                isUrgent ? 'text-amber-600 dark:text-amber-400' :
+                                isImminent ? 'text-destructive' :
+                                isUrgent ? 'text-warning' :
                                 'text-foreground'
                             }`}>
                                 {anniversary?.daysRemaining ?? 0}
@@ -153,18 +153,18 @@ export default function HawlTracker({ anniversaryHijri }: HawlTrackerProps) {
 
                 {/* Status badge */}
                 {isImminent ? (
-                    <div className="mt-6 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-red-50 text-red-700 border border-red-200 dark:bg-red-500/10 dark:text-red-400 dark:border-red-500/20">
+                    <div className="mt-6 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-destructive/10 text-destructive border border-destructive/30">
                         <Clock size={14} className="animate-pulse" />
                         Zakat due in {anniversary?.daysRemaining} days — prepare your calculation
                     </div>
                 ) : isUrgent ? (
-                    <div className="mt-6 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20">
+                    <div className="mt-6 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-brass-soft text-warning border border-warning/30">
                         <Clock size={14} />
                         {anniversary?.daysRemaining} days remaining in your Hawl cycle
                     </div>
                 ) : (
-                    <div className="mt-6 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
-                        <div className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                    <div className="mt-6 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-primary-soft text-primary border border-primary/30">
+                        <div className="w-1.5 h-1.5 rounded-full bg-primary" />
                         {Math.round(progress * 100)}% through your Hawl cycle
                     </div>
                 )}

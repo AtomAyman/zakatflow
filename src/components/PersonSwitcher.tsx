@@ -91,11 +91,11 @@ export default function PersonSwitcher() {
                             <input
                                 autoFocus value={name} onChange={(e) => setName(e.target.value)} maxLength={60}
                                 placeholder="Their name, e.g. Mum"
-                                className="w-full px-3 py-2 rounded-lg bg-background border border-input text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
+                                className="w-full px-3 py-2 rounded-lg bg-background border border-input text-sm focus:outline-none focus:ring-2 focus:ring-primary/40"
                             />
                             <p className="text-[11px] text-muted-foreground">Creates a separate sheet for them in your Google Drive.</p>
                             <div className="flex gap-2">
-                                <button type="submit" disabled={busy || !name.trim()} className="flex-1 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold disabled:opacity-50">Add</button>
+                                <button type="submit" disabled={busy || !name.trim()} className="flex-1 py-1.5 rounded-lg bg-primary text-primary-foreground text-xs font-semibold disabled:opacity-50">Add</button>
                                 <button type="button" onClick={() => setAdding(false)} className="px-3 py-1.5 rounded-lg border border-border text-xs">Cancel</button>
                             </div>
                         </form>

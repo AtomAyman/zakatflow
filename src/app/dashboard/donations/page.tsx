@@ -10,10 +10,10 @@ import ZakatPaymentCard from '@/components/donations/ZakatPaymentCard';
 import { Plus, Trash2, Heart, Download, Calendar, CalendarClock, Ban } from 'lucide-react';
 
 const CATEGORY_STYLE: Record<DonationCategory, { bar: string; badge: string; label: string }> = {
-    Zakat: { bar: 'bg-emerald-500', badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', label: 'Zakat' },
-    Sadaqah: { bar: 'bg-purple-500', badge: 'bg-purple-500/10 text-purple-600 dark:text-purple-400', label: 'Sadaqah' },
-    Interest: { bar: 'bg-amber-500', badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-400', label: 'Interest given away' },
-    Other: { bar: 'bg-blue-500', badge: 'bg-blue-500/10 text-blue-600 dark:text-blue-400', label: 'Other' },
+    Zakat: { bar: 'bg-primary', badge: 'bg-primary/10 text-primary', label: 'Zakat' },
+    Sadaqah: { bar: 'bg-chart-5', badge: 'bg-chart-5/10 text-chart-5', label: 'Sadaqah' },
+    Interest: { bar: 'bg-warning', badge: 'bg-warning/10 text-warning', label: 'Interest given away' },
+    Other: { bar: 'bg-chart-3', badge: 'bg-chart-3/10 text-chart-3', label: 'Other' },
 };
 
 const fmtDate = (d: string, withYear = true) =>
@@ -90,7 +90,7 @@ export default function DonationsPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
                     <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                        <Heart size={24} className="text-rose-500" />
+                        <Heart size={24} className="text-destructive" />
                         Donation Ledger
                     </h1>
                     <p className="text-sm font-medium text-muted-foreground">Your Zakat, Sadaqah and interest given away for {selectedYear}</p>
@@ -104,7 +104,7 @@ export default function DonationsPage() {
                     <button onClick={() => setPlanOpen(true)} className="inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md bg-secondary border border-border hover:bg-secondary/80">
                         <CalendarClock size={16} /> Payment plan
                     </button>
-                    <button onClick={() => setPayment({})} className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-rose-600 text-white hover:bg-rose-700 shadow-sm">
+                    <button onClick={() => setPayment({})} className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90 shadow-sm">
                         <Plus size={16} /> Record payment
                     </button>
                 </div>
@@ -116,9 +116,9 @@ export default function DonationsPage() {
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
                     ['Total given', totals.all, 'text-foreground'],
-                    ['Zakat', totals.Zakat, 'text-emerald-600 dark:text-emerald-500'],
-                    ['Sadaqah', totals.Sadaqah, 'text-purple-600 dark:text-purple-500'],
-                    ['Interest given away', totals.Interest, 'text-amber-700 dark:text-amber-500'],
+                    ['Zakat', totals.Zakat, 'text-primary'],
+                    ['Sadaqah', totals.Sadaqah, 'text-chart-5'],
+                    ['Interest given away', totals.Interest, 'text-warning'],
                 ].map(([label, value, cls]) => (
                     <div key={label as string} className="rounded-xl border border-border bg-card shadow-sm p-4">
                         <p className="text-xs font-medium text-muted-foreground uppercase tracking-wider mb-1">{label}</p>
@@ -148,7 +148,7 @@ export default function DonationsPage() {
                                         <p className="text-sm text-muted-foreground">
                                             Paid {fmt(p.paid)} · left {fmt(p.remaining)}
                                             {plan.status === 'active' && p.next && <> · next {fmt(p.next.amount)} on {fmtDate(p.next.date)}</>}
-                                            {plan.status === 'active' && p.overdue > 0 && <span className="text-amber-600"> · {p.overdue} overdue</span>}
+                                            {plan.status === 'active' && p.overdue > 0 && <span className="text-warning"> · {p.overdue} overdue</span>}
                                             {plan.status !== 'active' && ` · ${plan.status}`}
                                         </p>
                                         {plan.notes && <p className="text-xs text-muted-foreground mt-1">{plan.notes}</p>}
@@ -164,7 +164,7 @@ export default function DonationsPage() {
                                                         title: 'Record an instalment',
                                                     })
                                                 }
-                                                className="px-3 py-1.5 text-sm font-medium rounded-md bg-rose-600 text-white hover:bg-rose-700"
+                                                className="px-3 py-1.5 text-sm font-medium rounded-md bg-destructive text-destructive-foreground hover:bg-destructive/90"
                                             >
                                                 Record instalment
                                             </button>
@@ -202,8 +202,8 @@ export default function DonationsPage() {
                 {payments.length > 0 && <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider">Payments</h2>}
                 {payments.length === 0 ? (
                     <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                        <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-rose-500/10 flex items-center justify-center">
-                            <Heart size={28} className="text-rose-500" />
+                        <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-destructive/10 flex items-center justify-center">
+                            <Heart size={28} className="text-destructive" />
                         </div>
                         <p className="text-lg font-semibold text-foreground mb-2">No payments recorded yet</p>
                         <p className="text-sm text-muted-foreground">Record each payment, even one split between several charities.</p>

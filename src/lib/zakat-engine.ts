@@ -25,17 +25,18 @@ import { checkRates, effectiveRates, itemToBase, lockedRateInto } from './zakat-
 const NISAB_GOLD_GRAMS = 87.48;
 const NISAB_SILVER_GRAMS = 612.36;
 
+/** Brand chart colours (docs/brand §7): one fixed token per asset family. */
 const ASSET_COLORS: Record<AssetType, string> = {
-    Cash: '#10b981',
-    Bank: '#3b82f6',
-    Stock: '#8b5cf6',
-    Crypto: '#f59e0b',
-    Retirement: '#ef4444',
-    Gold: '#eab308',
-    Silver: '#94a3b8',
-    Merchandise: '#ec4899',
-    Debt_Receivable: '#06b6d4',
-    Real_Estate: '#f97316',
+    Cash: 'var(--chart-1)',
+    Bank: 'var(--chart-1)',
+    Gold: 'var(--chart-2)',
+    Silver: 'var(--chart-2)',
+    Stock: 'var(--chart-3)',
+    Retirement: 'var(--chart-4)',
+    Crypto: 'var(--chart-5)',
+    Merchandise: 'var(--seq-3)',
+    Debt_Receivable: 'var(--seq-4)',
+    Real_Estate: 'var(--seq-6)',
 };
 
 // ─── Joint ownership ──────────────────────────────────────

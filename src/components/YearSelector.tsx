@@ -79,13 +79,13 @@ export default function YearSelector({ showCopyPrompt = true }: YearSelectorProp
                                     key={yr}
                                     onClick={() => handleSelectYear(yr)}
                                     className={`w-full px-3 py-2 text-left text-xs flex items-center justify-between transition-all ${yr === selectedYear
-                                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold'
+                                            ? 'bg-primary/10 text-primary font-semibold'
                                             : 'text-muted-foreground hover:text-foreground hover:bg-secondary/50'
                                         }`}
                                 >
                                     <span>{yr}</span>
                                     {hasData && (
-                                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                                        <span className="w-1.5 h-1.5 rounded-full bg-primary" />
                                     )}
                                 </button>
                             );
@@ -111,7 +111,7 @@ export default function YearSelector({ showCopyPrompt = true }: YearSelectorProp
                             <select
                                 value={copyFromYear}
                                 onChange={(e) => setCopyFromYear(e.target.value)}
-                                className="w-full px-3 py-2 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-emerald-500/40 transition-all font-medium"
+                                className="w-full px-3 py-2 rounded-xl bg-background border border-border text-foreground text-sm outline-none focus:ring-2 focus:ring-primary/40 transition-all font-medium"
                             >
                                 {yearsWithData.map((yr) => (
                                     <option key={yr} value={yr}>{yr}</option>
@@ -128,7 +128,7 @@ export default function YearSelector({ showCopyPrompt = true }: YearSelectorProp
                             </button>
                             <button
                                 onClick={handleCopy}
-                                className="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-all"
+                                className="flex-1 px-4 py-2.5 rounded-xl bg-primary hover:bg-primary-hover text-primary-foreground text-xs font-semibold shadow-sm transition-all"
                             >
                                 Copy Data
                             </button>

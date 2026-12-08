@@ -80,7 +80,7 @@ export default function NisabCard({
                 {/* Header */}
                 <div className="flex items-center justify-between mb-2">
                     <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400 flex items-center justify-center">
+                        <div className="w-8 h-8 rounded-lg bg-brass-soft text-warning flex items-center justify-center">
                             <Target size={16} />
                         </div>
                         <div>
@@ -90,8 +90,8 @@ export default function NisabCard({
                         </div>
                     </div>
                     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-medium ${trend >= 0
-                            ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-400'
-                            : 'bg-red-100 text-red-700 dark:bg-red-500/10 dark:text-red-400'
+                            ? 'bg-primary-soft text-primary'
+                            : 'bg-destructive/10 text-destructive'
                         }`}>
                         {trend >= 0 ? <TrendingUp size={12} /> : <TrendingDown size={12} />}
                         {Math.abs(trend).toFixed(1)}%
@@ -149,10 +149,10 @@ export default function NisabCard({
 
                 {/* Status */}
                 <div className={`mt-6 flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium border ${isAboveNisab
-                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
-                        : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
+                        ? 'bg-primary-soft text-primary border-primary/30'
+                        : 'bg-brass-soft text-warning border-warning/30'
                     }`}>
-                    <div className={`w-2 h-2 rounded-full ${isAboveNisab ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                    <div className={`w-2 h-2 rounded-full ${isAboveNisab ? 'bg-primary animate-pulse' : 'bg-warning'
                         }`} />
                     {isAboveNisab
                         ? `Wealth ${formatCurrency(netZakatableWealth)} exceeds Nisab`

@@ -6,7 +6,7 @@ import { X } from 'lucide-react';
 import type { InterestEntry } from '@/lib/types';
 
 const input =
-    'w-full px-3 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent';
+    'w-full px-3 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-warning focus:border-transparent';
 
 /** Record interest an account paid (from a statement), per month, year or other period. */
 export default function InterestForm({
@@ -102,7 +102,7 @@ export default function InterestForm({
                 </div>
                 <div className="flex gap-3">
                     <button onClick={onClose} className="flex-1 py-2 rounded-md text-sm font-medium bg-secondary border border-border">Cancel</button>
-                    <button onClick={save} disabled={!valid} className="flex-1 py-2 rounded-md text-sm font-medium bg-amber-600 text-white hover:bg-amber-700 disabled:opacity-50">Save</button>
+                    <button onClick={save} disabled={!valid} className="flex-1 py-2 rounded-md text-sm font-medium bg-warning text-warning-foreground hover:bg-warning/90 disabled:opacity-50">Save</button>
                 </div>
             </div>
         </div>

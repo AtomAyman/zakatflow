@@ -60,16 +60,16 @@ const typeLabels: Record<LiabilityType, string> = {
 };
 
 const gradientMap: Record<string, string> = {
-    Credit_Balance: 'from-red-400 to-red-600',
-    Utility_Bills: 'from-yellow-400 to-yellow-600',
-    Medical_Bills: 'from-pink-400 to-pink-600',
-    Mortgage: 'from-blue-400 to-blue-600',
-    Personal_Loan: 'from-purple-400 to-purple-600',
-    Student_Loan: 'from-teal-400 to-teal-600',
-    Commercial_Loan: 'from-indigo-400 to-indigo-600',
-    Dowry: 'from-rose-400 to-rose-600',
-    Salary_Service_Fee: 'from-orange-400 to-orange-600',
-    Other: 'from-slate-400 to-slate-600',
+    Credit_Balance: 'from-destructive to-destructive',
+    Utility_Bills: 'from-warning to-warning',
+    Medical_Bills: 'from-chart-5 to-chart-5',
+    Mortgage: 'from-chart-3 to-chart-3',
+    Personal_Loan: 'from-chart-5 to-chart-5',
+    Student_Loan: 'from-primary to-primary',
+    Commercial_Loan: 'from-chart-3 to-chart-3',
+    Dowry: 'from-destructive to-destructive',
+    Salary_Service_Fee: 'from-warning to-warning',
+    Other: 'from-muted to-muted',
 };
 
 // ─── Component ────────────────────────────────────────────
@@ -204,7 +204,7 @@ export default function LiabilitiesPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
                     <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                        <CreditCard size={24} className="text-emerald-500" />
+                        <CreditCard size={24} className="text-primary" />
                         Liabilities
                     </h1>
                     <p className="text-sm font-medium text-muted-foreground">
@@ -215,7 +215,7 @@ export default function LiabilitiesPage() {
                     <YearSelector />
                     <button
                         onClick={openFormForTab}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm"
                     >
                         <Plus size={16} />
                         Add Debt
@@ -233,14 +233,14 @@ export default function LiabilitiesPage() {
                             key={tab.key}
                             onClick={() => handleTabSwitch(tab.key)}
                             className={`flex whitespace-nowrap items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-all border ${isActive
-                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 shadow-sm'
+                                ? 'bg-primary/10 text-primary border-primary/30 shadow-sm'
                                 : 'bg-transparent text-muted-foreground border-transparent hover:bg-secondary/50 hover:text-foreground'
                                 }`}
                         >
-                            <tab.icon size={16} className={isActive ? 'text-emerald-600 dark:text-emerald-500' : 'opacity-70'} />
+                            <tab.icon size={16} className={isActive ? 'text-primary' : 'opacity-70'} />
                             {tab.label}
                             {count > 0 && (
-                                <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${isActive ? 'bg-emerald-500/20 text-emerald-700 dark:text-emerald-300' : 'bg-secondary text-secondary-foreground'}`}>
+                                <span className={`px-2 py-0.5 rounded-full text-xs font-semibold ${isActive ? 'bg-primary/20 text-primary' : 'bg-secondary text-secondary-foreground'}`}>
                                     {count}
                                 </span>
                             )}
@@ -250,20 +250,20 @@ export default function LiabilitiesPage() {
             </div>
 
             {/* Madhab notice */}
-            <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 dark:bg-blue-500/10 p-5 shadow-sm">
+            <div className="rounded-xl border border-chart-3/20 bg-chart-3/5 p-5 shadow-sm">
                 <div className="flex gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                        <GraduationCap size={16} className="text-blue-600 dark:text-blue-500" />
+                    <div className="w-8 h-8 rounded-lg bg-chart-3/10 flex items-center justify-center flex-shrink-0 mt-0.5">
+                        <GraduationCap size={16} className="text-chart-3" />
                     </div>
                     <div>
                         <p className="text-sm font-medium text-foreground">
-                            <strong className="text-blue-600 dark:text-blue-500">{settings.debtRule ? 'Your setting' : `${settings.madhab} school`}:</strong>{' '}
+                            <strong className="text-chart-3">{settings.debtRule ? 'Your setting' : `${settings.madhab} school`}:</strong>{' '}
                             {resolveRules(settings).debtRule === 'Twelve_Months'
                                 ? 'Deducting 12 months of payments for long-term debts + full amount of immediate debts.'
                                 : 'Only immediately due debts are deductible from your zakatable wealth.'}
                         </p>
                         <p className="text-sm font-semibold text-foreground mt-2">
-                            Deduction applied: <span className="text-emerald-600 dark:text-emerald-500">{formatCurrency(dashboard.liabilityDeduction)}</span>
+                            Deduction applied: <span className="text-primary">{formatCurrency(dashboard.liabilityDeduction)}</span>
                         </p>
                     </div>
                 </div>
@@ -284,11 +284,11 @@ export default function LiabilitiesPage() {
                     return (
                         <div
                             key={liability.id}
-                            className="group rounded-xl border border-border bg-card text-card-foreground shadow-sm p-5 hover:border-emerald-500/30 transition-all focus-within:ring-2 focus-within:ring-emerald-500/20"
+                            className="group rounded-xl border border-border bg-card text-card-foreground shadow-sm p-5 hover:border-primary/30 transition-all focus-within:ring-2 focus-within:ring-primary/20"
                         >
                             <div className="flex flex-col h-full justify-between gap-4">
                                 <div className="flex items-start gap-4">
-                                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradientMap[liability.type] || 'from-red-400 to-red-600'} flex items-center justify-center shadow-lg flex-shrink-0`}>
+                                    <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${gradientMap[liability.type] || 'from-destructive to-destructive'} flex items-center justify-center shadow-lg flex-shrink-0`}>
                                         <Icon size={20} className="text-white" />
                                     </div>
                                     <div className="flex-1 min-w-0">
@@ -297,14 +297,14 @@ export default function LiabilitiesPage() {
                                             <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-all focus-within:opacity-100">
                                                 <button
                                                     onClick={() => openEditModal(liability)}
-                                                    className="p-1.5 rounded-md text-muted-foreground hover:text-blue-600 dark:hover:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-500/10 transition-colors focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                                    className="p-1.5 rounded-md text-muted-foreground hover:text-chart-3 hover:bg-chart-3/10 transition-colors focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-chart-3"
                                                     title="Edit Liability"
                                                 >
                                                     <Pencil size={14} />
                                                 </button>
                                                 <button
                                                     onClick={() => handleDelete(liability.id)}
-                                                    className="p-1.5 rounded-md text-muted-foreground hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-500/10 transition-colors focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-red-500"
+                                                    className="p-1.5 rounded-md text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors focus:opacity-100 focus:outline-none focus:ring-2 focus:ring-destructive"
                                                     title="Delete Liability"
                                                 >
                                                     <Trash2 size={14} />
@@ -319,7 +319,7 @@ export default function LiabilitiesPage() {
                                             <button
                                                 onClick={() => toggleImmediate(liability)}
                                                 className={`px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider transition-all border outline-none focus:ring-2 ${liability.isImmediate
-                                                    ? 'bg-red-500/10 text-red-600 dark:text-red-400 border-red-500/20 hover:bg-red-500/20 focus:ring-red-500'
+                                                    ? 'bg-destructive/10 text-destructive border-destructive/20 hover:bg-destructive/20 focus:ring-destructive'
                                                     : 'bg-secondary text-secondary-foreground border-border hover:bg-secondary/80 focus:ring-secondary-foreground/50'
                                                     }`}
                                                 title={liability.isImmediate ? 'Click to mark as long-term' : 'Click to mark as immediate'}
@@ -327,7 +327,7 @@ export default function LiabilitiesPage() {
                                                 {liability.isImmediate ? '⚡ Immediate' : '○ Long-term'}
                                             </button>
                                             {liability.currency !== settings.baseCurrency && (
-                                                <span className="px-2 py-0.5 rounded-md bg-blue-500/10 text-[10px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+                                                <span className="px-2 py-0.5 rounded-md bg-chart-3/10 text-[10px] font-semibold text-chart-3 uppercase tracking-wider">
                                                     {liability.currency}
                                                 </span>
                                             )}
@@ -341,7 +341,7 @@ export default function LiabilitiesPage() {
                                             {liability.currency} {liability.totalAmount.toLocaleString()}
                                         </p>
                                         {liability.ownership === 'Joint' && (
-                                            <p className="text-[11px] text-teal-700 dark:text-teal-400 mt-0.5">
+                                            <p className="text-[11px] text-primary mt-0.5">
                                                 Joint · my share {Math.round(ownershipFraction(liability) * 100)}%{liability.coOwnerName ? ` · with ${liability.coOwnerName}` : ''}
                                             </p>
                                         )}
@@ -367,8 +367,8 @@ export default function LiabilitiesPage() {
             {/* Empty state */}
             {filteredLiabilities.length === 0 && (
                 <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-blue-500/10 flex items-center justify-center">
-                        <activeTabConfig.icon size={28} className="text-blue-500" />
+                    <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-chart-3/10 flex items-center justify-center">
+                        <activeTabConfig.icon size={28} className="text-chart-3" />
                     </div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">
                         No {activeTabConfig.label.toLowerCase()} for {selectedYear}
@@ -400,8 +400,8 @@ export default function LiabilitiesPage() {
                             <p className="text-2xl font-bold text-foreground">{formatCurrency(totalMonthly)}</p>
                         </div>
                         <div className="flex flex-col items-center justify-center pt-6 sm:pt-0">
-                            <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-500 uppercase tracking-wider mb-2">Zakat Deduction</p>
-                            <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-500">{formatCurrency(dashboard.liabilityDeduction)}</p>
+                            <p className="text-xs font-semibold text-primary uppercase tracking-wider mb-2">Zakat Deduction</p>
+                            <p className="text-2xl font-bold text-primary">{formatCurrency(dashboard.liabilityDeduction)}</p>
                         </div>
                     </div>
                 </div>
@@ -432,7 +432,7 @@ export default function LiabilitiesPage() {
                                             type="button"
                                             onClick={() => setNewType(t)}
                                             className={`px-3 py-2.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all border ${newType === t
-                                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                                                ? 'bg-primary/10 text-primary border-primary/30'
                                                 : 'bg-background text-muted-foreground border-border hover:bg-secondary/50'
                                                 }`}
                                         >
@@ -450,7 +450,7 @@ export default function LiabilitiesPage() {
                                     value={newName}
                                     onChange={(e) => setNewName(e.target.value)}
                                     placeholder={typeLabels[newType]}
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 />
                             </div>
 
@@ -465,7 +465,7 @@ export default function LiabilitiesPage() {
                                                 type="button"
                                                 onClick={() => setNewCurrency(cur)}
                                                 className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all border ${newCurrency === cur
-                                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 shadow-sm'
+                                                    ? 'bg-primary/10 text-primary border-primary/30 shadow-sm'
                                                     : 'bg-background text-muted-foreground border-border hover:bg-secondary/50'
                                                     }`}
                                             >
@@ -487,7 +487,7 @@ export default function LiabilitiesPage() {
                                         value={newTotal}
                                         onChange={(e) => setNewTotal(e.target.value)}
                                         placeholder="0"
-                                        className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                        className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                     />
                                 </div>
 
@@ -498,7 +498,7 @@ export default function LiabilitiesPage() {
                                         value={newMonthly}
                                         onChange={(e) => setNewMonthly(e.target.value)}
                                         placeholder="0"
-                                        className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                        className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                     />
                                 </div>
                             </div>
@@ -511,7 +511,7 @@ export default function LiabilitiesPage() {
                                 <button
                                     type="button"
                                     onClick={() => setNewIsImmediate(!newIsImmediate)}
-                                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 focus:ring-offset-background ${newIsImmediate ? 'bg-emerald-600' : 'bg-muted'}`}
+                                    className={`relative inline-flex h-6 w-11 flex-shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 focus:ring-offset-background ${newIsImmediate ? 'bg-primary' : 'bg-muted'}`}
                                 >
                                     <span
                                         className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${newIsImmediate ? 'translate-x-5' : 'translate-x-0'}`}
@@ -529,7 +529,7 @@ export default function LiabilitiesPage() {
 
                             <button
                                 onClick={editingLiability ? handleUpdate : handleAdd}
-                                className="w-full mt-6 py-2.5 rounded-md text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
+                                className="w-full mt-6 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm"
                             >
                                 {editingLiability ? 'Save Changes' : `Add ${activeTabConfig.label.split(' ')[0]}`}
                             </button>

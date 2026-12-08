@@ -160,7 +160,7 @@ export default function HistoryPage() {
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
                 <div className="space-y-1">
                     <h1 className="text-3xl font-bold tracking-tight text-foreground flex items-center gap-2">
-                        <History size={24} className="text-blue-500" />
+                        <History size={24} className="text-chart-3" />
                         History
                     </h1>
                     <p className="text-sm font-medium text-muted-foreground">Year-by-year Zakat records</p>
@@ -183,7 +183,7 @@ export default function HistoryPage() {
                     <button
                         onClick={openFinalizeModal}
                         disabled={!selectedYearHasData}
-                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="inline-flex items-center justify-center gap-2 px-4 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                         <CheckCircle2 size={16} />
                         Finalize {selectedYear}
@@ -192,11 +192,11 @@ export default function HistoryPage() {
             </div>
 
             {/* Year selector + current year preview */}
-            <div className="rounded-xl border border-emerald-500/20 bg-emerald-500/5 dark:bg-emerald-500/10 p-6 shadow-sm">
+            <div className="rounded-xl border border-primary/20 bg-primary/5 p-6 shadow-sm">
                 <div className="flex items-center justify-between mb-5">
                     <div className="flex items-center gap-2">
-                        <Clock size={16} className="text-emerald-600 dark:text-emerald-500" />
-                        <h3 className="text-sm font-bold text-emerald-600 dark:text-emerald-500 uppercase tracking-wider">
+                        <Clock size={16} className="text-primary" />
+                        <h3 className="text-sm font-bold text-primary uppercase tracking-wider">
                             {selectedYear} (Live)
                         </h3>
                     </div>
@@ -211,7 +211,7 @@ export default function HistoryPage() {
                     </div>
                     <div>
                         <p className="text-xs font-medium text-muted-foreground uppercase mb-1">Zakat Due</p>
-                        <p className="text-xl font-bold text-emerald-600 dark:text-emerald-500">
+                        <p className="text-xl font-bold text-primary">
                             {formatCurrency(dashboard.zakatDue)}
                         </p>
                     </div>
@@ -229,8 +229,8 @@ export default function HistoryPage() {
                     </div>
                 </div>
                 {!selectedYearHasData && (
-                    <div className="mt-5 p-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                        <p className="text-sm font-medium text-amber-600 dark:text-amber-500 flex items-center gap-2">
+                    <div className="mt-5 p-3 rounded-lg bg-warning/10 border border-warning/20">
+                        <p className="text-sm font-medium text-warning flex items-center gap-2">
                             <span>No data for {selectedYear} yet.</span>
                             <button
                                 onClick={() => {
@@ -262,7 +262,7 @@ export default function HistoryPage() {
                                     key={year}
                                     onClick={() => setSelectedYear(year)}
                                     className={`px-3 py-2 rounded-md text-sm font-medium transition-all border ${year === selectedYear
-                                        ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30'
+                                        ? 'bg-primary/10 text-primary border-primary/30'
                                         : 'bg-secondary text-secondary-foreground border-border hover:bg-secondary/80'
                                         }`}
                                 >
@@ -287,8 +287,8 @@ export default function HistoryPage() {
                             className="rounded-xl border border-border bg-card text-card-foreground shadow-sm p-6"
                         >
                             <div className="flex items-center gap-4 mb-5 pb-5 border-b border-border">
-                                <div className="w-10 h-10 rounded-xl bg-blue-500/10 flex items-center justify-center flex-shrink-0">
-                                    <Calendar size={20} className="text-blue-500" />
+                                <div className="w-10 h-10 rounded-xl bg-chart-3/10 flex items-center justify-center flex-shrink-0">
+                                    <Calendar size={20} className="text-chart-3" />
                                 </div>
                                 <div className="flex-1">
                                     <p className="text-lg font-bold text-foreground">{entry.year}</p>
@@ -301,7 +301,7 @@ export default function HistoryPage() {
                                         setSelectedYear(entry.year);
                                         router.push('/dashboard/assets');
                                     }}
-                                    className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 transition-colors"
+                                    className="inline-flex items-center gap-1.5 text-sm font-medium text-chart-3 hover:text-chart-3 transition-colors"
                                 >
                                     View assets <ArrowRight size={14} />
                                 </button>
@@ -327,8 +327,8 @@ export default function HistoryPage() {
                                     </p>
                                 </div>
                                 <div>
-                                    <p className="text-xs font-medium text-emerald-600 dark:text-emerald-500 mb-1">Zakat Paid</p>
-                                    <p className="text-lg font-bold text-emerald-600 dark:text-emerald-500">
+                                    <p className="text-xs font-medium text-primary mb-1">Zakat Paid</p>
+                                    <p className="text-lg font-bold text-primary">
                                         {formatCurrency(entry.zakatPaid)}
                                     </p>
                                 </div>
@@ -338,8 +338,8 @@ export default function HistoryPage() {
                 </div>
             ) : (
                 <div className="rounded-xl border border-dashed border-border bg-card/50 p-12 text-center">
-                    <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-blue-500/10 flex items-center justify-center">
-                        <Calendar size={28} className="text-blue-500" />
+                    <div className="w-16 h-16 mx-auto mb-5 rounded-2xl bg-chart-3/10 flex items-center justify-center">
+                        <Calendar size={28} className="text-chart-3" />
                     </div>
                     <h3 className="text-lg font-semibold text-foreground mb-2">
                         No finalized years yet
@@ -382,7 +382,7 @@ export default function HistoryPage() {
                                 <label className="block text-sm font-medium text-foreground mb-2">
                                     Nisab Threshold ({settings.nisabStandard})
                                     {selectedYear !== currentYear.toString() && (
-                                        <span className="ml-2 text-amber-600 dark:text-amber-500 text-xs">
+                                        <span className="ml-2 text-warning text-xs">
                                             — auto-filled with ~{selectedYear} avg
                                         </span>
                                     )}
@@ -392,7 +392,7 @@ export default function HistoryPage() {
                                     value={fNisab}
                                     onChange={(e) => setFNisab(e.target.value)}
                                     placeholder="Enter nisab value"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 />
                                 <p className="text-xs text-muted-foreground mt-2">
                                     {settings.nisabStandard === 'Gold'
@@ -409,7 +409,7 @@ export default function HistoryPage() {
                                     value={fZakatPaid}
                                     onChange={(e) => setFZakatPaid(e.target.value)}
                                     placeholder="0"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 />
                             </div>
 
@@ -421,13 +421,13 @@ export default function HistoryPage() {
                                     value={fRecipients}
                                     onChange={(e) => setFRecipients(e.target.value)}
                                     placeholder="e.g. Local masjid, relatives"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 />
                             </div>
 
                             <button
                                 onClick={handleFinalize}
-                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm"
+                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm"
                             >
                                 Finalize {selectedYear}
                             </button>
@@ -465,7 +465,7 @@ export default function HistoryPage() {
                                                 onClick={() => handleQaYearChange(y)}
                                                 disabled={isFinalized}
                                                 className={`px-2 py-2 rounded-lg text-sm font-medium transition-all border ${qaYear === y
-                                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 shadow-sm'
+                                                    ? 'bg-primary/10 text-primary border-primary/30 shadow-sm'
                                                     : isFinalized
                                                         ? 'bg-secondary/50 text-muted-foreground opacity-50 cursor-not-allowed border-transparent'
                                                         : 'bg-background text-foreground border-border hover:bg-secondary/50'
@@ -484,7 +484,7 @@ export default function HistoryPage() {
                                 <label className="block text-sm font-medium text-foreground mb-2">
                                     Nisab Threshold ({settings.nisabStandard})
                                     {qaNisab && (
-                                        <span className="ml-2 text-amber-600 dark:text-amber-500 text-xs">
+                                        <span className="ml-2 text-warning text-xs">
                                             — auto-filled with ~{qaYear} avg
                                         </span>
                                     )}
@@ -494,7 +494,7 @@ export default function HistoryPage() {
                                     value={qaNisab}
                                     onChange={(e) => setQaNisab(e.target.value)}
                                     placeholder="Enter nisab value for that year"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 />
                             </div>
 
@@ -506,7 +506,7 @@ export default function HistoryPage() {
                                     value={qaTotalAssets}
                                     onChange={(e) => setQaTotalAssets(e.target.value)}
                                     placeholder="0"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 />
                             </div>
 
@@ -518,7 +518,7 @@ export default function HistoryPage() {
                                     value={qaZakatPaid}
                                     onChange={(e) => setQaZakatPaid(e.target.value)}
                                     placeholder="0"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 />
                             </div>
 
@@ -530,14 +530,14 @@ export default function HistoryPage() {
                                     value={qaRecipients}
                                     onChange={(e) => setQaRecipients(e.target.value)}
                                     placeholder="e.g. Local masjid, relatives"
-                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent transition-all"
+                                    className="w-full px-4 py-2.5 rounded-lg bg-background border border-border text-foreground placeholder-muted-foreground text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent transition-all"
                                 />
                             </div>
 
                             <button
                                 onClick={handleQuickAdd}
                                 disabled={!qaYear || !qaZakatPaid}
-                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-emerald-600 text-white hover:bg-emerald-700 transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full mt-4 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 Add {qaYear} History
                             </button>
@@ -576,12 +576,12 @@ export default function HistoryPage() {
                                         <span>{year}</span>
                                         <div className="flex items-center gap-2">
                                             {hasData && (
-                                                <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">
+                                                <span className="px-2 py-0.5 rounded-md bg-primary/10 text-[10px] font-semibold text-primary uppercase tracking-wider">
                                                     Has data
                                                 </span>
                                             )}
                                             {isFinalized && (
-                                                <span className="px-2 py-0.5 rounded-md bg-blue-500/10 text-[10px] font-semibold text-blue-600 dark:text-blue-400 uppercase tracking-wider">
+                                                <span className="px-2 py-0.5 rounded-md bg-chart-3/10 text-[10px] font-semibold text-chart-3 uppercase tracking-wider">
                                                     Finalized
                                                 </span>
                                             )}

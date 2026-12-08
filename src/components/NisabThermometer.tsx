@@ -45,8 +45,8 @@ export default function NisabThermometer({
                         {/* Fill */}
                         <div
                             className={`h-full rounded-full transition-all duration-1000 ease-out ${isAboveNisab
-                                    ? 'bg-emerald-500 shadow-[0_0_12px_rgba(16,185,129,0.4)]'
-                                    : 'bg-amber-500'
+                                    ? 'bg-primary shadow-[0_0_12px_rgba(16,185,129,0.4)]'
+                                    : 'bg-warning'
                                 }`}
                             style={{ width: `${Math.min(percentage, 100)}%` }}
                         />
@@ -70,7 +70,7 @@ export default function NisabThermometer({
                     <div className="flex justify-between mt-3">
                         <span className="text-sm text-muted-foreground">$0</span>
                         <span
-                            className={`text-sm font-bold ${isAboveNisab ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                            className={`text-sm font-bold ${isAboveNisab ? 'text-primary' : 'text-warning'
                                 }`}
                         >
                             {formatCurrency(netZakatable)}
@@ -81,12 +81,12 @@ export default function NisabThermometer({
                 {/* Status badge */}
                 <div
                     className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium border ${isAboveNisab
-                            ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
-                            : 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:border-amber-500/20'
+                            ? 'bg-primary-soft text-primary border-primary/30'
+                            : 'bg-brass-soft text-warning border-warning/30'
                         }`}
                 >
                     <div
-                        className={`w-2 h-2 rounded-full ${isAboveNisab ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500'
+                        className={`w-2 h-2 rounded-full ${isAboveNisab ? 'bg-primary animate-pulse' : 'bg-warning'
                             }`}
                     />
                     {isAboveNisab
