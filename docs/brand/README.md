@@ -155,6 +155,7 @@ Use **Lucide** (already installed as `lucide-react`) with a stroke width of **1.
 - **Categorical (fixed order, never cycled):** `--chart-1` … `--chart-5`. These are lagoon, brass, slate blue, leaf and plum, in that order. Light: `#00897D #C08A1E #2F78C4 #4E9A3E #A957A6`. Dark: `#1FA89C #BE9038 #5590D8 #62A855 #BC70BA`. Both sets pass the colour-blind separation, lightness, chroma and contrast checks against card surfaces. On the mist background, light-mode brass is 2.8:1, so always place charts on cards.
 - **Sequential (one hue):** `--seq-1` … `--seq-6`, light to dark in light mode and dark to light in dark mode.
 - **Status:** success, warning and destructive are reserved for state, always paired with an icon and a label, and never used as series colours.
+- **Flow (Sankey) charts:** links take their source's categorical colour; destination nodes use neutral or brand tokens (see the dashboard flow chart in section 9).
 - **Marks:** thin bars with 4px rounded ends, 2px gaps between stacked segments, light gridlines, a legend for two or more series, direct labels only where they help, and a hover tooltip on every chart. Text uses text tokens, never the series colour. One axis per chart.
 
 ---
@@ -168,7 +169,18 @@ The email header is the lockup at 24px high on white, left-aligned, with a hairl
 ## 9. Product patterns (from the mockups)
 
 - **Landing hero:** a serif headline ("Zakat, made *clear.*"), the positioning line, a primary CTA "Calculate my Zakat" and a secondary "Try it without signing up". Add a trust row (Your sheet, your data · No bank linking · the four madhabs) and a sample Zakat summary card marked "Sample figures".
-- **Dashboard:** "This year's folio" headed by the Hijri year and madhab. The Zakat due figure is in serif with a paid/remaining meter, plus an asset breakdown as a stacked bar with a legend, a Hawl date ring with a countdown, a nisab line, and a "Saved to your Google Drive" status in the sidebar.
+- **Dashboard:** "This year's folio" headed by the Hijri year and madhab. Top row: the Zakat due figure in serif with a paid/remaining meter and the zakatable total; the Hawl date ring with a countdown; nisab, debts deducted and last year. Below, full width: the **"Where your wealth goes" flow chart** (spec below). The sidebar shows a "Saved to your Google Drive" status.
+
+### Dashboard flow chart ("Where your wealth goes")
+
+A Sankey chart, built as plain SVG (or with `d3-sankey`), that shows how every asset splits into what the user keeps, what is exempt, and the Zakat.
+
+- **Left nodes:** one per asset class, in a fixed order, coloured with the categorical chart tokens (`--chart-1` cash, `--chart-2` gold & silver, `--chart-3` stocks/investments, `--chart-4` business/retirement, `--chart-5` crypto). Label each with its name and value in text tokens, never the series colour.
+- **Right nodes:** **Retained** (`--muted-foreground`), **Zakat due** (`--primary`) and **Exempt** (`--input`), stacked in that order to minimise crossings. Label Zakat due in `--primary` and bold, with "2.5% of [zakatable]" underneath.
+- **Flows:** coloured by their source asset at 30% opacity, and drawn to scale. Zakat flows are tiny (2.5%), so draw them at 85% opacity. Any flow under about 1px is drawn as a 1.6px line so it stays visible.
+- **Interaction:** hovering a flow dims the rest and shows a tooltip such as "Business → Exempt · $100,000 · Business equipment and fixed assets are not zakatable"; Zakat flows show "2.5% of $X". A **Highlight Zakat** toggle above the chart dims everything except the Zakat flows.
+- **Summary row below:** Total assets · Exempt (shown as −) · Zakatable · Zakat due (serif, `--primary`). Use the word **Exempt**, not "Deductions": exempt means not zakatable under the chosen madhab and method, while debts are deducted separately and shown elsewhere.
+- **Accessibility:** a text alternative (`aria-label` or a "View as table" option listing every asset → destination amount). On narrow screens the chart scrolls horizontally inside its card (minimum 560px wide).
 - **Onboarding:** one decision per screen with a step bar. Choice cards show a one-line consequence ("Includes gold and silver you wear"), an "I'll decide later" option, and a note that answers are saved to the user's own sheet.
 - **Shape:** `--radius` is 12px, and cards get 16px. Use borders rather than shadows; reserve shadows for overlays.
 

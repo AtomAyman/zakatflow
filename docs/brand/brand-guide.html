@@ -231,6 +231,13 @@ code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:
 .files div{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
 .files code{color:var(--foreground)}
 .files span{display:block;color:var(--muted-foreground);font-size:12.5px}
+.flow-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;border-top:1px solid var(--border);padding-top:14px}
+@media (max-width:640px){.flow-sum{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.flow-sum div{display:flex;flex-direction:column;gap:2px}
+.flow-sum b{font-size:20px;font-weight:600}
+.flow-sum .zk b{font-family:var(--f-display);font-weight:400;font-size:26px;color:var(--primary)}
+.sk-link{transition:opacity .15s}
+#flow-zakat[aria-pressed="true"]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
 pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;overflow-x:auto;font-size:12.5px;line-height:1.55}
 @media (prefers-reduced-motion:no-preference){.toc a,.tip{transition:all .15s}}
 </style>
@@ -533,21 +540,34 @@ pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius
           <div class="main-head"><div><span class="eyebrow">Hijri year 1448 · Hanafi</span><h4>This year's folio</h4></div><span class="btn p sm">Mark a payment</span></div>
           <div class="dgrid">
             <div class="card">
-              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="lbl">Zakat due</div><div class="amt" style="margin-top:6px">$2,418.75</div></div><span class="pill brass">40% paid</span></div>
-              <div class="meter" role="img" aria-label="40.5% paid"><i style="width:40.5%"></i></div>
-              <div class="row"><span>Paid <b>$980.00</b></span><span>Remaining <b>$1,438.75</b></span></div>
-              <div class="lbl" style="margin-top:4px">Zakatable wealth · $96,750</div>
-              <div class="chart" id="stack"></div>
+              <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px"><div><div class="lbl">Zakat due</div><div class="amt" style="margin-top:6px">$6,000.00</div></div><span class="pill brass">40% paid</span></div>
+              <div class="meter" role="img" aria-label="40% paid"><i style="width:40%"></i></div>
+              <div class="row"><span>Paid <b>$2,400.00</b></span><span>Remaining <b>$3,600.00</b></span></div>
+              <div class="row" style="border-top:1px solid var(--border);padding-top:10px"><span>Zakatable wealth</span><b>$240,000</b></div>
+              <div class="row"><span>Rate</span><b>2.5%</b></div>
             </div>
             <div style="display:flex;flex-direction:column;gap:16px;min-width:0">
               <div class="card"><div class="hawl"><svg width="52" height="52" viewBox="0 0 52 52" role="img" aria-label="Hawl progress 83%"><circle cx="26" cy="26" r="21" fill="none" stroke="var(--muted)" stroke-width="5"/><circle cx="26" cy="26" r="21" fill="none" stroke="var(--primary)" stroke-width="5" stroke-linecap="round" stroke-dasharray="109.4 131.9" transform="rotate(-90 26 26)"/></svg><div><div class="lbl">Your Zakat date</div><div style="font-weight:600;font-size:18px">1 Ramadan 1448</div><div class="cap" style="margin:0">≈ 8 Feb 2027 · in 62 days · reminder set</div></div></div></div>
               <div class="card" style="gap:10px">
                 <div class="row"><span>Nisab today <span class="muted">(gold, 85 g)</span></span><b>$10,880</b></div>
                 <div class="row"><span>Debts deducted</span><b>$0</b></div>
-                <div class="row"><span>Last year <span class="muted">(1447, paid)</span></span><b>$2,290.00</b></div>
+                <div class="row"><span>Last year <span class="muted">(1447, paid)</span></span><b>$5,640.00</b></div>
               </div>
-              <div class="note"><svg><use href="#i-info"/></svg><span>Your 401(k) counts after estimated tax and the early-withdrawal penalty. <b style="color:var(--foreground)">Why?</b></span></div>
             </div>
+          </div>
+          <div class="card" id="flow-card">
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap">
+              <div><div class="lbl">Where your wealth goes</div><div class="cap" style="margin:2px 0 0">Each asset flows to what you keep, what is exempt, and the 2.5% that is Zakat. Hover any flow for details.</div></div>
+              <button type="button" class="btn s sm" id="flow-zakat" aria-pressed="false" style="cursor:pointer">Highlight Zakat</button>
+            </div>
+            <div style="overflow-x:auto"><div class="chart" id="sankey" style="min-width:560px"></div></div>
+            <div class="flow-sum">
+              <div><span class="lbl">Total assets</span><b class="num">$500,000</b></div>
+              <div><span class="lbl">Exempt</span><b class="num">−$260,000</b></div>
+              <div><span class="lbl">Zakatable</span><b class="num">$240,000</b></div>
+              <div class="zk"><span class="lbl">Zakat due · 2.5%</span><b class="num">$6,000</b></div>
+            </div>
+            <div class="cap" style="margin:0">Sample figures. "Exempt" means not zakatable under your madhab and method (for example business equipment, or the tax and penalty on retirement funds). Debts are deducted separately.</div>
           </div>
         </div>
       </div>
@@ -667,7 +687,68 @@ pre{margin:0;background:var(--card);border:1px solid var(--border);border-radius
       r.addEventListener('mouseleave',function(){tip.style.opacity=0});
     });
   }
-  function draw(){drawStack();drawHist()}
+
+  // ---- Sankey: assets -> retained / zakat / exempt (sample figures, $K) ----
+  var SRC=[['Crypto',60,'--viz-5'],['Gold & silver',50,'--viz-2'],['Cash',40,'--viz-1'],['Business',150,'--viz-4'],['Investments',200,'--viz-3']];
+  var TGT=[['Retained',234],['Zakat due',6],['Exempt',260]];
+  var FL=[[0,0,58.5],[0,1,1.5],[1,0,48.75],[1,1,1.25],[2,0,39],[2,1,1],[3,0,48.75],[3,1,1.25],[3,2,100],[4,0,39],[4,1,1],[4,2,160]];
+  var NOTE={'3-2':'Business equipment and fixed assets are not zakatable','4-2':'Tax and early-withdrawal penalty on retirement funds, and the non-zakatable share of long-term holdings'};
+  var zOn=false;
+  function money(k){var v=k*1000;return '$'+v.toLocaleString('en-US',{maximumFractionDigits:0})}
+  function drawSankey(){
+    var host=document.getElementById('sankey'); if(!host) return;
+    var W=Math.max(560,host.clientWidth||760), H=380, lw=150, rw=180, bw=12, sg=14, tg=26;
+    var k=(H-20-sg*(SRC.length-1))/500, x0=lw, x1=W-rw-bw;
+    var fg=css('--foreground'), mu=css('--muted-foreground'), pr=css('--primary');
+    var tgtCol=[css('--muted-foreground'),pr,css('--input')];
+    var sy=[],y=10; SRC.forEach(function(s){sy.push(y);y+=s[1]*k+sg});
+    var tH=500*k+tg*2, ty=[],yy=(H-tH)/2; TGT.forEach(function(tt,i){ty.push(yy);yy+=Math.max(tt[1]*k,3)+tg});
+    var so=SRC.map(function(){return 0}), to=TGT.map(function(){return 0});
+    var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="Sankey chart: each asset flows to retained, Zakat due and exempt">';
+    var links='';
+    FL.forEach(function(f,i){var a=f[0],b=f[1],v=f[2],h=v*k;
+      var ya=sy[a]+so[a], yb=ty[b]+to[b]; so[a]+=h; to[b]+=h;
+      var xa=x0+bw, xb=x1, xm=(xa+xb)/2, isZ=b===1;
+      var col=css(SRC[a][2]);
+      if(h<1.2){ // hairline flows drawn as a stroke so they stay visible
+        links+='<path class="sk-link" data-i="'+i+'" data-z="'+(isZ?1:0)+'" d="M'+xa+' '+(ya+h/2)+' C'+xm+' '+(ya+h/2)+' '+xm+' '+(yb+h/2)+' '+xb+' '+(yb+h/2)+'" stroke="'+col+'" stroke-width="1.6" fill="none" stroke-opacity=".85"/>';
+      } else {
+        links+='<path class="sk-link" data-i="'+i+'" data-z="'+(isZ?1:0)+'" d="M'+xa+' '+ya+' C'+xm+' '+ya+' '+xm+' '+yb+' '+xb+' '+yb+' L'+xb+' '+(yb+h)+' C'+xm+' '+(yb+h)+' '+xm+' '+(ya+h)+' '+xa+' '+(ya+h)+' Z" fill="'+col+'" fill-opacity="'+(isZ?.85:.3)+'"/>';
+      }
+      links+='<path data-i="'+i+'" class="sk-hit" d="M'+xa+' '+(ya+h/2)+' C'+xm+' '+(ya+h/2)+' '+xm+' '+(yb+h/2)+' '+xb+' '+(yb+h/2)+'" stroke="transparent" stroke-width="'+Math.max(10,h)+'" fill="none"/>';
+    });
+    s+=links;
+    SRC.forEach(function(n,i){var h=n[1]*k;
+      s+='<rect x="'+x0+'" y="'+sy[i]+'" width="'+bw+'" height="'+h+'" rx="3" fill="'+css(n[2])+'"/>';
+      s+='<text x="'+(x0-12)+'" y="'+(sy[i]+h/2-2)+'" text-anchor="end" font-size="14" font-weight="600" fill="'+fg+'" font-family="Hanken Grotesk, sans-serif">'+n[0]+'</text>';
+      s+='<text x="'+(x0-12)+'" y="'+(sy[i]+h/2+15)+'" text-anchor="end" font-size="12.5" fill="'+mu+'" font-family="Hanken Grotesk, sans-serif">'+money(n[1])+'</text>';
+    });
+    TGT.forEach(function(n,i){var h=Math.max(n[1]*k,3), isZ=i===1;
+      s+='<rect x="'+x1+'" y="'+ty[i]+'" width="'+bw+'" height="'+h+'" rx="2" fill="'+tgtCol[i]+'"/>';
+      if(isZ){
+        s+='<text x="'+(x1+bw+12)+'" y="'+(ty[i]+h/2-3)+'" font-size="15" font-weight="700" fill="'+pr+'" font-family="Hanken Grotesk, sans-serif">Zakat due</text>';
+        s+='<text x="'+(x1+bw+12)+'" y="'+(ty[i]+h/2+15)+'" font-size="13" fill="'+pr+'" font-family="Hanken Grotesk, sans-serif">$6,000 · 2.5% of $240K</text>';
+      } else {
+        s+='<text x="'+(x1+bw+12)+'" y="'+(ty[i]+h/2-2)+'" font-size="14" font-weight="600" fill="'+fg+'" font-family="Hanken Grotesk, sans-serif">'+n[0]+'</text>';
+        s+='<text x="'+(x1+bw+12)+'" y="'+(ty[i]+h/2+15)+'" font-size="12.5" fill="'+mu+'" font-family="Hanken Grotesk, sans-serif">'+money(n[1])+'</text>';
+      }
+    });
+    s+='</svg>';
+    host.innerHTML=s; var tip=tipFor(host);
+    function apply(focus){host.querySelectorAll('.sk-link').forEach(function(p){
+      var on = focus===null ? (!zOn || p.dataset.z==='1') : p.dataset.i===String(focus);
+      p.style.opacity = on ? 1 : .15;})}
+    apply(null);
+    host.querySelectorAll('.sk-hit').forEach(function(p){
+      p.addEventListener('mousemove',function(e){var f=FL[+p.dataset.i],a=SRC[f[0]],b=TGT[f[1]],b2=host.getBoundingClientRect();
+        var extra=f[1]===1?' · 2.5% of '+money(f[2]/0.025):(NOTE[f[0]+'-'+f[1]]?' · '+NOTE[f[0]+'-'+f[1]]:'');
+        tip.innerHTML='<b>'+a[0]+' → '+b[0]+'</b> · '+money(f[2])+extra;tip.style.left=(e.clientX-b2.left)+'px';tip.style.top=(e.clientY-b2.top)+'px';tip.style.opacity=1;apply(+p.dataset.i)});
+      p.addEventListener('mouseleave',function(){tip.style.opacity=0;apply(null)});
+    });
+  }
+  var zb=document.getElementById('flow-zakat');
+  if(zb) zb.addEventListener('click',function(){zOn=!zOn;zb.setAttribute('aria-pressed',zOn);drawSankey()});
+  function draw(){drawSankey();drawHist()}
   draw();
   var rt; window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(draw,150)});
   if(window.matchMedia){matchMedia('(prefers-color-scheme: dark)').addEventListener('change',draw)}
