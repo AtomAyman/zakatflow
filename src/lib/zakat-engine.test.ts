@@ -6,7 +6,9 @@ import {
     calculateNisab,
     getZakatRate,
     ownershipFraction,
+    resolveRules,
 } from './zakat-engine';
+import { applyPreset, departsFromPreset, PRESET_LIST } from './presets';
 import type { Asset, Liability, PriceData, Settings } from './types';
 
 const prices: PriceData = {
@@ -332,5 +334,75 @@ describe('real estate', () => {
         );
         expect(d.netZakatableWealth).toBe(150_000);
         expect(d.assetBreakdown).toEqual([{ type: 'Real_Estate', value: 150_000, color: '#f97316' }]);
+    });
+});
+
+describe('calculation rules', () => {
+    const ira = (o: Partial<Asset> = {}) => asset({
+        type: 'Retirement', retirementType: 'Voluntary', retirementAccountType: 'NonTaxable_Roth',
+        grossValue: 100_000, zakatableAssetPercent: 40, ...o,
+    });
+
+    it('follows the madhab when rules are unset', () => {
+        expect(resolveRules(hanafi)).toEqual({ retirementApproach: 'Yearly', retirementBasis: 'Holdings', jewelryRule: 'Zakatable', debtRule: 'Twelve_Months' });
+        expect(resolveRules(shafi)).toMatchObject({ jewelryRule: 'Exempt', debtRule: 'Due_Now' });
+    });
+
+    it('lets jewelry and debts be set apart from the madhab', () => {
+        const ring = asset({ type: 'Gold', grossValue: 5_000, isJewelry: true, isETF: true });
+        expect(net(ring, { ...hanafi, jewelryRule: 'Exempt' })).toBe(0);
+        expect(net(ring, { ...shafi, jewelryRule: 'Zakatable' })).toBe(5_000);
+        const mortgage = liability({ monthlyPayment: 1_000, totalAmount: 200_000 });
+        const d = calculateDashboard([asset({ grossValue: 50_000 })], [mortgage], { ...hanafi, debtRule: 'Due_Now' }, prices);
+        expect(d.liabilityDeduction).toBe(0);
+    });
+
+    it('retirement basis: holdings (the Guide) vs accessible cash value (AMJA)', () => {
+        expect(net(ira())).toBe(40_000);
+        expect(net(ira(), { ...hanafi, retirementBasis: 'Accessible' })).toBe(100_000);
+    });
+
+    it('approach C: nothing due under penalty-free age, due after', () => {
+        const c: Settings = { ...hanafi, retirementApproach: 'Penalty_Free' };
+        expect(net(ira(), c)).toBe(0);
+        expect(net(ira(), { ...c, isUnderRetirementAge: false })).toBe(40_000);
+    });
+
+    it('approach B: worked out and shown, but not added to Zakat due', () => {
+        const d = calculateDashboard([ira(), asset({ grossValue: 20_000 })], [], { ...hanafi, retirementApproach: 'Deferred' }, prices);
+        expect(d.netZakatableWealth).toBe(20_000);
+        expect(d.zakatDue).toBeCloseTo(500);
+        expect(d.deferredZakat).toBeCloseTo(1_000);
+    });
+
+    it('employer pensions stay exempt under every approach', () => {
+        const pension = ira({ retirementType: 'Mandatory' });
+        for (const retirementApproach of ['Yearly', 'Deferred', 'Penalty_Free'] as const) {
+            expect(net(pension, { ...hanafi, retirementApproach, retirementBasis: 'Accessible' })).toBe(0);
+        }
+    });
+});
+
+describe('presets', () => {
+    it('set only their sourced rules and keep everything else', () => {
+        const s = applyPreset({ ...shafi, nisabStandard: 'Silver' }, 'AMJA');
+        expect(s).toMatchObject({ preset: 'AMJA', retirementApproach: 'Yearly', retirementBasis: 'Accessible', madhab: 'Shafi', nisabStandard: 'Silver' });
+        expect(applyPreset(hanafi, 'Joe_Bradford').retirementApproach).toBe('Penalty_Free');
+    });
+
+    it('notice when the user changes a setting the preset sets', () => {
+        const s = applyPreset(hanafi, 'Joe_Bradford');
+        expect(departsFromPreset(s, 'retirementApproach')).toBe(false);
+        expect(departsFromPreset({ ...s, retirementApproach: 'Yearly' }, 'retirementApproach')).toBe(true);
+        expect(departsFromPreset({ ...s, jewelryRule: 'Exempt' }, 'jewelryRule')).toBe(false);
+    });
+
+    it('every rule has a source, and no setting is both set and left to confirm', () => {
+        for (const p of PRESET_LIST) {
+            for (const r of p.rules) {
+                expect(r.source.label.length).toBeGreaterThan(0);
+                expect(p.toConfirm).not.toContain(r.setting);
+            }
+        }
     });
 });

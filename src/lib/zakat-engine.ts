@@ -9,6 +9,10 @@ import {
     type Madhab,
     type NisabStandard,
     type JointOwnership,
+    type DebtRule,
+    type JewelryRule,
+    type RetirementApproach,
+    type RetirementBasis,
     type OnBehalfLine,
     type CoOwnerZakatStatus,
     DEFAULT_JOINT_SHARE,
@@ -44,6 +48,31 @@ export function ownershipFraction(item: JointOwnership): number {
     if (!Number.isFinite(share)) return DEFAULT_JOINT_SHARE / 100;
     return Math.min(100, Math.max(0, share)) / 100;
 }
+
+// ─── Calculation rules ────────────────────────────────────
+
+export interface ResolvedRules {
+    retirementApproach: RetirementApproach;
+    retirementBasis: RetirementBasis;
+    jewelryRule: JewelryRule;
+    debtRule: DebtRule;
+}
+
+/** The rule for each setting, filling unset ones from the madhab or the Guide. */
+export function resolveRules(settings: Pick<Settings, 'madhab' | 'retirementApproach' | 'retirementBasis' | 'jewelryRule' | 'debtRule'>): ResolvedRules {
+    const hanafi = settings.madhab === 'Hanafi';
+    return {
+        retirementApproach: settings.retirementApproach ?? 'Yearly',
+        retirementBasis: settings.retirementBasis ?? 'Holdings',
+        jewelryRule: settings.jewelryRule ?? (hanafi ? 'Zakatable' : 'Exempt'),
+        debtRule: settings.debtRule ?? (hanafi ? 'Twelve_Months' : 'Due_Now'),
+    };
+}
+
+const debtRuleFor = (ruleOrMadhab: DebtRule | Madhab): DebtRule =>
+    ruleOrMadhab === 'Twelve_Months' || ruleOrMadhab === 'Due_Now'
+        ? ruleOrMadhab
+        : resolveRules({ madhab: ruleOrMadhab }).debtRule;
 
 // ─── Zakat Rate ───────────────────────────────────────────
 
@@ -81,11 +110,11 @@ export function calculateNisab(
 
 export function calculateLiabilityDeduction(
     liabilities: Liability[],
-    madhab: Madhab,
+    rule: DebtRule | Madhab,
     baseCurrency: string,
     exchangeRates: Record<string, number>
 ): number {
-    if (madhab === 'Hanafi') {
+    if (debtRuleFor(rule) === 'Twelve_Months') {
         // Hanafi: deduct 12 months of payments for long-term debts,
         // or total amount for short-term/immediate debts
         return liabilities.reduce((sum, l) => {
@@ -116,7 +145,8 @@ export function calculateAssetNetValue(
     settings: Settings,
     exchangeRates: Record<string, number>,
     prices?: PriceData
-): { deductible: number; netZakatable: number; computedGrossInBase: number } {
+): { deductible: number; netZakatable: number; computedGrossInBase: number; deferredZakatable?: number } {
+    const rules = resolveRules(settings);
     // ── Gold/Silver with weight → auto-calculate value from live price ──
     let grossInBase: number;
 
@@ -145,6 +175,13 @@ export function calculateAssetNetValue(
             return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase };
         }
         // Voluntary (401k, IRA, RRSP, Roth, TFSA, Brokerage)
+        const underAge = settings.isUnderRetirementAge !== false;
+
+        // Approach C: not due while a withdrawal penalty would apply.
+        if (rules.retirementApproach === 'Penalty_Free' && underAge) {
+            return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase };
+        }
+
         const zakatablePercent = asset.zakatableAssetPercent ?? 40;
         let effectiveGross = grossInBase;
 
@@ -154,14 +191,23 @@ export function calculateAssetNetValue(
                 grossInBase,
                 settings.incomeLevel ?? 75000,
                 settings.stateProvince,
-                settings.isUnderRetirementAge !== false,
+                underAge,
                 asset.retirementAccountType
             );
             effectiveGross = result.netAccessible;
         }
         // Non-taxable accounts: full value, no deductions
 
-        const netZakatable = effectiveGross * (zakatablePercent / 100);
+        // Holdings (the Guide): the Zakatable part of what's inside, after the
+        // cost of withdrawing. Accessible: all of what you could withdraw.
+        const netZakatable = rules.retirementBasis === 'Accessible'
+            ? effectiveGross
+            : effectiveGross * (zakatablePercent / 100);
+
+        // Approach B: worked out now, paid when you get access.
+        if (rules.retirementApproach === 'Deferred') {
+            return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase, deferredZakatable: netZakatable };
+        }
         return { deductible: grossInBase - netZakatable, netZakatable, computedGrossInBase: grossInBase };
     }
 
@@ -226,8 +272,8 @@ export function calculateAssetNetValue(
 
     // ── Gold/Silver Jewelry exemption ──
     if ((asset.type === 'Gold' || asset.type === 'Silver') && asset.isJewelry) {
-        if (settings.madhab !== 'Hanafi') {
-            // Non-Hanafi: worn jewelry is exempt
+        if (rules.jewelryRule === 'Exempt') {
+            // Worn jewelry exempt (Shafi'i, Maliki, Hanbali)
             return { deductible: grossInBase, netZakatable: 0, computedGrossInBase: grossInBase };
         }
         // Hanafi: jewelry IS zakatable
@@ -261,15 +307,18 @@ export function calculateDashboard(
         Gold: 0, Silver: 0, Merchandise: 0, Debt_Receivable: 0, Real_Estate: 0,
     };
 
+    let totalDeferred = 0;
+
     // Co-owners' shares you pay for, grouped by co-owner and status.
     const onBehalfMap = new Map<string, { coOwnerName: string; status: CoOwnerZakatStatus; zakatableValue: number }>();
 
     for (const asset of assets) {
-        const { deductible, netZakatable, computedGrossInBase } = calculateAssetNetValue(
+        const { deductible, netZakatable, computedGrossInBase, deferredZakatable } = calculateAssetNetValue(
             asset, settings, prices.exchangeRates, prices
         );
         // Only your share of a joint asset is yours.
         const mine = ownershipFraction(asset);
+        totalDeferred += (deferredZakatable ?? 0) * mine;
 
         totalGrossAssets += computedGrossInBase * mine;
         totalDeductions += deductible * mine;
@@ -301,7 +350,7 @@ export function calculateDashboard(
         s + convertToBaseCurrency(l.totalAmount, l.currency, settings.baseCurrency, prices.exchangeRates) * ownershipFraction(l), 0
     );
     const liabilityDeduction = calculateLiabilityDeduction(
-        liabilities, settings.madhab, settings.baseCurrency, prices.exchangeRates
+        liabilities, resolveRules(settings).debtRule, settings.baseCurrency, prices.exchangeRates
     );
 
     // Net zakatable wealth
@@ -329,6 +378,8 @@ export function calculateDashboard(
         isAboveNisab,
         zakatRate,
         zakatDue,
+        // Noted, not owed this year: shown so it can be paid on access.
+        deferredZakat: totalDeferred * zakatRate,
         onBehalf,
         onBehalfZakatDue,
         onBehalfOptional,

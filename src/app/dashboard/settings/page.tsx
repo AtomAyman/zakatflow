@@ -11,6 +11,7 @@ import { HIJRI_MONTHS, gregorianToHijri, formatHijriDate } from '@/lib/hijri-cal
 import { ALL_STATES_PROVINCES } from '@/lib/tax-data';
 import { Save, Check, ExternalLink, Calendar, Wallet, MapPin, Wrench, ShieldCheck } from 'lucide-react';
 import { useState, useMemo } from 'react';
+import CalculationRules from '@/components/CalculationRules';
 
 export default function SettingsPage() {
     const { settings, setSettings, saveCurrentSettings, file, repairFile } = useZakatStore();
@@ -106,7 +107,7 @@ export default function SettingsPage() {
                     School of Thought (Madhab)
                 </h2>
                 <p className="text-xs text-muted-foreground mb-4">
-                    Affects liability deductions and jewelry exemptions
+                    Sets the defaults for debts and jewelry. You can change each one under Calculation rules.
                 </p>
                 <div className="grid grid-cols-2 gap-3">
                     {(
@@ -136,6 +137,8 @@ export default function SettingsPage() {
                     ))}
                 </div>
             </section>
+
+            <CalculationRules settings={settings} onChange={setSettings} />
 
             {/* Nisab Standard */}
             <section className="rounded-2xl bg-card border border-border p-6 shadow-sm">

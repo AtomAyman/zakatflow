@@ -114,6 +114,32 @@ const WEIGHT_UNIT_OPTIONS = opts([
     ['tola', 'Tola'],
 ]);
 
+const RETIREMENT_APPROACH_OPTIONS = opts([
+    ['Yearly', 'Pay yearly'],
+    ['Deferred', 'Note yearly, pay on access'],
+    ['Penalty_Free', 'Not due until penalty-free'],
+]);
+
+const RETIREMENT_BASIS_OPTIONS = opts([
+    ['Holdings', 'Zakatable holdings'],
+    ['Accessible', 'Accessible cash value'],
+]);
+
+const JEWELRY_RULE_OPTIONS = opts([
+    ['Zakatable', 'Zakatable'],
+    ['Exempt', 'Exempt if worn'],
+]);
+
+const DEBT_RULE_OPTIONS = opts([
+    ['Twelve_Months', '12 months of payments'],
+    ['Due_Now', 'Only debts due now'],
+]);
+
+const PRESET_OPTIONS = opts([
+    ['AMJA', 'AMJA'],
+    ['Joe_Bradford', 'Sh. Joe Bradford'],
+]);
+
 const OWNERSHIP_OPTIONS = opts([
     ['Sole', 'Mine'],
     ['Joint', 'Joint'],
@@ -184,6 +210,12 @@ export const SETTINGS_TAB: TabSchema = {
         { key: 'incomeLevel', header: 'Annual Income', legacy: ['Income_Level'], type: 'money' },
         { key: 'stateProvince', header: 'State / Province', legacy: ['State_Province'], type: 'string' },
         { key: 'isUnderRetirementAge', header: 'Under Retirement Age', legacy: ['Under_Retirement_Age'], type: 'boolean' },
+        // v3: calculation rules (blank = follow madhab / the Guide)
+        { key: 'preset', header: 'Following', type: 'enum', options: PRESET_OPTIONS },
+        { key: 'retirementApproach', header: 'Retirement: When', type: 'enum', options: RETIREMENT_APPROACH_OPTIONS },
+        { key: 'retirementBasis', header: 'Retirement: On What', type: 'enum', options: RETIREMENT_BASIS_OPTIONS },
+        { key: 'jewelryRule', header: 'Worn Jewelry', type: 'enum', options: JEWELRY_RULE_OPTIONS },
+        { key: 'debtRule', header: 'Debts Deducted', type: 'enum', options: DEBT_RULE_OPTIONS },
     ],
 };
 
@@ -432,6 +464,11 @@ export function toSettings(record: Record<string, unknown> | undefined): Setting
         stateProvince: r.stateProvince as string | undefined,
         isUnderRetirementAge:
             (r.isUnderRetirementAge as boolean | undefined) ?? DEFAULT_SETTINGS.isUnderRetirementAge,
+        preset: r.preset as Settings['preset'],
+        retirementApproach: r.retirementApproach as Settings['retirementApproach'],
+        retirementBasis: r.retirementBasis as Settings['retirementBasis'],
+        jewelryRule: r.jewelryRule as Settings['jewelryRule'],
+        debtRule: r.debtRule as Settings['debtRule'],
     };
 }
 

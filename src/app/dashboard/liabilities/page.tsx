@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useZakatStore } from '@/lib/store';
 import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
-import { ownershipFraction } from '@/lib/zakat-engine';
+import { ownershipFraction, resolveRules } from '@/lib/zakat-engine';
 import {
     Plus,
     Trash2,
@@ -254,8 +254,8 @@ export default function LiabilitiesPage() {
                     </div>
                     <div>
                         <p className="text-sm font-medium text-foreground">
-                            <strong className="text-blue-600 dark:text-blue-500">{settings.madhab} school:</strong>{' '}
-                            {settings.madhab === 'Hanafi'
+                            <strong className="text-blue-600 dark:text-blue-500">{settings.debtRule ? 'Your setting' : `${settings.madhab} school`}:</strong>{' '}
+                            {resolveRules(settings).debtRule === 'Twelve_Months'
                                 ? 'Deducting 12 months of payments for long-term debts + full amount of immediate debts.'
                                 : 'Only immediately due debts are deductible from your zakatable wealth.'}
                         </p>

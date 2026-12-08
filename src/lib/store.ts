@@ -94,6 +94,7 @@ const defaultDashboard: DashboardSummary = {
     isAboveNisab: false,
     zakatRate: 0.025,
     zakatDue: 0,
+    deferredZakat: 0,
     onBehalf: [],
     onBehalfZakatDue: 0,
     onBehalfOptional: 0,

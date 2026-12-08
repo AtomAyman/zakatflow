@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useZakatStore } from '@/lib/store';
 import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
-import { ownershipFraction } from '@/lib/zakat-engine';
+import { ownershipFraction, resolveRules } from '@/lib/zakat-engine';
 import {
     DollarSign,
     Plus,
@@ -684,7 +684,7 @@ export default function AssetsPage() {
                                         </button>
                                         <label className="text-xs font-medium text-muted-foreground">
                                             This is jewelry
-                                            {settings.madhab !== 'Hanafi' && ' (exempt for your madhab)'}
+                                            {resolveRules(settings).jewelryRule === 'Exempt' && ' (exempt if worn, per your settings)'}
                                         </label>
                                     </div>
                                 </div>

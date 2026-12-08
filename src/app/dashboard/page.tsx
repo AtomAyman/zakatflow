@@ -268,7 +268,7 @@ export default function DashboardPage() {
                                 <span className="font-semibold text-foreground">{formatCurrency(dashboard.totalNetZakatableAssets)}</span>
                             </div>
                             <div className="flex justify-between items-center pb-2 border-b border-border/50">
-                                <span className="text-muted-foreground">Liability Deduction ({settings.madhab})</span>
+                                <span className="text-muted-foreground">Liability Deduction</span>
                                 <span className="font-semibold text-destructive">−{formatCurrency(dashboard.liabilityDeduction)}</span>
                             </div>
                             <div className="flex justify-between items-center pt-2">
@@ -285,6 +285,17 @@ export default function DashboardPage() {
                                 </span>
                                 <span className="font-black text-2xl text-primary">{formatCurrency(dashboard.zakatDue)}</span>
                             </div>
+
+                            {/* Retirement approach B: noted now, paid on access */}
+                            {dashboard.deferredZakat > 0 && (
+                                <div className="flex justify-between items-start gap-3 pt-2">
+                                    <span className="text-muted-foreground">
+                                        Retirement Zakat, noted
+                                        <span className="block text-[11px]">Not included above: paid when you take the money out</span>
+                                    </span>
+                                    <span className="font-semibold text-muted-foreground">({formatCurrency(dashboard.deferredZakat)})</span>
+                                </div>
+                            )}
 
                             {/* Joint accounts: Zakat paid for co-owners, never part of your Nisab */}
                             {dashboard.onBehalf.length > 0 && (

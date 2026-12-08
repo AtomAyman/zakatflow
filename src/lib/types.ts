@@ -51,8 +51,25 @@ export type LiabilityType =
 
 // ─── Settings ─────────────────────────────────────────────
 
+// ─── Calculation rules ────────────────────────────────────
+// Each rule can be set on its own. Unset means "follow my madhab" (jewelry,
+// debts) or the Guide's default (retirement). Presets set several at once.
+
+/** When retirement Zakat is due (methodology/accounts.md §2: A, B, C). */
+export type RetirementApproach = 'Yearly' | 'Deferred' | 'Penalty_Free';
+/** What retirement Zakat is paid on. */
+export type RetirementBasis = 'Holdings' | 'Accessible';
+export type JewelryRule = 'Zakatable' | 'Exempt';
+export type DebtRule = 'Twelve_Months' | 'Due_Now';
+export type PresetId = 'AMJA' | 'Joe_Bradford';
+
 export interface Settings {
   madhab: Madhab;
+  retirementApproach?: RetirementApproach; // default Yearly (the Guide)
+  retirementBasis?: RetirementBasis;       // default Holdings (the Guide)
+  jewelryRule?: JewelryRule;               // default from madhab
+  debtRule?: DebtRule;                     // default from madhab
+  preset?: PresetId;                       // the scholar/body the user follows
   nisabStandard: NisabStandard;
   calculationBasis: CalcBasis;
   baseCurrency: string; // any currency code
@@ -201,6 +218,8 @@ export interface DashboardSummary {
   isAboveNisab: boolean;
   zakatRate: number;
   zakatDue: number;            // your own Zakat only
+  /** Retirement Zakat worked out this year but paid on access (approach B). Not in zakatDue. */
+  deferredZakat: number;
   /** Zakat you pay for co-owners of joint accounts, one line per co-owner. */
   onBehalf: OnBehalfLine[];
   onBehalfZakatDue: number;    // lines whose co-owner has Zakat due
