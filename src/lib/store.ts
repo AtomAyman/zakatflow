@@ -18,6 +18,7 @@ import { calculateDashboard, calculateAssetNetValue, ownershipFraction } from '.
 import { interestBalance, type Allocation } from './donations';
 import { needsRelock, setPublishedLocker, withRateLock } from './zakat-data/currency';
 import { zakatData } from './zakat-data/client';
+import { setPublishedTaxEstimator } from './retirement-tax';
 import type { ChangeOp, LoadResult, Person, RepairReport, StorageFile, SummaryPayload, UserData, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
 
@@ -571,6 +572,16 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 new Promise<null>((r) => setTimeout(() => r(null), 4000)),
             ]);
             if (locker) setPublishedLocker(locker);
+            // Retirement tax from the published 2026 tables; until it loads, the
+            // rough fallback is used and marked approximate.
+            zakatData()
+                .taxEstimator()
+                .then((est) => {
+                    if (!est) return;
+                    setPublishedTaxEstimator(est);
+                    get().recalculate();
+                })
+                .catch(() => {});
             lockUnlockedItems();
 
             if (summaryStale) {

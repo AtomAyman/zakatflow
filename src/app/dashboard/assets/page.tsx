@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react';
 import { useZakatStore } from '@/lib/store';
 import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
-import { ownershipFraction, resolveRules } from '@/lib/zakat-engine';
+import { assetGrossInBase, ownershipFraction, resolveRules } from '@/lib/zakat-engine';
 import HoldingLookup from '@/components/flow/HoldingLookup';
 import { lookupDate } from '@/lib/format';
 import { describeLock } from '@/lib/zakat-data/currency';
@@ -37,7 +37,7 @@ import {
     CURRENCIES,
     type InterestEntry,
 } from '@/lib/types';
-import { calculateRetirementNetAccessible } from '@/lib/tax-data';
+import { estimateRetirementNets } from '@/lib/retirement-tax';
 import { v4 as uuid } from 'uuid';
 import YearSelector from '@/components/YearSelector';
 
@@ -944,35 +944,35 @@ export default function AssetsPage() {
 
                                             {/* Tax Preview for taxable accounts */}
                                             {retirementAccountType?.startsWith('Taxable') && (
-                                                <div className="rounded-lg bg-red-500/5 border border-red-500/10 p-3 space-y-1">
-                                                    <p className="text-[10px] font-medium text-red-400/80">Tax Deduction Preview</p>
+                                                <div className="rounded-lg bg-secondary/40 border border-border p-3 space-y-1">
+                                                    <p className="text-[11px] font-medium text-foreground">If you cashed it out today</p>
                                                     {(() => {
-                                                        const gross = Number(newValue) || 0;
-                                                        const result = calculateRetirementNetAccessible(
-                                                            gross,
-                                                            settings.incomeLevel ?? 75000,
-                                                            settings.stateProvince,
-                                                            settings.isUnderRetirementAge !== false,
-                                                            retirementAccountType
-                                                        );
+                                                        const draft: Asset = {
+                                                            id: editingAsset?.id ?? 'preview', zakatYear: selectedYear, type: 'Retirement', name: '',
+                                                            currency: newCurrency, grossValue: Number(newValue) || 0, zakatMethod: 'Market', valuationPercent: 100,
+                                                            retirementType: 'Voluntary', retirementAccountType, deductibleTaxPenalty: 0, netZakatableValue: 0,
+                                                        };
+                                                        const gross = assetGrossInBase(draft, settings, prices.exchangeRates, prices);
+                                                        const est = estimateRetirementNets([draft], settings, prices.exchangeRates, () => gross).get(draft.id);
+                                                        if (!est) return null;
                                                         return (
                                                             <>
-                                                                <div className="flex justify-between text-[10px]">
-                                                                    <span className="text-white/30">Early withdrawal penalty</span>
-                                                                    <span className="text-red-400/70">{(result.penalty * 100).toFixed(0)}%</span>
+                                                                {est.lines.filter((l) => l.amount > 0).map((l) => (
+                                                                    <div key={l.label} className="flex justify-between gap-3 text-[11px]">
+                                                                        <span className="text-muted-foreground">{l.label}</span>
+                                                                        <span className="text-destructive tabular-nums">−{formatCurrency(l.amount)}</span>
+                                                                    </div>
+                                                                ))}
+                                                                <div className="flex justify-between text-[11px] font-semibold pt-1 border-t border-border">
+                                                                    <span className="text-foreground">In hand</span>
+                                                                    <span className="text-foreground tabular-nums">{formatCurrency(est.netInBase)}</span>
                                                                 </div>
-                                                                <div className="flex justify-between text-[10px]">
-                                                                    <span className="text-white/30">Est. marginal tax</span>
-                                                                    <span className="text-red-400/70">{(result.taxRate * 100).toFixed(1)}%</span>
-                                                                </div>
-                                                                <div className="flex justify-between text-[10px] font-semibold pt-1 border-t border-white/[0.06]">
-                                                                    <span className="text-white/50">Net accessible</span>
-                                                                    <span className="text-white/70">{formatCurrency(result.netAccessible)}</span>
-                                                                </div>
+                                                                <p className="text-[10px] text-muted-foreground mt-1">
+                                                                    {est.approximate ? 'Estimate. ' : ''}{est.source}. Income, state/province and age are set in Settings.
+                                                                </p>
                                                             </>
                                                         );
                                                     })()}
-                                                    <p className="text-[8px] text-white/15 mt-1">Configure income & state in Settings</p>
                                                 </div>
                                             )}
 

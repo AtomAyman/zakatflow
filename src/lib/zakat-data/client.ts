@@ -107,6 +107,8 @@ export interface ZakatDataClient {
      * published. Never throws.
      */
     officialLocker(): Promise<OfficialLocker | null>;
+    /** The published tax and penalty estimator, or null when the engine doesn't have one. Never throws. */
+    taxEstimator(): Promise<import('../retirement-tax').PublishedTaxEstimator | null>;
 }
 
 /** Locks `from` into `to` at today's published rate; null when there's none. */
@@ -191,6 +193,17 @@ export function createZakatDataClient(deps: ClientDeps = {}): ZakatDataClient {
             } catch (e) {
                 // The engine validates its input strictly; a rejection is a bug on our side.
                 return { ok: false, code: 'invalid', reason: e instanceof Error ? e.message : String(e) };
+            }
+        },
+
+        async taxEstimator() {
+            try {
+                const { engine } = await load();
+                if (!engine.estimatePortfolio) return null;
+                const estimate = engine.estimatePortfolio;
+                return { estimate: (...args) => estimate(...args), tables: engine.TAX_TABLES ?? [] };
+            } catch {
+                return null;
             }
         },
 

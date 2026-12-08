@@ -20,7 +20,9 @@
  */
 
 import type { Asset, Liability, PriceData, Settings } from '../types';
-import { calculateAssetNetValue, ownershipFraction, resolveRules } from '../zakat-engine';
+import { assetGrossInBase, calculateAssetNetValue, ownershipFraction, resolveRules } from '../zakat-engine';
+import { estimateRetirementNets, type RetirementNet } from '../retirement-tax';
+import { effectiveRates } from './currency';
 import type { LockedRate, Money, ZakatAssetInput, ZakatInput, ZakatLiabilityInput } from './whole-wealth-types';
 import { lockedRateInto, parseFxRates, USER_RATE_SOURCE, type RateLockFields } from './currency';
 
@@ -71,7 +73,7 @@ function money(a: { grossValue: number; currency: string } & RateLockFields, bas
     return { amount: finite(a.grossValue) ? a.grossValue : 0, currency: (a.currency || base).toUpperCase(), ...lockOf(a, base) };
 }
 
-export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string, number>, prices?: PriceData): ZakatAssetInput {
+export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string, number>, prices?: PriceData, retirementNets?: Map<string, RetirementNet>): ZakatAssetInput {
     const base = settings.baseCurrency || 'USD';
     const f = ownershipFraction(a);
     const rules = resolveRules(settings);
@@ -136,7 +138,7 @@ export function toZakatAsset(a: Asset, settings: Settings, rates: Record<string,
         }
         case 'Retirement': {
             if (a.retirementType === 'Mandatory') return { ...head, kind: 'Account', value, mandatoryRetirement: true };
-            const local = calculateAssetNetValue(a, settings, rates, prices);
+            const local = calculateAssetNetValue(a, settings, rates, prices, retirementNets);
             // Approach B (noted, paid on access) and C (not until penalty-free): not due this year.
             const deferred = local.deferredZakatable !== undefined;
             const notYet = rules.retirementApproach === 'Penalty_Free' && local.netZakatable === 0 && local.computedGrossInBase > 0;
@@ -220,6 +222,9 @@ export function toZakatInput(args: {
     const { settings, assets, liabilities, asOf, rates, prices } = args;
     const base = (settings.baseCurrency || 'USD').toUpperCase();
     const userRates = parseFxRates(settings.fxRates);
+    // Retirement tax for all accounts together (stacked), as on the dashboard.
+    const fx = effectiveRates(rates, settings.fxRates, settings.baseCurrency);
+    const retirementNets = estimateRetirementNets(assets, settings, fx, (x) => assetGrossInBase(x, settings, fx, prices));
     return {
         settings: {
             baseCurrency: base,
@@ -229,7 +234,7 @@ export function toZakatInput(args: {
             madhab: settings.madhab,
             ...(Object.keys(userRates).length ? { userRates } : {}),
         },
-        assets: assets.map((a) => toZakatAsset(a, settings, rates, prices)),
+        assets: assets.map((a) => toZakatAsset(a, settings, rates, prices, retirementNets)),
         liabilities: liabilities.map((l) => toZakatLiability(l, base, settings)).filter((l): l is ZakatLiabilityInput => l !== null),
     };
 }
