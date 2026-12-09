@@ -1,4 +1,6 @@
-import type { SentLog } from './schedule';
+import { createHmac, randomUUID } from 'node:crypto';
+import { createClient, type Client } from '@libsql/client';
+import type { ReminderKind, SentLog } from './schedule';
 
 /**
  * The only thing Zakatfolio keeps about a person outside their own Google
@@ -31,67 +33,130 @@ export interface ReminderStore {
     clearOptOut(email: string): Promise<void>;
 }
 
-const REMINDERS = 'zf:reminders';
-const OPT_OUTS = 'zf:reminder-optouts';
-
 /**
- * Upstash Redis over its REST API (no client library needed). Vercel's
- * Upstash integration sets KV_REST_API_URL / KV_REST_API_TOKEN; Upstash's own
- * names are accepted too.
+ * Turso (libSQL). The schema is deliberately small but shaped to grow into an
+ * optional Zakatfolio account database later: a `users` row per person, and
+ * features hang off it by user_id. Today a user row exists only while that
+ * person has reminders on; turning them off deletes it.
+ *
+ * Opt-outs are kept as an HMAC of the email, not the email itself, so we can
+ * honour "don't re-subscribe me" without holding the address.
  */
-export function upstashConfig(env: NodeJS.ProcessEnv = process.env): { url: string; token: string } | null {
-    const url = env.KV_REST_API_URL || env.UPSTASH_REDIS_REST_URL;
-    const token = env.KV_REST_API_TOKEN || env.UPSTASH_REDIS_REST_TOKEN;
-    return url && token ? { url: url.replace(/\/$/, ''), token } : null;
-}
+export const SCHEMA: string[] = [
+    `CREATE TABLE IF NOT EXISTS users (
+        id TEXT PRIMARY KEY,
+        email TEXT NOT NULL UNIQUE,
+        created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS reminder_subscriptions (
+        user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        anniversary_hijri TEXT NOT NULL,
+        sent_for_date TEXT,
+        sent_kinds TEXT NOT NULL DEFAULT '',
+        updated_at TEXT NOT NULL
+    )`,
+    `CREATE TABLE IF NOT EXISTS reminder_opt_outs (
+        email_hash TEXT PRIMARY KEY,
+        opted_out_at TEXT NOT NULL
+    )`,
+];
 
-export function upstashStore(cfg: { url: string; token: string }, fetchImpl: typeof fetch = fetch): ReminderStore {
-    const cmd = async (...args: string[]): Promise<unknown> => {
-        const res = await fetchImpl(cfg.url, {
-            method: 'POST',
-            headers: { Authorization: `Bearer ${cfg.token}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify(args),
-            cache: 'no-store',
-        });
-        const body = (await res.json().catch(() => null)) as { result?: unknown; error?: string } | null;
-        if (!res.ok || !body || body.error) throw new Error(`Reminder store error: ${body?.error ?? res.status}`);
-        return body.result;
-    };
-    const parse = <T,>(v: unknown): T | null => {
-        if (typeof v !== 'string') return null;
-        try {
-            return JSON.parse(v) as T;
-        } catch {
-            return null;
-        }
-    };
+type Row = Record<string, unknown>;
+
+export function tursoStore(client: Client, hashKey: string): ReminderStore {
+    let ready: Promise<unknown> | null = null;
+    const init = () =>
+        (ready ??= client.batch(['PRAGMA foreign_keys = ON', ...SCHEMA], 'write').catch((e) => {
+            ready = null;
+            throw e;
+        }));
+    const hash = (email: string) => createHmac('sha256', hashKey).update(`optout:${email}`).digest('hex');
+    const toRecord = (r: Row): ReminderRecord => ({
+        email: String(r.email),
+        anniversaryHijri: String(r.anniversary_hijri),
+        sent: r.sent_for_date
+            ? {
+                  date: String(r.sent_for_date),
+                  kinds: String(r.sent_kinds ?? '').split(',').filter(Boolean) as ReminderKind[],
+              }
+            : null,
+        updatedAt: String(r.updated_at),
+    });
+    const SELECT = `SELECT u.email, s.anniversary_hijri, s.sent_for_date, s.sent_kinds, s.updated_at
+        FROM reminder_subscriptions s JOIN users u ON u.id = s.user_id`;
+
     return {
-        get: async (email) => parse<ReminderRecord>(await cmd('HGET', REMINDERS, email)),
-        put: async (r) => void (await cmd('HSET', REMINDERS, r.email, JSON.stringify(r))),
-        remove: async (email) => void (await cmd('HDEL', REMINDERS, email)),
+        get: async (email) => {
+            await init();
+            const rs = await client.execute({ sql: `${SELECT} WHERE u.email = ?`, args: [email] });
+            return rs.rows[0] ? toRecord(rs.rows[0] as Row) : null;
+        },
+        put: async (r) => {
+            await init();
+            const now = r.updatedAt || new Date().toISOString();
+            await client.batch(
+                [
+                    {
+                        sql: `INSERT INTO users (id, email, created_at, updated_at) VALUES (?, ?, ?, ?)
+                              ON CONFLICT(email) DO UPDATE SET updated_at = excluded.updated_at`,
+                        args: [randomUUID(), r.email, now, now],
+                    },
+                    {
+                        sql: `INSERT INTO reminder_subscriptions (user_id, anniversary_hijri, sent_for_date, sent_kinds, updated_at)
+                              SELECT id, ?, ?, ?, ? FROM users WHERE email = ?
+                              ON CONFLICT(user_id) DO UPDATE SET
+                                anniversary_hijri = excluded.anniversary_hijri,
+                                sent_for_date = excluded.sent_for_date,
+                                sent_kinds = excluded.sent_kinds,
+                                updated_at = excluded.updated_at`,
+                        args: [r.anniversaryHijri, r.sent?.date ?? null, (r.sent?.kinds ?? []).join(','), now, r.email],
+                    },
+                ],
+                'write'
+            );
+        },
+        remove: async (email) => {
+            await init();
+            await client.batch(
+                [
+                    'PRAGMA foreign_keys = ON',
+                    { sql: 'DELETE FROM reminder_subscriptions WHERE user_id IN (SELECT id FROM users WHERE email = ?)', args: [email] },
+                    // While reminders are the only feature, the user row goes with them.
+                    { sql: 'DELETE FROM users WHERE email = ?', args: [email] },
+                ],
+                'write'
+            );
+        },
         all: async () => {
-            const out: ReminderRecord[] = [];
-            let cursor = '0';
-            do {
-                const [next, flat] = (await cmd('HSCAN', REMINDERS, cursor, 'COUNT', '500')) as [string, string[]];
-                for (let i = 1; i < flat.length; i += 2) {
-                    const r = parse<ReminderRecord>(flat[i]);
-                    if (r) out.push(r);
-                }
-                cursor = next;
-            } while (cursor !== '0');
-            return out;
+            await init();
+            const rs = await client.execute(SELECT);
+            return rs.rows.map((r) => toRecord(r as Row));
         },
         getOptOut: async (email) => {
-            const at = await cmd('HGET', OPT_OUTS, email);
-            return typeof at === 'string' ? { email, at } : null;
+            await init();
+            const rs = await client.execute({
+                sql: 'SELECT opted_out_at FROM reminder_opt_outs WHERE email_hash = ?',
+                args: [hash(email)],
+            });
+            return rs.rows[0] ? { email, at: String((rs.rows[0] as Row).opted_out_at) } : null;
         },
-        setOptOut: async (email, at) => void (await cmd('HSET', OPT_OUTS, email, at)),
-        clearOptOut: async (email) => void (await cmd('HDEL', OPT_OUTS, email)),
+        setOptOut: async (email, at) => {
+            await init();
+            await client.execute({
+                sql: `INSERT INTO reminder_opt_outs (email_hash, opted_out_at) VALUES (?, ?)
+                      ON CONFLICT(email_hash) DO UPDATE SET opted_out_at = excluded.opted_out_at`,
+                args: [hash(email), at],
+            });
+        },
+        clearOptOut: async (email) => {
+            await init();
+            await client.execute({ sql: 'DELETE FROM reminder_opt_outs WHERE email_hash = ?', args: [hash(email)] });
+        },
     };
 }
 
-/** In-memory store, for tests and local development without Upstash. */
+/** In-memory store, for tests and local development without Turso. */
 export function memoryStore(): ReminderStore {
     const records = new Map<string, ReminderRecord>();
     const optOuts = new Map<string, string>();
@@ -107,11 +172,16 @@ export function memoryStore(): ReminderStore {
 }
 
 let devStore: ReminderStore | null = null;
+let cached: ReminderStore | null = null;
 
 /** The configured store, or null when reminders aren't set up on this deployment. */
 export function getReminderStore(): ReminderStore | null {
-    const cfg = upstashConfig();
-    if (cfg) return upstashStore(cfg);
+    const url = process.env.TURSO_DATABASE_URL;
+    if (url) {
+        const secret = process.env.REMINDERS_SECRET || process.env.NEXTAUTH_SECRET;
+        if (!secret) return null;
+        return (cached ??= tursoStore(createClient({ url, authToken: process.env.TURSO_AUTH_TOKEN }), secret));
+    }
     if (process.env.NODE_ENV !== 'production') return (devStore ??= memoryStore());
     return null;
 }
