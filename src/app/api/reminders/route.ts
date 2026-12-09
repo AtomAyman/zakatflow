@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { getReminderStore, normalizeEmail } from '@/lib/reminders/store';
 import { nextZakatDate, parseAnniversary } from '@/lib/reminders/schedule';
+import { RATE_LIMITS, checkRateLimit, tooManyRequests } from '@/lib/infra/rate-limit';
 
 /**
  * GET /api/reminders  → this user's reminder status
@@ -38,6 +39,8 @@ export async function GET() {
 export async function PUT(request: Request) {
     const email = await signedInEmail();
     if (!email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    const limit = await checkRateLimit(RATE_LIMITS.reminderSettings, email);
+    if (!limit.ok) return tooManyRequests(limit);
     const store = getReminderStore();
     if (!store) return NextResponse.json({ status: 'unavailable' }, { status: 503 });
 

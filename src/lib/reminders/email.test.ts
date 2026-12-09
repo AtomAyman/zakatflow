@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sendEmail } from './email';
+import { canEmail, sendEmail } from './email';
 import { unsubscribeToken, verifyUnsubscribeToken } from './token';
 
 afterEach(() => vi.unstubAllEnvs());
@@ -7,6 +7,7 @@ afterEach(() => vi.unstubAllEnvs());
 describe('sendEmail', () => {
     it('sends a reminder with a one-click unsubscribe header', async () => {
         vi.stubEnv('RESEND_API_KEY', 're_test');
+        vi.stubEnv('APP_ENV', 'production');
         const calls: { url: string; body: Record<string, unknown> }[] = [];
         const fetchImpl = (async (url: string, init: RequestInit) => {
             calls.push({ url, body: JSON.parse(String(init.body)) });
@@ -21,6 +22,27 @@ describe('sendEmail', () => {
         expect(body.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
         expect(body.html).toContain('Turn off these reminders');
         expect(body.html).toContain('Monday 15 February 2027');
+    });
+});
+
+describe('canEmail', () => {
+    it('sends anywhere in production', () => {
+        expect(canEmail('someone@gmail.com', 'production', '')).toBe(true);
+    });
+    it('only sends to the allowlist elsewhere', () => {
+        const list = 'me@example.com, @zakatfolio.com';
+        expect(canEmail('Me@Example.com', 'staging', list)).toBe(true);
+        expect(canEmail('team@zakatfolio.com', 'preview', list)).toBe(true);
+        expect(canEmail('someone@gmail.com', 'staging', list)).toBe(false);
+        expect(canEmail('me@example.com', 'development', '')).toBe(false);
+    });
+    it('skips the send instead of calling Resend', async () => {
+        vi.stubEnv('APP_ENV', 'staging');
+        vi.stubEnv('EMAIL_ALLOWLIST', 'me@example.com');
+        vi.stubEnv('RESEND_API_KEY', 're_test');
+        const fetchImpl = vi.fn() as unknown as typeof fetch;
+        expect(await sendEmail('user@gmail.com', '7day', {}, fetchImpl)).toBe('');
+        expect(fetchImpl).not.toHaveBeenCalled();
     });
 });
 

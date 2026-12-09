@@ -3,6 +3,7 @@ import { Hanken_Grotesk, Instrument_Serif } from "next/font/google";
 import "./globals.css";
 import { Providers } from "@/components/Providers";
 import RouteLoader from "@/components/RouteLoader";
+import Analytics from "@/components/Analytics";
 import { cn } from "@/lib/utils";
 import { BRAND } from "@/lib/brand";
 
@@ -51,6 +52,7 @@ export default function RootLayout({
           <RouteLoader />
           {children}
         </Providers>
+        <Analytics />
       </body>
     </html>
   );

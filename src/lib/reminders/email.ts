@@ -5,6 +5,8 @@
  * coming up and link to the app, where the numbers are.
  */
 
+import { appEnv } from '@/lib/infra/app-env';
+
 export type EmailType = '30day' | '7day' | 'dayof' | 'receipt';
 
 export const appUrl = () => (process.env.NEXTAUTH_URL || 'https://zakatfolio.com').replace(/\/$/, '');
@@ -111,8 +113,30 @@ export function buildHtml(type: EmailType, data: EmailData): string {
     );
 }
 
-/** Send one email through Resend. Throws on failure. */
+/**
+ * Outside production, mail only goes to addresses on EMAIL_ALLOWLIST
+ * (comma-separated; an entry starting with "@" allows a whole domain), so a
+ * test on staging or a preview can never email a real user.
+ */
+export function canEmail(to: string, env = appEnv(), allowlist = process.env.EMAIL_ALLOWLIST ?? ''): boolean {
+    if (env === 'production') return true;
+    const addr = to.trim().toLowerCase();
+    return allowlist
+        .split(',')
+        .map((a) => a.trim().toLowerCase())
+        .filter(Boolean)
+        .some((a) => (a.startsWith('@') ? addr.endsWith(a) : addr === a));
+}
+
+/**
+ * Send one email through Resend. Throws on failure. Returns the Resend id, or
+ * "" when the address isn't allowed in this environment (see canEmail).
+ */
 export async function sendEmail(to: string, type: EmailType, data: EmailData, fetchImpl: typeof fetch = fetch): Promise<string> {
+    if (!canEmail(to)) {
+        console.warn(`Email not sent: ${appEnv()} only sends to EMAIL_ALLOWLIST addresses.`);
+        return '';
+    }
     const key = process.env.RESEND_API_KEY;
     if (!key) throw new Error('RESEND_API_KEY is not set');
     const headers: Record<string, string> = {};
