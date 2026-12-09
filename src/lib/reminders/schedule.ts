@@ -50,7 +50,7 @@ export function reminderDue(
     anniversaryHijri: string,
     today: Date,
     sent?: SentLog | null
-): { kind: ReminderKind; date: string } | null {
+): { kind: ReminderKind; date: string; days: number } | null {
     const next = nextZakatDate(anniversaryHijri, today);
     if (!next) return null;
     const already = sent && sent.date === next.date ? sent.kinds : [];
@@ -62,5 +62,5 @@ export function reminderDue(
     const order: ReminderKind[] = ['30day', '7day', 'dayof'];
     // Nothing at or after this stage has gone out yet.
     if (already.some((k) => order.indexOf(k) >= order.indexOf(kind!))) return null;
-    return { kind, date: next.date };
+    return { kind, date: next.date, days: next.days };
 }

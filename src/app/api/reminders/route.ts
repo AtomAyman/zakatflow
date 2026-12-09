@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { getReminderStore, normalizeEmail } from '@/lib/reminders/store';
+import { getReminderStore, remindersAvailable, normalizeEmail } from '@/lib/reminders/store';
 import { nextZakatDate, parseAnniversary } from '@/lib/reminders/schedule';
 
 /**
@@ -26,7 +26,7 @@ export async function GET() {
     const email = await signedInEmail();
     if (!email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const store = getReminderStore();
-    if (!store) return NextResponse.json({ status: 'unavailable' });
+    if (!store || !remindersAvailable()) return NextResponse.json({ status: 'unavailable' });
     const [record, optOut] = await Promise.all([store.get(email), store.getOptOut(email)]);
     if (record) {
         const next = nextZakatDate(record.anniversaryHijri, new Date());
@@ -39,7 +39,7 @@ export async function PUT(request: Request) {
     const email = await signedInEmail();
     if (!email) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     const store = getReminderStore();
-    if (!store) return NextResponse.json({ status: 'unavailable' }, { status: 503 });
+    if (!store || !remindersAvailable()) return NextResponse.json({ status: 'unavailable' }, { status: 503 });
 
     const body = (await request.json().catch(() => null)) as
         | { optIn?: unknown; anniversaryHijri?: unknown; confirmed?: unknown }

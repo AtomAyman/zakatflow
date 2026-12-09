@@ -2,7 +2,7 @@ import { gregorianToHijri, HIJRI_MONTHS } from '@/lib/hijri-calendar';
 import { reminderDue, type ReminderKind } from './schedule';
 import type { ReminderStore } from './store';
 
-export type Sender = (to: string, kind: ReminderKind, zakatDate: string) => Promise<void>;
+export type Sender = (to: string, kind: ReminderKind, zakatDate: string, daysAway: number) => Promise<void>;
 
 export interface RunResult {
     checked: number;
@@ -30,17 +30,23 @@ export async function runReminders(store: ReminderStore, today: Date, send: Send
         const due = reminderDue(r.anniversaryHijri, today, r.sent);
         if (!due) continue;
         try {
-            await send(r.email, due.kind, due.date);
+            await send(r.email, due.kind, due.date, due.days);
+        } catch (err) {
+            console.error('Reminder send failed:', err instanceof Error ? err.message : err);
+            result.failed++;
+            continue;
+        }
+        result.sent++;
+        try {
             const kinds = r.sent?.date === due.date ? r.sent.kinds : [];
             // Re-read so a change the person made during this run isn't overwritten.
             const latest = (await store.get(r.email)) ?? null;
             if (latest && latest.anniversaryHijri === r.anniversaryHijri) {
                 await store.put({ ...latest, sent: { date: due.date, kinds: [...kinds, due.kind] } });
             }
-            result.sent++;
         } catch (err) {
-            console.error('Reminder send failed:', err instanceof Error ? err.message : err);
-            result.failed++;
+            // Sent but not recorded: log it so a repeat tomorrow can be explained.
+            console.error('Reminder sent but not recorded:', err instanceof Error ? err.message : err);
         }
     }
     return result;

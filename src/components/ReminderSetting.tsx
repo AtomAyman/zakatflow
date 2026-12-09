@@ -23,7 +23,8 @@ export default function ReminderSetting() {
 
     if (!own) return null;
 
-    const on = settings.remindersOptIn === true && server?.status !== 'opted_out';
+    const unavailable = server?.status === 'unavailable';
+    const on = !unavailable && settings.remindersOptIn === true && server?.status !== 'opted_out';
     const toggle = async (next: boolean) => {
         setSaving(true);
         setError(null);
@@ -60,7 +61,8 @@ export default function ReminderSetting() {
                 </span>
                 <Switch
                     checked={on}
-                    onChange={(v) => !saving && void toggle(v)}
+                    onChange={(v) => !saving && !unavailable && void toggle(v)}
+                    disabled={unavailable}
                     label="Email me 30 days before, 7 days before and on my Zakat date"
                 />
             </div>

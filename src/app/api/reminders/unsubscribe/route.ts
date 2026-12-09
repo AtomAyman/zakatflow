@@ -55,9 +55,17 @@ export async function POST(request: Request) {
     const p = params(request);
     if (!p) return BAD();
     const store = getReminderStore();
-    if (store) {
+    const failed = () => {
+        const res = page('Something went wrong', 'We couldn’t turn reminders off just now. Please try again in a few minutes, or turn them off in Settings.');
+        return new Response(res.body, { status: 503, headers: res.headers });
+    };
+    if (!store) return failed();
+    try {
         await store.remove(p.email);
         await store.setOptOut(p.email, new Date().toISOString());
+    } catch (err) {
+        console.error('Unsubscribe failed:', err instanceof Error ? err.message : err);
+        return failed();
     }
     return page('Reminders are off', 'You won’t get any more Zakat date emails. You can turn them back on in Settings at any time.');
 }

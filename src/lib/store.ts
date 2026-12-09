@@ -21,7 +21,7 @@ import { zakatData } from './zakat-data/client';
 import { setPublishedTaxEstimator } from './retirement-tax';
 import type { ChangeOp, LoadResult, Person, RepairReport, StorageFile, SummaryPayload, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
-import { syncReminders } from './reminders/client';
+import { fetchReminderStatus, syncReminders } from './reminders/client';
 
 /**
  * App state. Everything lives in memory only — nothing is written to
@@ -599,6 +599,14 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 })
                 .catch(() => {});
             lockUnlockedItems();
+
+            // Opted in on their sheet (e.g. before reminders went live) but not on the server: enroll them.
+            // A turn-off from an email ('opted_out') is respected and never overridden here.
+            if ((!person || person.kind === 'me') && data.settings.remindersOptIn) {
+                void fetchReminderStatus().then((s) => {
+                    if (s?.status === 'off') void syncReminders(get().settings);
+                });
+            }
 
             if (summaryStale) {
                 summaryDirty = true;

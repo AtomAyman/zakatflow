@@ -17,6 +17,16 @@ export const SUBJECTS: Record<EmailType, string> = {
     receipt: 'Your Zakat payments are recorded',
 };
 
+const dayWord = (n: number) => (n === 1 ? '1 day' : `${n} days`);
+
+/** Subject line, with the real number of days for a reminder that went out late. */
+export function subjectFor(type: EmailType, data: EmailData = {}): string {
+    if ((type === '30day' || type === '7day') && data.daysAway && data.daysAway > 0) {
+        return data.daysAway === 1 ? 'Your Zakat date is tomorrow' : `Your Zakat date is in ${dayWord(data.daysAway)}`;
+    }
+    return SUBJECTS[type];
+}
+
 export const isEmailType = (t: unknown): t is EmailType => typeof t === 'string' && Object.hasOwn(SUBJECTS, t);
 
 export function escapeHtml(value: unknown): string {
@@ -72,6 +82,8 @@ export interface EmailData {
     name?: string;
     /** Human-readable Zakat date, e.g. "Thursday 18 February 2027 (1 Ramadan 1448)". */
     anniversaryDate?: string;
+    /** Days until the Zakat date, when a reminder goes out later than its usual day. */
+    daysAway?: number;
     /** One-click unsubscribe link (reminder emails only). */
     unsubscribe?: string;
 }
@@ -100,11 +112,11 @@ export function buildHtml(type: EmailType, data: EmailData): string {
             data.unsubscribe
         );
     }
-    const days = type === '30day' ? 30 : 7;
+    const days = data.daysAway && data.daysAway > 0 ? data.daysAway : type === '30day' ? 30 : 7;
     return layout(
-        `Your Zakat date is in ${days} days.`,
+        days === 1 ? 'Your Zakat date is tomorrow.' : `Your Zakat date is in ${dayWord(days)}.`,
         greeting +
-            para(`Your Zakat date${date ? `, ${date},` : ''} is ${days} days away. Your numbers are ready to review.`) +
+            para(`Your Zakat date${date ? `, ${date},` : ''} is ${days === 1 ? 'tomorrow' : `${dayWord(days)} away`}. Your numbers are ready to review.`) +
             para('Check that your balances are up to date, then see what is due.'),
         dashboard,
         data.unsubscribe
@@ -127,7 +139,7 @@ export async function sendEmail(to: string, type: EmailType, data: EmailData, fe
         body: JSON.stringify({
             from: fromEmail(),
             to: [to],
-            subject: SUBJECTS[type],
+            subject: subjectFor(type, data),
             html: buildHtml(type, data),
             ...(Object.keys(headers).length ? { headers } : {}),
         }),
