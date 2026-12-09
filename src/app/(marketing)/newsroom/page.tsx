@@ -30,12 +30,96 @@ const FACTS: [string, string][] = [
     ['Website', SITE.url.replace(/^https?:\/\//, '')],
 ];
 
-const ASSETS = [
-    { file: '/brand/zakatfolio-lockup.svg', label: 'Logo, for light backgrounds', kind: 'SVG', dark: false },
-    { file: '/brand/zakatfolio-lockup-reverse.svg', label: 'Logo, for dark backgrounds', kind: 'SVG', dark: true },
-    { file: '/brand/zakatfolio-mark.svg', label: 'The Z tile on its own', kind: 'SVG', dark: false },
-    { file: '/brand/zakatfolio-app-icon-512.png', label: 'App icon', kind: 'PNG, 512 px', dark: false },
-    { file: '/opengraph-image.png', label: 'Social image', kind: 'PNG, 1200 × 630', dark: false },
+/** Fixed brand surfaces, so each logo is previewed on the background it was made for in either theme. */
+const SURFACE = { light: '#F4F7F7', dark: '#0B1718', teal: '#0E6A66' } as const;
+
+type Asset = {
+    label: string;
+    note: string;
+    surface: keyof typeof SURFACE;
+    preview: string;
+    /** Each download: format label, file path and size note. PNGs have transparent backgrounds. */
+    files: { kind: 'SVG' | 'PNG'; href: string; size?: string }[];
+};
+
+const ASSETS: Asset[] = [
+    {
+        label: 'Logo, for light backgrounds',
+        note: 'Full colour',
+        surface: 'light',
+        preview: '/brand/zakatfolio-lockup.svg',
+        files: [
+            { kind: 'SVG', href: '/brand/zakatfolio-lockup.svg' },
+            { kind: 'PNG', href: '/brand/zakatfolio-lockup.png', size: '2400 px wide' },
+        ],
+    },
+    {
+        label: 'Logo, for dark backgrounds',
+        note: 'Full colour, light text',
+        surface: 'dark',
+        preview: '/brand/zakatfolio-lockup-reverse.svg',
+        files: [
+            { kind: 'SVG', href: '/brand/zakatfolio-lockup-reverse.svg' },
+            { kind: 'PNG', href: '/brand/zakatfolio-lockup-reverse.png', size: '2400 px wide' },
+        ],
+    },
+    {
+        label: 'Logo, white',
+        note: 'For photos and coloured backgrounds',
+        surface: 'teal',
+        preview: '/brand/zakatfolio-lockup-white.svg',
+        files: [
+            { kind: 'SVG', href: '/brand/zakatfolio-lockup-white.svg' },
+            { kind: 'PNG', href: '/brand/zakatfolio-lockup-white.png', size: '2400 px wide' },
+        ],
+    },
+    {
+        label: 'Logo, one colour',
+        note: 'Ink, for single-colour print',
+        surface: 'light',
+        preview: '/brand/zakatfolio-lockup-mono.svg',
+        files: [
+            { kind: 'SVG', href: '/brand/zakatfolio-lockup-mono.svg' },
+            { kind: 'PNG', href: '/brand/zakatfolio-lockup-mono.png', size: '2400 px wide' },
+        ],
+    },
+    {
+        label: 'The Z tile on its own',
+        note: 'Full colour',
+        surface: 'light',
+        preview: '/brand/zakatfolio-mark.svg',
+        files: [
+            { kind: 'SVG', href: '/brand/zakatfolio-mark.svg' },
+            { kind: 'PNG', href: '/brand/zakatfolio-mark.png', size: '1024 px' },
+        ],
+    },
+    {
+        label: 'The Z tile, white',
+        note: 'For photos and coloured backgrounds',
+        surface: 'teal',
+        preview: '/brand/zakatfolio-mark-white.svg',
+        files: [
+            { kind: 'SVG', href: '/brand/zakatfolio-mark-white.svg' },
+            { kind: 'PNG', href: '/brand/zakatfolio-mark-white.png', size: '1024 px' },
+        ],
+    },
+    {
+        label: 'App icon',
+        note: 'Square; app stores round the corners',
+        surface: 'light',
+        preview: '/brand/zakatfolio-app-icon-512.png',
+        files: [
+            { kind: 'SVG', href: '/brand/zakatfolio-app-icon.svg' },
+            { kind: 'PNG', href: '/brand/zakatfolio-app-icon-1024.png', size: '1024 px' },
+        ],
+    },
+    {
+        label: 'Social image',
+        note: 'For link previews and articles',
+        surface: 'light',
+        preview: '/opengraph-image.png',
+        files: [{ kind: 'PNG', href: '/opengraph-image.png', size: '1200 × 630' }],
+    },
 ];
 
 const BOILERPLATE = `${BRAND.name} is a Zakat calculator and tracker. It works out what a person owes across cash, gold and silver, investments, retirement accounts and crypto, following the madhab they choose, and shows its working line by line. Users' figures are kept in a spreadsheet in their own Google Drive: ${BRAND.name} doesn't link to bank accounts and keeps no database of users' finances.`;
@@ -99,29 +183,35 @@ export default function NewsroomPage() {
                 </h2>
                 <p className="mt-2 max-w-[65ch] text-[15px] text-muted-foreground">
                     Please don&rsquo;t recolour, stretch, rotate or redraw the logo, or add effects to it. Leave space around it of at least a quarter
-                    of the tile&rsquo;s height.
+                    of the tile&rsquo;s height. Use SVG wherever you can; the PNGs have transparent backgrounds and are large enough for print.
                 </p>
-                <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     {ASSETS.map((a) => (
-                        <li key={a.file} className="overflow-hidden rounded-2xl border border-border bg-card">
-                            {/* Fixed brand surfaces, so each logo is previewed on the background it was made for in either theme. */}
-                            <div className="flex h-36 items-center justify-center p-6" style={{ background: a.dark ? '#0B1718' : '#F4F7F7' }}>
+                        <li key={a.label} className="flex flex-col overflow-hidden rounded-2xl border border-border bg-card">
+                            <div className="flex h-36 items-center justify-center p-6" style={{ background: SURFACE[a.surface] }}>
                                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                                <img src={a.file} alt="" className="max-h-full max-w-full object-contain" />
+                                <img src={a.preview} alt="" className="max-h-full max-w-full object-contain" />
                             </div>
-                            <div className="flex items-center justify-between gap-3 border-t border-border px-4 py-3">
+                            <div className="flex flex-1 flex-col gap-3 border-t border-border px-4 py-3">
                                 <div>
                                     <p className="text-[14.5px] font-medium text-foreground">{a.label}</p>
-                                    <p className="text-[12.5px] text-muted-foreground">{a.kind}</p>
+                                    <p className="text-[12.5px] text-muted-foreground">{a.note}</p>
                                 </div>
-                                <a
-                                    href={a.file}
-                                    download
-                                    className="inline-flex size-10 items-center justify-center rounded-[10px] border border-border text-foreground hover:bg-muted"
-                                    aria-label={`Download ${a.label} (${a.kind})`}
-                                >
-                                    <Download className="size-4" strokeWidth={1.75} aria-hidden />
-                                </a>
+                                <div className="mt-auto flex flex-wrap gap-2">
+                                    {a.files.map((f) => (
+                                        <a
+                                            key={f.href}
+                                            href={f.href}
+                                            download
+                                            className="inline-flex h-9 items-center gap-1.5 rounded-[10px] border border-border px-3 text-[13px] font-semibold text-foreground hover:bg-muted"
+                                            aria-label={`Download ${a.label} as ${f.kind}${f.size ? `, ${f.size}` : ''}`}
+                                        >
+                                            <Download className="size-4" strokeWidth={1.75} aria-hidden />
+                                            {f.kind}
+                                            {f.size && <span className="font-normal text-muted-foreground">{f.size}</span>}
+                                        </a>
+                                    ))}
+                                </div>
                             </div>
                         </li>
                     ))}
