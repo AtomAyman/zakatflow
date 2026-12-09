@@ -69,9 +69,13 @@ export default function DashboardPage() {
                 ) : (
                     <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
                         <p className="text-label uppercase font-semibold text-muted-foreground">Zakat due</p>
-                        <p className="mt-2 font-display text-[2.5rem] leading-none text-foreground tabular-nums">{formatCurrency(0)}</p>
+                        <p className="mt-2 font-display text-[2.5rem] leading-none text-foreground tabular-nums">
+                            {dashboard.pricesMissing && yearAssets.length > 0 ? '—' : formatCurrency(0)}
+                        </p>
                         <p className="mt-3 text-sm text-muted-foreground">
-                            {yearAssets.length === 0
+                            {dashboard.pricesMissing && yearAssets.length > 0
+                                ? 'Today’s gold and silver prices couldn’t be loaded, so we can’t tell yet whether you’re above Nisab. Reload in a few minutes.'
+                                : yearAssets.length === 0
                                 ? 'Add what you own and we’ll work out what’s due.'
                                 : `Your zakatable wealth (${formatCurrency(dashboard.netZakatableWealth)}) is below nisab, so no Zakat is due this year.`}
                         </p>

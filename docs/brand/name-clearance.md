@@ -16,6 +16,8 @@
 
 ## Existing use
 
+**Rechecked 9 December 2026:** zakatfolio.com, .app, .org, .io, .co and getzakatfolio.com were still unregistered. The old working name is **not** clear: another Zakat calculator is live under that name at zakatflow.org (and zakatflow.com is registered by someone else), so it must never appear in public copy, URLs or store listings.
+
 A web search found **no app, company, product or trademark called "Zakatfolio"** or "Zakat Folio". The nearest names in the Zakat space are Zakatify (a US charity-giving app; its USPTO mark is listed as dead), Zoya and Mizaan.
 
 ## United States (USPTO)

@@ -1,7 +1,7 @@
 /**
  * The backend's whole-wealth Zakat engine: input and result shapes.
  *
- * Mirrors zakatflow-backend src/zakat/types.ts and src/fx/types.ts (the
+ * Mirrors zakatfolio-backend src/zakat/types.ts and src/fx/types.ts (the
  * contract). The engine itself is loaded at run time from the dataset site
  * (engine.mjs), so only the shapes live here. Keep in step with the backend;
  * the engine's input is validated strictly, so extra fields are rejected.

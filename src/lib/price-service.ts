@@ -14,7 +14,7 @@ const FOREX_PAIRS = [
 
 // ─── Yahoo Finance Helper ─────────────────────────────────
 
-async function yahooQuote(symbol: string): Promise<number | null> {
+async function yahooQuoteWithTime(symbol: string): Promise<{ price: number; time: string | null } | null> {
     try {
         const res = await fetch(
             `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?interval=1d&range=1d`,
@@ -22,27 +22,48 @@ async function yahooQuote(symbol: string): Promise<number | null> {
         );
         if (!res.ok) return null;
         const data = await res.json();
-        return data.chart?.result?.[0]?.meta?.regularMarketPrice ?? null;
+        const meta = data.chart?.result?.[0]?.meta;
+        const price = meta?.regularMarketPrice;
+        if (typeof price !== 'number' || !(price > 0)) return null;
+        const t = meta?.regularMarketTime;
+        return { price, time: typeof t === 'number' ? new Date(t * 1000).toISOString() : null };
     } catch {
         return null;
     }
 }
 
+async function yahooQuote(symbol: string): Promise<number | null> {
+    return (await yahooQuoteWithTime(symbol))?.price ?? null;
+}
+
 // ─── Gold & Silver Prices (Yahoo Finance Futures) ─────────
 
-async function fetchMetalPrices(): Promise<{ goldPerGram: number; silverPerGram: number }> {
+/** Thrown when today's gold or silver price can't be loaded. Never replaced with a guess. */
+export class MetalPricesUnavailableError extends Error {
+    constructor(missing: string[]) {
+        super(`Live ${missing.join(' and ')} price unavailable`);
+        this.name = 'MetalPricesUnavailableError';
+    }
+}
+
+async function fetchMetalPrices(): Promise<{ goldPerGram: number; silverPerGram: number; asOf: string }> {
     const TROY_OZ_TO_GRAMS = 31.1035;
 
     // Gold futures (GC=F) and Silver futures (SI=F) on Yahoo Finance
-    const [goldPricePerOz, silverPricePerOz] = await Promise.all([
-        yahooQuote('GC=F'),
-        yahooQuote('SI=F'),
-    ]);
+    const [gold, silver] = await Promise.all([yahooQuoteWithTime('GC=F'), yahooQuoteWithTime('SI=F')]);
 
-    const goldPerGram = goldPricePerOz ? goldPricePerOz / TROY_OZ_TO_GRAMS : 88;
-    const silverPerGram = silverPricePerOz ? silverPricePerOz / TROY_OZ_TO_GRAMS : 1.05;
+    // Nisab depends on these prices, so a missing one is an error, never an old
+    // hard-coded figure: a stale price can put someone on the wrong side of Nisab.
+    const missing = [!gold && 'gold', !silver && 'silver'].filter(Boolean) as string[];
+    if (!gold || !silver) throw new MetalPricesUnavailableError(missing);
 
-    return { goldPerGram, silverPerGram };
+    // The older of the two market times, so the label never overstates freshness.
+    const times = [gold.time, silver.time].filter((t): t is string => !!t).sort();
+    return {
+        goldPerGram: gold.price / TROY_OZ_TO_GRAMS,
+        silverPerGram: silver.price / TROY_OZ_TO_GRAMS,
+        asOf: times[0] ?? new Date().toISOString(),
+    };
 }
 
 // ─── Exchange Rates (Yahoo Finance Forex) ─────────────────
@@ -87,7 +108,7 @@ export async function getMetalPrices(): Promise<PriceData> {
         goldPerGram: metals.goldPerGram,
         silverPerGram: metals.silverPerGram,
         exchangeRates,
-        lastUpdated: new Date().toISOString(),
+        lastUpdated: metals.asOf,
     };
     cacheTimestamp = now;
     return cachedPrices;

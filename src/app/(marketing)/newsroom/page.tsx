@@ -14,8 +14,8 @@ export const metadata: Metadata = {
 const NEWS = [
     {
         date: 'December 2026',
-        title: 'ZakatFlow is now Zakatfolio',
-        body: 'A new name and identity for the same promise: Zakat worked out clearly, with your numbers kept in your own spreadsheet. A folio is a page of a ledger, where an honest account is written down.',
+        title: 'Introducing Zakatfolio',
+        body: 'Zakat worked out clearly, with your numbers kept in your own spreadsheet. A folio is a page of a ledger, where an honest account is written down.',
     },
 ];
 

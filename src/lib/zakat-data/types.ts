@@ -1,7 +1,7 @@
 /**
  * What the app needs from the backend's published data.
  *
- * The backend (AtomAyman/zakatflow-backend, private) publishes a static
+ * The backend (AtomAyman/zakatfolio-backend, private) publishes a static
  * dataset to GitHub Pages. The browser downloads it and works out each
  * holding's Zakatable percentage on the device, so no server ever learns
  * what the user holds.

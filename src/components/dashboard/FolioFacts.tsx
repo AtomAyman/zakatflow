@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckCircle2, CircleSlash } from 'lucide-react';
-import type { DashboardSummary, HistoryEntry, PriceData, Settings } from '@/lib/types';
+import { metalPricesKnown, type DashboardSummary, type HistoryEntry, type PriceData, type Settings } from '@/lib/types';
 
 /** Nisab, debts deducted and last year: the third card of the top row. */
 export default function FolioFacts({
@@ -20,8 +20,8 @@ export default function FolioFacts({
     const rows: { label: string; value: string; note?: React.ReactNode }[] = [
         {
             label: 'Nisab',
-            value: format(dashboard.nisabThreshold),
-            note: (
+            value: dashboard.pricesMissing ? '—' : format(dashboard.nisabThreshold),
+            note: dashboard.pricesMissing ? 'Waiting for today’s gold and silver prices' : (
                 <span className={dashboard.isAboveNisab ? 'inline-flex items-center gap-1 text-success' : 'inline-flex items-center gap-1 text-muted-foreground'}>
                     {dashboard.isAboveNisab ? <CheckCircle2 size={12} strokeWidth={2} /> : <CircleSlash size={12} strokeWidth={2} />}
                     {dashboard.isAboveNisab ? 'Above nisab' : 'Below nisab'} · {settings.nisabStandard === 'Gold' ? '87.48 g gold' : '612.36 g silver'}
@@ -52,10 +52,24 @@ export default function FolioFacts({
                     </div>
                 ))}
             </dl>
-            {prices.lastUpdated && (
+            {metalPricesKnown(prices) ? (
                 <p className="mt-4 text-[11px] text-muted-foreground tabular-nums">
-                    Gold US${prices.goldPerGram.toFixed(2)}/g · Silver US${prices.silverPerGram.toFixed(2)}/g · updated{' '}
-                    {new Date(prices.lastUpdated).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    Gold US${prices.goldPerGram.toFixed(2)}/g · Silver US${prices.silverPerGram.toFixed(2)}/g
+                    {prices.lastUpdated && (
+                        <>
+                            {' '}· market price at{' '}
+                            {new Date(prices.lastUpdated).toLocaleString([], {
+                                day: 'numeric',
+                                month: 'short',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                            })}
+                        </>
+                    )}
+                </p>
+            ) : (
+                <p className="mt-4 text-[11px] text-warning">
+                    Today’s gold and silver prices couldn’t be loaded, so Nisab isn’t shown. Reload in a few minutes.
                 </p>
             )}
         </div>

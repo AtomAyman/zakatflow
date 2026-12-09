@@ -33,7 +33,7 @@ const PRINCIPLES = [
     { h: 'Show the working', p: 'Every figure can be traced back to what you entered and the rule that was applied. Nothing is a black box.' },
     { h: 'Name differences of opinion', p: 'Where scholars differ, we say so, follow the choice you make, and cite our sources. We never overclaim.' },
     { h: 'Be literally true about privacy', p: 'Each privacy claim on this site describes what the code does today. If that changes, the words change first.' },
-    { h: 'Remind, don’t nag', p: 'Calm reminders before your Zakat date. No streaks, no pressure, and never your figures in an email.' },
+    { h: 'Remind, don’t nag', p: 'Reminders before your Zakat date are on the way: calm, with no streaks, no pressure, and never your figures in an email.' },
     { h: 'Free where it counts', p: 'Everything needed to work out your Zakat correctly is free, and always will be.' },
 ];
 
