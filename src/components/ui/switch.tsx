@@ -8,11 +8,13 @@ export default function Switch({
     onChange,
     label,
     className,
+    disabled,
 }: {
     checked: boolean;
     onChange: (v: boolean) => void;
     label: string;
     className?: string;
+    disabled?: boolean;
 }) {
     return (
         <button
@@ -20,10 +22,12 @@ export default function Switch({
             role="switch"
             aria-checked={checked}
             aria-label={label}
+            disabled={disabled}
             onClick={() => onChange(!checked)}
             className={cn(
                 'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors duration-[var(--duration-base)] ease-soft',
                 checked ? 'bg-primary' : 'bg-input/60',
+                disabled && 'opacity-45 cursor-not-allowed',
                 className
             )}
         >

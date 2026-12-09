@@ -7,14 +7,8 @@ export async function GET() {
         return NextResponse.json({ data: prices });
     } catch (error) {
         console.error('Price fetch error:', error);
-        return NextResponse.json({
-            data: {
-                goldPerGram: 88,
-                silverPerGram: 1.05,
-                // No live rates: only USD, and no date, so nothing gets locked at a stale rate.
-                exchangeRates: { USD: 1 },
-                lastUpdated: '',
-            },
-        });
+        // No fallback figures: without today's gold and silver prices Nisab can't
+        // be worked out, and the app says so instead of using an old price.
+        return NextResponse.json({ data: null, error: 'prices_unavailable' }, { status: 503 });
     }
 }

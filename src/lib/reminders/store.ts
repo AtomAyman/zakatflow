@@ -186,4 +186,14 @@ export function getReminderStore(): ReminderStore | null {
     return null;
 }
 
+/**
+ * Whether reminders can actually go out here: a store, plus the Resend key and
+ * the cron secret in production. Without them the app must not offer reminders.
+ */
+export function remindersAvailable(): boolean {
+    if (!getReminderStore()) return false;
+    if (process.env.NODE_ENV !== 'production') return true;
+    return !!process.env.RESEND_API_KEY && !!process.env.CRON_SECRET;
+}
+
 export const normalizeEmail = (e: string) => e.trim().toLowerCase();

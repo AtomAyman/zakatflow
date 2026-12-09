@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sendEmail } from './email';
+import { buildHtml, sendEmail, subjectFor } from './email';
 import { unsubscribeToken, verifyUnsubscribeToken } from './token';
 
 afterEach(() => vi.unstubAllEnvs());
@@ -21,6 +21,15 @@ describe('sendEmail', () => {
         expect(body.headers['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
         expect(body.html).toContain('Turn off these reminders');
         expect(body.html).toContain('Monday 15 February 2027');
+    });
+});
+
+describe('late reminders', () => {
+    it('state the real number of days', () => {
+        expect(subjectFor('30day', { daysAway: 12 })).toBe('Your Zakat date is in 12 days');
+        expect(subjectFor('7day', { daysAway: 1 })).toBe('Your Zakat date is tomorrow');
+        expect(subjectFor('30day')).toBe('Your Zakat date is in 30 days');
+        expect(buildHtml('30day', { daysAway: 12 })).toContain('is 12 days away');
     });
 });
 

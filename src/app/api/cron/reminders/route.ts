@@ -21,12 +21,14 @@ export async function GET(request: Request) {
     const store = getReminderStore();
     if (!store) return NextResponse.json({ error: 'Reminder store is not configured' }, { status: 500 });
 
-    const result = await runReminders(store, new Date(), async (to, kind, zakatDate) => {
+    const result = await runReminders(store, new Date(), async (to, kind, zakatDate, daysAway) => {
         await sendEmail(to, kind, {
             anniversaryDate: describeZakatDate(zakatDate),
+            daysAway,
             unsubscribe: unsubscribeUrl(appUrl(), to),
         });
     });
-    console.log('Reminder run:', JSON.stringify(result));
+    if (result.failed > 0) console.error('Reminder run had failures:', JSON.stringify(result));
+    else console.log('Reminder run:', JSON.stringify(result));
     return NextResponse.json(result);
 }

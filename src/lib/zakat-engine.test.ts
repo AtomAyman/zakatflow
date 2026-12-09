@@ -206,6 +206,15 @@ describe('calculateLiabilityDeduction', () => {
 });
 
 describe('calculateDashboard', () => {
+    it('never says Zakat is or is not due when metal prices are missing', () => {
+        const noPrices = { ...prices, goldPerGram: 0, silverPerGram: 0 };
+        const d = calculateDashboard([asset({ grossValue: 50000 })], [], hanafi, noPrices);
+        expect(d.pricesMissing).toBe(true);
+        expect(d.isAboveNisab).toBe(false);
+        expect(d.zakatDue).toBe(0);
+        expect(calculateDashboard([asset({ grossValue: 50000 })], [], hanafi, prices).pricesMissing).toBe(false);
+    });
+
     it('charges 2.5% when above nisab', () => {
         const result = calculateDashboard(
             [asset({ grossValue: 20000 })],

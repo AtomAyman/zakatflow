@@ -27,6 +27,16 @@ describe('runReminders', () => {
         expect(r2).toMatchObject({ sent: 1, failed: 0 });
     });
 
+    it('counts a send as sent even if recording it fails', async () => {
+        const store = memoryStore();
+        await store.put({ email: 'a@example.com', anniversaryHijri: '9-1', updatedAt: '' });
+        const broken = { ...store, put: async () => { throw new Error('db down'); } };
+        const days: number[] = [];
+        const r = await runReminders(broken, addDays(ZAKAT, -12), async (_to, _kind, _date, d) => void days.push(d));
+        expect(r).toMatchObject({ sent: 1, failed: 0 });
+        expect(days).toEqual([12]);
+    });
+
     it('describes the date in both calendars', () => {
         expect(describeZakatDate('2027-02-08')).toMatch(/2027 \(\d+ \w/);
     });

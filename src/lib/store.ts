@@ -13,6 +13,7 @@ import {
     type DashboardSummary,
     DEFAULT_SETTINGS,
     DEFAULT_PRICES,
+    metalPricesKnown,
 } from './types';
 import { calculateDashboard, calculateAssetNetValue, ownershipFraction } from './zakat-engine';
 import { interestBalance, type Allocation } from './donations';
@@ -21,7 +22,7 @@ import { zakatData } from './zakat-data/client';
 import { setPublishedTaxEstimator } from './retirement-tax';
 import type { ChangeOp, LoadResult, Person, RepairReport, StorageFile, SummaryPayload, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
-import { syncReminders } from './reminders/client';
+import { fetchReminderStatus, syncReminders } from './reminders/client';
 
 /**
  * App state. Everything lives in memory only — nothing is written to
@@ -600,6 +601,14 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 .catch(() => {});
             lockUnlockedItems();
 
+            // Opted in on their sheet (e.g. before reminders went live) but not on the server: enroll them.
+            // A turn-off from an email ('opted_out') is respected and never overridden here.
+            if ((!person || person.kind === 'me') && data.settings.remindersOptIn) {
+                void fetchReminderStatus().then((s) => {
+                    if (s?.status === 'off') void syncReminders(get().settings);
+                });
+            }
+
             if (summaryStale) {
                 summaryDirty = true;
                 scheduleFlush();
@@ -614,13 +623,15 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
             // One save at a time; anything queued meanwhile goes in the next batch.
             while (inflight) await inflight.catch(() => {});
 
-            const { file } = get();
-            if (!file || (queue.size === 0 && !summaryDirty)) return;
+            const { file, prices } = get();
+            // Nisab needs today's metal prices; keep the Summary pending until they load.
+            const canSummarize = metalPricesKnown(prices);
+            if (!file || (queue.size === 0 && !(summaryDirty && canSummarize))) return;
 
             const batch = [...queue.entries()];
             queue.clear();
-            const sendSummary = summaryDirty;
-            summaryDirty = false;
+            const sendSummary = summaryDirty && canSummarize;
+            if (sendSummary) summaryDirty = false;
             set({ syncStatus: 'saving', pendingChanges: batch.length });
 
             const run = (async () => {

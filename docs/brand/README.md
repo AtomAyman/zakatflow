@@ -24,7 +24,7 @@ Three pillars:
 - **Custody:** the user's data lives in their own Google Sheet (Excel next). We don't store their finances, and we don't link to banks.
 - **Continuity:** the Hawl date on the Hijri calendar, a reminder before it arrives, and a folio for every year.
 
-The old names (ZakatFlow, NisabFlow) are retired. Replace them everywhere in the redesign.
+Earlier working names are retired. Use Zakatfolio everywhere; never mention the old names in public copy (another Zakat calculator uses one of them).
 
 ### Messaging
 
@@ -114,8 +114,12 @@ Ready-made PNGs are in `png/`:
 | `apple-touch-icon-180.png` | `src/app/apple-icon.png` |
 | `favicon.ico` (16/32/48), `favicon-16…256.png` | `src/app/favicon.ico`; `favicon.svg` goes to `src/app/icon.svg` |
 | `zakatfolio-og-1200x630.png` | Social/link preview: `src/app/opengraph-image.png` and `twitter-image.png` |
+| `zakatfolio-lockup.png`, `-reverse`, `-white`, `-mono` | Logo PNGs, 2400 px wide, transparent background (press kit, documents) |
+| `zakatfolio-mark.png`, `-white` | The Z tile as PNG, 1024 px, transparent background |
 
-Replace the old `public/ZakatFlow_*` logos and `src/app/icon.png` in the redesign.
+The newsroom page (`/newsroom`) offers every logo as both SVG and PNG; the files it links to live in `public/brand/`.
+
+Use only the Zakatfolio logos in `public/` and `src/app/icon.png`.
 
 ### Rules
 

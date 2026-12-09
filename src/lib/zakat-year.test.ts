@@ -58,6 +58,14 @@ describe("this year's Zakat", () => {
         expect(s.finalizeBlockers).toEqual(['Add an exchange rate for PKR first.']);
     });
 
+    it('blocks review, pay and finalize while metal prices are missing, even if reviewed before', () => {
+        const s = zakatYearStatus(input({ noDebtsConfirmed: true, reviewed: true, dashboard: dash({ zakatDue: 0, pricesMissing: true }) }));
+        expect(s.steps.review).toBe('blocked');
+        expect(s.steps.pay).toBe('todo');
+        expect(s.steps.finalize).toBe('todo');
+        expect(s.finalizeBlockers[0]).toMatch(/gold and silver prices/);
+    });
+
     it('tracks what is paid and left, counting only Zakat payments', () => {
         const s = zakatYearStatus(input({ noDebtsConfirmed: true, reviewed: true, donations: [pay(200), pay(50, 'Sadaqah')] }));
         expect(s.paid).toBe(200);

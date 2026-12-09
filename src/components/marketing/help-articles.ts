@@ -88,7 +88,7 @@ export const HELP_TOPICS: HelpTopic[] = [
                 id: 'backup',
                 q: 'Is there a backup?',
                 a: [
-                    'Yes. Once a week the app saves a copy of your sheet in your Drive, replacing the previous copy. Google Sheets also keeps its own version history (File, then Version history).',
+                    'Yes. In any week you use the app, it saves a copy of your sheet in your Drive, replacing the previous copy. Google Sheets also keeps its own version history (File, then Version history).',
                 ],
             },
             {
@@ -126,7 +126,7 @@ export const HELP_TOPICS: HelpTopic[] = [
                 q: 'What changes when I pick a madhab?',
                 a: [
                     'The main differences are worn jewellery (Hanafi counts gold and silver you wear; the other three schools exempt jewellery worn regularly) and which debts are deducted (Hanafi deducts a year of payments on long-term debts; the others deduct only debts due now).',
-                    'You can also set each rule on its own in Settings, or follow the published rulings of AMJA or Sheikh Joe Bradford.',
+                    'You can also set each rule on its own in Settings, or apply the published position of AMJA or Sheikh Joe Bradford on retirement accounts.',
                 ],
                 links: [{ href: '/#madhabs', label: 'See the madhab example' }],
             },
@@ -134,7 +134,7 @@ export const HELP_TOPICS: HelpTopic[] = [
                 id: 'stocks',
                 q: 'How are shares and funds counted?',
                 a: [
-                    'Shares you plan to sell within the year are counted in full, like cash. For long-term holdings, Zakat is due on the company’s zakatable assets, so the app looks up each holding’s figure from its published filings. If a figure can’t be found, the holding is listed so you can enter it.',
+                    'Shares you plan to sell within the year are counted in full, like cash. For long-term holdings, Zakat is due on the company’s zakatable assets, so each holding needs its Zakatable figure. Look-ups from company filings are being added; until a figure is available, the holding is listed so you can enter it.',
                 ],
             },
             {

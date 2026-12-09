@@ -36,6 +36,7 @@ import {
     type WeightUnit,
     CURRENCIES,
     type InterestEntry,
+    metalPricesKnown,
 } from '@/lib/types';
 import { estimateRetirementNets } from '@/lib/retirement-tax';
 import { v4 as uuid } from 'uuid';
@@ -722,10 +723,14 @@ export default function AssetsPage() {
                                                         <span className="text-xs text-warning font-medium">Live Value</span>
                                                     </div>
                                                     <p className="text-2xl font-bold text-foreground">
-                                                        ${computedValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                                                        {metalPricesKnown(prices)
+                                                            ? `$${computedValue.toLocaleString(undefined, { maximumFractionDigits: 2 })}`
+                                                            : '—'}
                                                     </p>
                                                     <p className="field-help">
-                                                        {newType === 'Gold' ? `Gold $${prices.goldPerGram.toFixed(2)}/g` : `Silver $${prices.silverPerGram.toFixed(2)}/g`}
+                                                        {!metalPricesKnown(prices)
+                                                            ? 'Today’s price hasn’t loaded. The weight is saved and valued once it does.'
+                                                            : newType === 'Gold' ? `Gold $${prices.goldPerGram.toFixed(2)}/g` : `Silver $${prices.silverPerGram.toFixed(2)}/g`}
                                                         {newType === 'Gold' && goldPurity < 24 && ` · ${goldPurity}K (${((goldPurity / 24) * 100).toFixed(0)}% pure)`}
                                                     </p>
                                                 </div>
