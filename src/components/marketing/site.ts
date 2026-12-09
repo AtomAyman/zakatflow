@@ -6,7 +6,17 @@
  * governing law must be filled in (pages show "to be confirmed" until then).
  */
 export const SITE = {
-    url: (process.env.NEXTAUTH_URL || 'https://zakatfolio.com').replace(/\/$/, ''),
+    /**
+     * The public address. Canonical links, the sitemap and structured data
+     * always point here, even on preview deployments (which are not indexed).
+     */
+    url: (process.env.NEXT_PUBLIC_SITE_URL || 'https://zakatfolio.com').replace(/\/$/, ''),
+    /**
+     * Official profiles elsewhere (LinkedIn, X, GitHub, Product Hunt, Wikidata...).
+     * Add each one as it is created: search engines and AI assistants use these
+     * links to tell that they all belong to the same Zakatfolio.
+     */
+    sameAs: [] as string[],
     /** One inbox for support, privacy, press and security; the subject line routes it. */
     email: 'hello@zakatfolio.com',
     /** Date shown on the privacy policy, terms and cookie policy. */

@@ -6,6 +6,7 @@ import { Eyebrow } from '@/components/marketing/base';
 import { HelpCenter } from '@/components/marketing/HelpCenter';
 import { HELP_TOPICS } from '@/components/marketing/help-articles';
 import { SITE, mailto } from '@/components/marketing/site';
+import { abs, breadcrumbLd, graph, ldJson } from '@/lib/seo';
 
 export const metadata: Metadata = {
     title: 'Help',
@@ -13,15 +14,18 @@ export const metadata: Metadata = {
     alternates: { canonical: '/help' },
 };
 
-const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: HELP_TOPICS.flatMap((t) => t.articles).map((a) => ({
-        '@type': 'Question',
-        name: a.q,
-        acceptedAnswer: { '@type': 'Answer', text: a.a.join(' ') },
-    })),
-};
+const jsonLd = ldJson(
+    graph(breadcrumbLd([{ name: 'Help', path: '/help' }]), {
+        '@type': 'FAQPage',
+        url: abs('/help'),
+        mainEntity: HELP_TOPICS.flatMap((t) => t.articles).map((a) => ({
+            '@type': 'Question',
+            name: a.q,
+            url: abs(`/help/${a.id}`),
+            acceptedAnswer: { '@type': 'Answer', text: a.a.join(' ') },
+        })),
+    }),
+);
 
 export default function HelpPage() {
     return (
@@ -57,7 +61,7 @@ export default function HelpPage() {
                     </Link>
                 </div>
             </div>
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
         </div>
     );
 }
