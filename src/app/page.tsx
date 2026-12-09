@@ -6,6 +6,7 @@ import { CookieNotice } from '@/components/marketing/CookieNotice';
 import { SignedInRedirect } from '@/components/marketing/SignInButton';
 import { Landing } from '@/components/marketing/Landing';
 import { FAQ_ITEMS } from '@/components/marketing/faq';
+import { graph, ldJson, softwareAppLd } from '@/lib/seo';
 
 export const metadata: Metadata = {
     title: { absolute: `${BRAND.name}: ${BRAND.descriptor}` },
@@ -16,26 +17,16 @@ export const metadata: Metadata = {
         description: BRAND.positioning,
         type: 'website',
         siteName: BRAND.name,
+        url: '/',
     },
 };
 
-const jsonLd = {
-    '@context': 'https://schema.org',
-    '@graph': [
-        {
-            '@type': 'SoftwareApplication',
-            name: BRAND.name,
-            applicationCategory: 'FinanceApplication',
-            operatingSystem: 'Web',
-            description: BRAND.positioning,
-            offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
-        },
-        {
-            '@type': 'FAQPage',
-            mainEntity: FAQ_ITEMS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
-        },
-    ],
-};
+const jsonLd = ldJson(
+    graph(softwareAppLd(), {
+        '@type': 'FAQPage',
+        mainEntity: FAQ_ITEMS.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    }),
+);
 
 /** The public landing page. Signed-in visitors are sent to their dashboard. */
 export default function LandingPage() {
@@ -48,7 +39,7 @@ export default function LandingPage() {
             </main>
             <SiteFooter />
             <CookieNotice />
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
         </>
     );
 }

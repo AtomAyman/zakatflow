@@ -95,6 +95,9 @@ export function HelpCenter({ topics }: { topics: HelpTopic[] }) {
                                         {a.a.map((p) => (
                                             <p key={p}>{p}</p>
                                         ))}
+                                        <Link href={`/help/${a.id}`} className="w-fit text-[14px] text-muted-foreground underline underline-offset-4 hover:text-primary">
+                                            Open this answer on its own page
+                                        </Link>
                                         {a.links?.map((l) => (
                                             <Link key={l.href} href={l.href} className="inline-flex w-fit items-center gap-1.5 font-semibold text-primary hover:underline underline-offset-4">
                                                 {l.label} <ArrowRight className="size-4" strokeWidth={1.75} aria-hidden />

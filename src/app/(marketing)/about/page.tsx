@@ -4,6 +4,10 @@ import { BookOpen, CalendarDays, FolderLock } from 'lucide-react';
 import { BRAND } from '@/lib/brand';
 import { Eyebrow, btn } from '@/components/marketing/base';
 import { SignInButton } from '@/components/marketing/SignInButton';
+import { AskAI } from '@/components/marketing/AskAI';
+import { breadcrumbLd, graph, ldJson } from '@/lib/seo';
+
+const jsonLd = ldJson(graph(breadcrumbLd([{ name: 'About', path: '/about' }]), { '@type': 'AboutPage', name: 'About Zakatfolio' }));
 
 export const metadata: Metadata = {
     title: 'About',
@@ -106,6 +110,9 @@ export default function AboutPage() {
                     Get in touch
                 </Link>
             </div>
+
+            <AskAI className="mt-14 max-w-[65ch]" />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
         </div>
     );
 }
