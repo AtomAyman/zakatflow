@@ -399,7 +399,9 @@ function ReviewStep({
     // Without the backend engine: currencies with no rate count as 0 until the user adds one.
     const missingRates = engine ? [] : (d.missingRates ?? []);
     const baseMissing = missingRates.includes(currency.toUpperCase());
-    const blocked = engine ? engine.outcome.status === 'incomplete' : pending.length > 0 || missingRates.length > 0;
+    const pricesMissing = !!d.pricesMissing;
+    const blocked =
+        pricesMissing || (engine ? engine.outcome.status === 'incomplete' : pending.length > 0 || missingRates.length > 0);
     const estimated = useMemo(
         () => assets.filter((a) => a.type === 'Stock' && a.stockHoldingType === 'Long_Term' && a.zakatMethod === 'Passive_Proxy'),
         [assets]
@@ -415,12 +417,24 @@ function ReviewStep({
         { label: 'Not Zakatable (e.g. the part of shares that isn’t, tax on retirement)', value: d.totalDeductions, minus: true },
         { label: 'Debts deducted', value: d.liabilityDeduction, minus: true },
         { label: 'Zakatable wealth', value: d.netZakatableWealth, strong: true },
-        { label: `Nisab (${d.isAboveNisab ? 'you’re above it' : 'you’re below it'})`, value: d.nisabThreshold },
+        ...(pricesMissing
+            ? []
+            : [{ label: `Nisab (${d.isAboveNisab ? 'you’re above it' : 'you’re below it'})`, value: d.nisabThreshold }]),
     ];
 
     return (
         <div className="space-y-5">
             <StepHead title="Review" sub="Check the figures before you pay." />
+
+            {pricesMissing && (
+                <div className="rounded-xl border border-warning/40 bg-warning/5 p-4">
+                    <p className="flex items-start gap-2 text-sm font-medium text-foreground">
+                        <AlertTriangle size={16} className="text-warning mt-0.5 shrink-0" />
+                        Today’s gold and silver prices couldn’t be loaded, so Nisab and your Zakat can’t be worked out yet. We
+                        don’t use an old price instead. Reload the page in a few minutes to try again.
+                    </p>
+                </div>
+            )}
 
             {pending.length > 0 && (
                 <div className="space-y-3 rounded-xl border border-warning/40 bg-warning/5 p-4">
@@ -464,7 +478,7 @@ function ReviewStep({
                 </div>
             )}
 
-            {engine ? (
+            {pricesMissing ? null : engine ? (
                 <WholeWealthReview result={engine} assets={assets} onSaveRate={onSaveRate} />
             ) : (
             <dl className="divide-y divide-border rounded-lg border border-border text-sm">

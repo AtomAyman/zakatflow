@@ -311,6 +311,8 @@ export interface DashboardSummary {
   pendingHoldings: { id: string; name: string; ticker?: string; value: number }[];
   /** Currencies in this year's data with no exchange rate (counted as 0 until one is added). */
   missingRates?: string[];
+  /** Gold or silver price couldn't be loaded: Nisab and Zakat due aren't worked out. */
+  pricesMissing?: boolean;
 }
 
 // ─── Price Data ──────────────────────────────────────────
@@ -322,9 +324,15 @@ export interface PriceData {
   lastUpdated: string;
 }
 
+/** Whether today's gold and silver prices are known. Without them Nisab can't be worked out. */
+export function metalPricesKnown(p: Pick<PriceData, 'goldPerGram' | 'silverPerGram'> | null | undefined): boolean {
+  return !!p && p.goldPerGram > 0 && p.silverPerGram > 0;
+}
+
+/** Used until live prices load. Metal prices of 0 mean "not known": Nisab isn't worked out. */
 export const DEFAULT_PRICES: PriceData = {
-  goldPerGram: 88,
-  silverPerGram: 1.05,
+  goldPerGram: 0,
+  silverPerGram: 0,
   exchangeRates: { USD: 1 },
   lastUpdated: '',
 };

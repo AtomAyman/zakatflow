@@ -19,7 +19,7 @@ import type {
 } from './types';
 import type { FxHistory, ZakatInput, ZakatResult } from './whole-wealth-types';
 
-export const DEFAULT_DATASET_URL = 'https://atomayman.github.io/zakatflow-data/dataset/';
+export const DEFAULT_DATASET_URL = 'https://atomayman.github.io/zakatfolio-data/dataset/';
 
 /** Where the dataset lives. Override with NEXT_PUBLIC_ZAKAT_DATASET_URL (e.g. a local build). */
 export function datasetBaseUrl(): string {

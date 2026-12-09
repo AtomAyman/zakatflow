@@ -3,7 +3,7 @@
 // user's own choice. Never add a value here without a source. Unconfirmed
 // rulings go in `toConfirm`, not in `rules`, until checked.
 //
-// Sources and open items: zakatflow-backend docs/methodology/presets.md.
+// Sources and open items: zakatfolio-backend docs/methodology/presets.md.
 
 import type { PresetId, Settings } from './types';
 

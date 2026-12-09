@@ -16,6 +16,7 @@ import {
     type OnBehalfLine,
     type CoOwnerZakatStatus,
     DEFAULT_JOINT_SHARE,
+    metalPricesKnown,
 } from './types';
 import { estimateRetirementNets, isTaxedOnWithdrawal, type RetirementNet } from './retirement-tax';
 import { checkRates, effectiveRates, itemToBase, lockedRateInto } from './zakat-data/currency';
@@ -411,7 +412,9 @@ export function calculateDashboard(
     // Net zakatable wealth
     const interestDeduction = Math.max(0, interestToGiveAway);
     const netZakatableWealth = Math.max(0, totalNetZakatableAssets - liabilityDeduction - interestDeduction);
-    const isAboveNisab = netZakatableWealth >= nisabThreshold;
+    // Without live metal prices Nisab is unknown: don't say Zakat is or isn't due.
+    const pricesMissing = !metalPricesKnown(prices);
+    const isAboveNisab = !pricesMissing && netZakatableWealth >= nisabThreshold;
     const zakatDue = isAboveNisab ? netZakatableWealth * zakatRate : 0;
 
     // Asset breakdown for charts
@@ -443,6 +446,7 @@ export function calculateDashboard(
         assetBreakdown,
         pendingHoldings,
         missingRates,
+        pricesMissing,
     };
 }
 

@@ -4,6 +4,10 @@ import { BookOpen, CalendarDays, FolderLock } from 'lucide-react';
 import { BRAND } from '@/lib/brand';
 import { Eyebrow, btn } from '@/components/marketing/base';
 import { SignInButton } from '@/components/marketing/SignInButton';
+import { AskAI } from '@/components/marketing/AskAI';
+import { breadcrumbLd, graph, ldJson } from '@/lib/seo';
+
+const jsonLd = ldJson(graph(breadcrumbLd([{ name: 'About', path: '/about' }]), { '@type': 'AboutPage', name: 'About Zakatfolio' }));
 
 export const metadata: Metadata = {
     title: 'About',
@@ -33,7 +37,7 @@ const PRINCIPLES = [
     { h: 'Show the working', p: 'Every figure can be traced back to what you entered and the rule that was applied. Nothing is a black box.' },
     { h: 'Name differences of opinion', p: 'Where scholars differ, we say so, follow the choice you make, and cite our sources. We never overclaim.' },
     { h: 'Be literally true about privacy', p: 'Each privacy claim on this site describes what the code does today. If that changes, the words change first.' },
-    { h: 'Remind, don’t nag', p: 'Calm reminders before your Zakat date. No streaks, no pressure, and never your figures in an email.' },
+    { h: 'Remind, don’t nag', p: 'Opt-in emails 30 days before, 7 days before and on your Zakat date: calm, with no streaks, no pressure, and never your figures in an email.' },
     { h: 'Free where it counts', p: 'Everything needed to work out your Zakat correctly is free, and always will be.' },
 ];
 
@@ -106,6 +110,9 @@ export default function AboutPage() {
                     Get in touch
                 </Link>
             </div>
+
+            <AskAI className="mt-14 max-w-[65ch]" />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
         </div>
     );
 }

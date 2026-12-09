@@ -258,12 +258,12 @@ export function MadhabSection() {
                         {
                             icon: ScrollText,
                             title: 'Rules with sources',
-                            body: 'The rules follow a published guide to Zakat. If you follow AMJA or Sheikh Joe Bradford, we apply their published rulings and link to each one.',
+                            body: 'The rules follow a published guide to Zakat. If you follow AMJA or Sheikh Joe Bradford, we can apply their published position on retirement accounts and show where it comes from.',
                         },
                         {
                             icon: BookOpen,
                             title: 'Investments, properly',
-                            body: 'For long-term shares and funds, Zakat depends on what the company holds. Signed in, we look up each holding’s figure from its own filings.',
+                            body: 'For long-term shares and funds, Zakat depends on what the company holds. We ask for each holding’s Zakatable figure and show where it comes from; figures read from company filings are being added.',
                         },
                         {
                             icon: ShieldCheck,
@@ -349,7 +349,7 @@ export function BackupSection() {
                             <FolderLock className="size-5 text-primary" strokeWidth={1.75} aria-hidden />
                             <h3 className="mt-3 text-[17px] font-semibold text-foreground">An automatic backup copy</h3>
                             <p className="mt-1.5 text-[14.5px] leading-relaxed text-muted-foreground">
-                                Once a week the app saves a copy of your sheet in your Drive, replacing the previous copy, so a mistake is never final.
+                                In any week you use the app, it saves a copy of your sheet in your Drive, replacing the previous copy, so a mistake is never final.
                             </p>
                         </li>
                     </ul>

@@ -66,11 +66,13 @@ export function zakatYearStatus(i: ZakatYearInput): ZakatYearStatus {
     // Items the user still has to supply something for (a figure, a rate, a price).
     const pending = e ? e.needsInput.length : (i.dashboard.pendingHoldings?.length ?? 0);
     const ratesMissing = !e && (i.dashboard.missingRates?.length ?? 0) > 0;
+    // No live gold/silver price: Nisab and Zakat can't be worked out, whatever was reviewed before.
+    const pricesMissing = !finalized && !!i.dashboard.pricesMissing;
 
     const own: StepState = i.assets.length > 0 ? 'done' : 'todo';
     const owe: StepState = i.liabilities.length > 0 || i.noDebtsConfirmed ? 'done' : own === 'done' ? 'in_progress' : 'todo';
     const review: StepState =
-        own !== 'done' ? 'todo' : pending > 0 || ratesMissing ? 'blocked' : i.reviewed ? 'done' : 'in_progress';
+        own !== 'done' ? 'todo' : pending > 0 || ratesMissing || pricesMissing ? 'blocked' : i.reviewed ? 'done' : 'in_progress';
     const pay: StepState =
         review !== 'done' && !finalized
             ? 'todo'
@@ -84,7 +86,9 @@ export function zakatYearStatus(i: ZakatYearInput): ZakatYearStatus {
 
     const finalizeBlockers: string[] = [];
     if (own !== 'done') finalizeBlockers.push('Add what you own first.');
-    if (pending > 0) {
+    if (pricesMissing) {
+        finalizeBlockers.push('Today’s gold and silver prices haven’t loaded, so Nisab can’t be worked out yet. Try again in a few minutes.');
+    } else if (pending > 0) {
         finalizeBlockers.push(
             e
                 ? pending === 1
