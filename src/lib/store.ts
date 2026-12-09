@@ -13,6 +13,7 @@ import {
     type DashboardSummary,
     DEFAULT_SETTINGS,
     DEFAULT_PRICES,
+    metalPricesKnown,
 } from './types';
 import { calculateDashboard, calculateAssetNetValue, ownershipFraction } from './zakat-engine';
 import { interestBalance, type Allocation } from './donations';
@@ -598,13 +599,15 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
             // One save at a time; anything queued meanwhile goes in the next batch.
             while (inflight) await inflight.catch(() => {});
 
-            const { file } = get();
-            if (!file || (queue.size === 0 && !summaryDirty)) return;
+            const { file, prices } = get();
+            // Nisab needs today's metal prices; keep the Summary pending until they load.
+            const canSummarize = metalPricesKnown(prices);
+            if (!file || (queue.size === 0 && !(summaryDirty && canSummarize))) return;
 
             const batch = [...queue.entries()];
             queue.clear();
-            const sendSummary = summaryDirty;
-            summaryDirty = false;
+            const sendSummary = summaryDirty && canSummarize;
+            if (sendSummary) summaryDirty = false;
             set({ syncStatus: 'saving', pendingChanges: batch.length });
 
             const run = (async () => {
