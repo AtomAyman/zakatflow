@@ -478,7 +478,7 @@ function ReviewStep({
                 </div>
             )}
 
-            {engine ? (
+            {pricesMissing ? null : engine ? (
                 <WholeWealthReview result={engine} assets={assets} onSaveRate={onSaveRate} />
             ) : (
             <dl className="divide-y divide-border rounded-lg border border-border text-sm">
