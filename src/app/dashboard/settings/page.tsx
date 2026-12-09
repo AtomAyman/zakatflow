@@ -12,6 +12,7 @@ import { ALL_STATES_PROVINCES } from '@/lib/tax-data';
 import { Save, Check, ExternalLink, Calendar, Wallet, MapPin, Wrench, ShieldCheck } from 'lucide-react';
 import { useState, useMemo } from 'react';
 import CalculationRules from '@/components/CalculationRules';
+import ReminderSetting from '@/components/ReminderSetting';
 
 export default function SettingsPage() {
     const { settings, setSettings, saveCurrentSettings, file, repairFile } = useZakatStore();
@@ -295,6 +296,8 @@ export default function SettingsPage() {
                         Anniversary: {annivDay} {HIJRI_MONTHS[annivMonth - 1]} each year
                     </p>
                 )}
+
+                <ReminderSetting />
             </section>
 
             {/* Tax & Retirement Settings */}

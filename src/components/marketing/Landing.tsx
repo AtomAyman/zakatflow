@@ -305,7 +305,7 @@ export function HawlSection() {
                                 { icon: CalendarClock, t: 'A countdown on your dashboard, so the date never sneaks up on you.' },
                                 {
                                     icon: Plus,
-                                    t: 'Email reminders are on the way. Opt in during setup and you’ll get them once they start. They never contain your figures.',
+                                    t: 'Opt in and we email you 30 days before, 7 days before and on your Zakat date. They never contain your figures.',
                                 },
                             ].map(({ icon: Icon, t }) => (
                                 <li key={t} className="flex gap-3">

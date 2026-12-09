@@ -504,7 +504,7 @@ function Finish({ answers }: { answers: SetupAnswers }) {
     const toggleReminders = (on: boolean) => {
         setReminders(on);
         setSettings({ ...useZakatStore.getState().settings, remindersOptIn: on });
-        void saveCurrentSettings().catch(() => {});
+        void saveCurrentSettings({ confirmReminders: true }).catch(() => {});
     };
     const addToCalendar = () => {
         if (!next) return;
@@ -546,11 +546,11 @@ function Finish({ answers }: { answers: SetupAnswers }) {
                     <span className="flex gap-3">
                         <BellRing size={20} strokeWidth={1.75} className="mt-0.5 text-muted-foreground shrink-0" />
                         <span>
-                            <span className="block font-semibold text-foreground">Email me 14 days before my Zakat date</span>
+                            <span className="block font-semibold text-foreground">Email me 30 days before, 7 days before and on my Zakat date</span>
                             <span className="block text-sm text-muted-foreground">{EXPLAIN.reminders}</span>
                         </span>
                     </span>
-                    <Switch checked={reminders} onChange={toggleReminders} label="Email me 14 days before my Zakat date" />
+                    <Switch checked={reminders} onChange={toggleReminders} label="Email me 30 days before, 7 days before and on my Zakat date" />
                 </div>
                 <div className="flex gap-3 border-t border-border pt-4">
                     <CalendarPlus size={20} strokeWidth={1.75} className="mt-0.5 text-muted-foreground shrink-0" />

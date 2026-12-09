@@ -191,7 +191,7 @@ export const HELP_TOPICS: HelpTopic[] = [
                 id: 'reminders',
                 q: 'Will you remind me before my Zakat date?',
                 a: [
-                    'Email reminders are on the way. Opt in during setup and you’ll get them once they start. They never contain your financial figures.',
+                    'Yes, if you opt in, during setup or in Settings. We email you 30 days before, 7 days before and on your Zakat date. To do that we keep only your email address and your Hijri Zakat date, never your figures, and every email has a link to turn reminders off.',
                 ],
             },
         ],

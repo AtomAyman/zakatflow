@@ -47,7 +47,7 @@ export function HawlPanel() {
                 </div>
             </div>
             <p className="mt-6 border-t border-border pt-4 text-[13px] text-muted-foreground">
-                &ldquo;Your Zakat date is in 14 days. Your numbers are ready to review.&rdquo; That is the kind of reminder we send: calm, and never with
+                &ldquo;Your Zakat date is in 7 days. Your numbers are ready to review.&rdquo; That is the kind of reminder we send: calm, and never with
                 figures in it.
             </p>
         </div>

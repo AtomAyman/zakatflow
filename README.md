@@ -26,9 +26,14 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 |---|---|
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google sign-in (scope: `drive.file`) |
 | `NEXTAUTH_SECRET`, `NEXTAUTH_URL` | Session encryption and callback URL |
-| `RESEND_API_KEY` | Email reminders and receipts |
+| `RESEND_API_KEY`, `FROM_EMAIL` | Email reminders and receipts (Resend; the sending domain must be verified there) |
+| `KV_REST_API_URL`, `KV_REST_API_TOKEN` | Reminder opt-ins: email + Hijri Zakat date only. Set automatically by Vercel's Upstash Redis integration (`UPSTASH_REDIS_REST_URL` / `_TOKEN` also work). In development without them, an in-memory store is used. |
+| `CRON_SECRET` | Lets Vercel Cron call `/api/cron/reminders` (daily, 06:00 UTC, see `vercel.json`). Any long random string. |
+| `REMINDERS_SECRET` | Optional. Signs unsubscribe links; falls back to `NEXTAUTH_SECRET`. Set it so rotating the session secret doesn't break old links. |
 | `NEXT_PUBLIC_GOOGLE_PICKER_API_KEY` | "Open a sheet shared with me". An API key from the same Google Cloud project, restricted to the **Google Picker API** and to this site's domains. |
 | `NEXT_PUBLIC_GOOGLE_APP_ID` | Same feature: the Google Cloud **project number** (not the project ID). |
+
+Reminders: the daily job emails opted-in users 30 days before, 7 days before and on their Zakat date, and records each send so it never repeats. Every email has a one-click unsubscribe link.
 
 Without the two picker settings, the "Open a sheet shared with me" option is hidden; everything else works. Enable the Google Picker API in the project before adding the key.
 
