@@ -8,7 +8,7 @@ import Logo from '@/components/Logo';
 import Explain from '@/components/flow/Explain';
 import ChoiceCard from '@/components/flow/ChoiceCard';
 import { BRAND } from '@/lib/brand';
-import { CURRENCIES, DEFAULT_PRICES, type CalcBasis, type NisabStandard, type PriceData } from '@/lib/types';
+import { CURRENCIES, DEFAULT_PRICES, metalPricesKnown, type CalcBasis, type NisabStandard, type PriceData } from '@/lib/types';
 import { EXPLAIN } from '@/lib/onboarding';
 import { money } from '@/lib/format';
 import { tryCalculate, type TryInput } from '@/lib/try-calculator';
@@ -26,6 +26,7 @@ const FIELDS: { key: keyof TryInput; label: string; hint: string }[] = [
 /** Public, no sign-in, nothing stored or sent: the figures stay in this page. */
 export default function TryPage() {
     const [prices, setPrices] = useState<PriceData | null>(null);
+    const [pricesFailed, setPricesFailed] = useState(false);
     const [currency, setCurrency] = useState('USD');
     const [nisabStandard, setNisab] = useState<NisabStandard>('Silver');
     const [calculationBasis, setBasis] = useState<CalcBasis>('Hijri');
@@ -34,8 +35,13 @@ export default function TryPage() {
     useEffect(() => {
         fetch('/api/prices')
             .then((r) => r.json())
-            .then((j) => setPrices({ ...DEFAULT_PRICES, ...(j?.data ?? {}) }))
-            .catch(() => setPrices(null));
+            .then((j) => {
+                const p = j?.data ? { ...DEFAULT_PRICES, ...j.data } : null;
+                // No live gold or silver price: say so, never work out Nisab from a guess.
+                if (metalPricesKnown(p)) setPrices(p);
+                else setPricesFailed(true);
+            })
+            .catch(() => setPricesFailed(true));
     }, []);
 
     const missingRate = currency !== 'USD' && !(prices?.exchangeRates?.[currency] && prices.exchangeRates[currency] > 0);
@@ -144,7 +150,12 @@ export default function TryPage() {
                     {/* Result: a sticky card on desktop, a bottom sheet on phones */}
                     <aside className="fixed inset-x-0 bottom-0 z-30 lg:static lg:z-auto">
                         <div className="lg:sticky lg:top-6 border-t lg:border border-border bg-card lg:rounded-xl p-4 sm:p-5 space-y-3 shadow-overlay lg:shadow-none">
-                            {!prices ? (
+                            {pricesFailed ? (
+                                <p className="text-sm text-muted-foreground">
+                                    Today’s gold and silver prices couldn’t be loaded, so Nisab can’t be worked out right now. Reload the
+                                    page in a few minutes to try again.
+                                </p>
+                            ) : !prices ? (
                                 <p className="text-sm text-muted-foreground">Loading today’s gold and silver prices…</p>
                             ) : missingRate ? (
                                 <p className="text-sm text-foreground">

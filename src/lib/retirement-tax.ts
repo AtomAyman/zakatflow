@@ -1,7 +1,7 @@
 // Tax and penalty if a retirement account were cashed out on the Zakat date.
 //
 // The real estimate comes from the backend engine published with the dataset
-// (zakatflow-backend src/accounts: 2026 IRS Rev. Proc. 2025-32 brackets, the
+// (zakatfolio-backend src/accounts: 2026 IRS Rev. Proc. 2025-32 brackets, the
 // Tax Foundation 2026 state table, CRA 2026, withdrawals stacked across
 // accounts). The store registers it once the engine has loaded. Until then, or
 // if it can't load, a rough fallback is used and every figure is marked

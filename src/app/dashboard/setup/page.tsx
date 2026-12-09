@@ -11,7 +11,7 @@ import Explain from '@/components/flow/Explain';
 import Segmented from '@/components/ui/segmented';
 import Switch from '@/components/ui/switch';
 import { useZakatStore } from '@/lib/store';
-import { CURRENCIES, DEFAULT_SETTINGS, type Madhab, type NisabStandard } from '@/lib/types';
+import { CURRENCIES, DEFAULT_SETTINGS, metalPricesKnown, type Madhab, type NisabStandard } from '@/lib/types';
 import CalculationRules from '@/components/CalculationRules';
 import { HIJRI_MONTHS, getNextHijriAnniversary } from '@/lib/hijri-calendar';
 import { ALL_STATES_PROVINCES } from '@/lib/tax-data';
@@ -251,8 +251,8 @@ export default function SetupPage() {
                             madhab={answers.madhab}
                             value={answers.nisabStandard}
                             onChange={(v) => set({ nisabStandard: v })}
-                            gold={calculateNisab('Gold', prices, answers.baseCurrency)}
-                            silver={calculateNisab('Silver', prices, answers.baseCurrency)}
+                            gold={metalPricesKnown(prices) ? calculateNisab('Gold', prices, answers.baseCurrency) : null}
+                            silver={metalPricesKnown(prices) ? calculateNisab('Silver', prices, answers.baseCurrency) : null}
                             currency={answers.baseCurrency}
                         />
                     )}
@@ -457,15 +457,16 @@ function NisabStep({
     madhab: Madhab;
     value: NisabStandard;
     onChange: (v: NisabStandard) => void;
-    gold: number;
-    silver: number;
+    gold: number | null;
+    silver: number | null;
     currency: string;
 }) {
-    const fmt = (n: number) => new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n);
+    const fmt = (n: number | null) =>
+        n === null ? '' : new Intl.NumberFormat('en-US', { style: 'currency', currency, maximumFractionDigits: 0 }).format(n);
     const usual = usualNisab(madhab);
     const options: { v: NisabStandard; hint: string }[] = [
-        { v: 'Silver', hint: `612.36 g of silver, about ${fmt(silver)} today. Lower, so Zakat is due on smaller savings and more reaches the poor.` },
-        { v: 'Gold', hint: `87.48 g of gold, about ${fmt(gold)} today. Higher, so Zakat starts at larger savings.` },
+        { v: 'Silver', hint: `612.36 g of silver${silver === null ? '' : `, about ${fmt(silver)} today`}. Lower, so Zakat is due on smaller savings and more reaches the poor.` },
+        { v: 'Gold', hint: `87.48 g of gold${gold === null ? '' : `, about ${fmt(gold)} today`}. Higher, so Zakat starts at larger savings.` },
     ];
     options.sort((a, b) => (a.v === usual ? -1 : b.v === usual ? 1 : 0));
     return (

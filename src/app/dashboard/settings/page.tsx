@@ -431,7 +431,7 @@ export default function SettingsPage() {
                         <div>
                             <p className="text-sm font-semibold text-foreground mb-0.5">Automatic weekly backup</p>
                             <p className="field-help">
-                                Once a week we save a full copy of your spreadsheet to your Drive, named
+                                In any week you use the app, we save a full copy of your spreadsheet to your Drive, named
                                 &quot;(automatic backup)&quot;. The previous backup goes to your Drive trash, where it stays
                                 recoverable for 30 days.
                             </p>

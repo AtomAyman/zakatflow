@@ -68,7 +68,8 @@ export default function HistoryPage() {
     const openFinalizeModal = () => {
         // Holdings without a Zakatable figure count as zero, so the total would be too low.
         // Send the user to the review step, where each one can be looked up or entered.
-        if ((dashboard.pendingHoldings?.length ?? 0) > 0) {
+        // Without today's metal prices Nisab and Zakat are unknown; the Zakat page explains why.
+        if ((dashboard.pendingHoldings?.length ?? 0) > 0 || dashboard.pricesMissing) {
             window.location.assign('/dashboard/zakat');
             return;
         }
@@ -107,6 +108,7 @@ export default function HistoryPage() {
 
     // ─── Finalize with editable values ────────────────────
     const handleFinalize = async () => {
+        if (dashboard.pricesMissing) return;
         const nisab = Number(fNisab) || dashboard.nisabThreshold;
         const zakatPaid = Number(fZakatPaid) || dashboard.zakatDue + dashboard.onBehalfZakatDue;
         const netZakatable = dashboard.netZakatableWealth;

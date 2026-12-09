@@ -66,8 +66,8 @@ const SECTIONS: DocSection[] = [
                     page&rsquo;s memory; they are not saved in your browser, so closing the tab leaves no copy behind.
                 </p>
                 <p>
-                    Your spreadsheet belongs to you. You can open it in Google Sheets, download it, share it, or delete it at any time. Once a week the
-                    app saves one backup copy of it in your Drive, replacing the previous copy.
+                    Your spreadsheet belongs to you. You can open it in Google Sheets, download it, share it, or delete it at any time. In any week you use
+                    the app, it saves one backup copy of it in your Drive, replacing the previous copy.
                 </p>
             </>
         ),
