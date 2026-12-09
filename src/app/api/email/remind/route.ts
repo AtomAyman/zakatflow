@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { isEmailType, sendEmail } from '@/lib/reminders/email';
+import { RATE_LIMITS, checkRateLimit, tooManyRequests } from '@/lib/infra/rate-limit';
 
 /**
  * POST /api/email/remind
@@ -10,7 +11,7 @@ import { isEmailType, sendEmail } from '@/lib/reminders/email';
  *
  * Requires a signed-in session. The email is always sent to the signed-in
  * user's own address — callers cannot choose the recipient. At most
- * RATE_LIMIT emails per user per hour (see note on rateLimited).
+ * RATE_LIMITS.emailSend emails per user per hour, counted across instances.
  *
  * Body: {
  *   type: '30day' | '7day' | 'dayof' | 'receipt'
@@ -21,27 +22,6 @@ import { isEmailType, sendEmail } from '@/lib/reminders/email';
  * coming up and link to the app, where the numbers are.
  */
 
-const RATE_LIMIT = 5;
-const RATE_WINDOW_MS = 60 * 60 * 1000;
-const recentSends = new Map<string, number[]>();
-
-/**
- * Per-user limit, kept in memory. On serverless hosting each instance keeps
- * its own count, so this is a brake on accidental loops, not a hard cap; the
- * real protection is that mail only ever goes to the signed-in user.
- */
-function rateLimited(user: string): boolean {
-    const now = Date.now();
-    const sends = (recentSends.get(user) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
-    if (sends.length >= RATE_LIMIT) {
-        recentSends.set(user, sends);
-        return true;
-    }
-    sends.push(now);
-    recentSends.set(user, sends);
-    return false;
-}
-
 export async function POST(request: Request) {
     const session = await getServerSession(authOptions);
     const to = session?.user?.email;
@@ -49,9 +29,8 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    if (rateLimited(to.toLowerCase())) {
-        return NextResponse.json({ error: 'Too many emails. Try again later.' }, { status: 429 });
-    }
+    const limit = await checkRateLimit(RATE_LIMITS.emailSend, to);
+    if (!limit.ok) return tooManyRequests(limit, 'Too many emails. Try again later.');
 
     if (!process.env.RESEND_API_KEY) {
         return NextResponse.json(
