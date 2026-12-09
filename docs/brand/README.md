@@ -114,6 +114,10 @@ Ready-made PNGs are in `png/`:
 | `apple-touch-icon-180.png` | `src/app/apple-icon.png` |
 | `favicon.ico` (16/32/48), `favicon-16…256.png` | `src/app/favicon.ico`; `favicon.svg` goes to `src/app/icon.svg` |
 | `zakatfolio-og-1200x630.png` | Social/link preview: `src/app/opengraph-image.png` and `twitter-image.png` |
+| `zakatfolio-lockup.png`, `-reverse`, `-white`, `-mono` | Logo PNGs, 2400 px wide, transparent background (press kit, documents) |
+| `zakatfolio-mark.png`, `-white` | The Z tile as PNG, 1024 px, transparent background |
+
+The newsroom page (`/newsroom`) offers every logo as both SVG and PNG; the files it links to live in `public/brand/`.
 
 Replace the old `public/ZakatFlow_*` logos and `src/app/icon.png` in the redesign.
 
