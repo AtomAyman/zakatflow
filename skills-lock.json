@@ -1,0 +1,220 @@
+{
+  "skills": {
+    "animate": {
+      "commit": "1251a9da920a3bb161f5210fa812c0d5e3405712",
+      "computedHash": "c622e29fa956aea703dc4e2b8726d9a017d438beb284a60bc3fdb2540c602102",
+      "installMode": "copy",
+      "skillPath": "skills/animate/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "animation-performance": {
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "computedHash": "a5ceb2080871f4cb04045a2cef98dc88c5260cb6655f80c9893be5649257e676",
+      "installMode": "copy",
+      "skillPath": "skills/animation-performance/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "break-ui": {
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "computedHash": "d7e20a46c17c41355c8464b7a51bbd0b83c5aa81861a37b4cdcc95b310461622",
+      "installMode": "copy",
+      "skillPath": "skills/break-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "cro-methodology": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "c93e91f9387125fee2ec40fecc3b0a9e9cc28c66254df2b99c8ff8c943780557",
+      "installMode": "copy",
+      "skillPath": "cro-methodology/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "diagnosing-bugs": {
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
+      "installMode": "copy",
+      "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "emil-design-eng": {
+      "commit": "1251a9da920a3bb161f5210fa812c0d5e3405712",
+      "computedHash": "e1b377ccde1d32743d1d3f7d8626629deb8055c9114d180c184697928cc66cc6",
+      "installMode": "copy",
+      "skillPath": "skills/emil-design-eng/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "fix-layout-shift": {
+      "commit": "1251a9da920a3bb161f5210fa812c0d5e3405712",
+      "computedHash": "8abb6d8429783e9a91e36a4597f4bbf395b2898954a059b9cf049260b2db5958",
+      "installMode": "copy",
+      "skillPath": "skills/fix-layout-shift/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "installMode": "copy",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "grill-me": {
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
+      "installMode": "copy",
+      "skillPath": "skills/productivity/grill-me/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grilling": {
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
+      "installMode": "copy",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "hairline-adopt": {
+      "commit": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+      "computedHash": "d4edc63a5894714202043b8b591ad6ef568b1f9ec4f3e8ef003d0765cf55914f",
+      "installMode": "copy",
+      "skillPath": "skills/hairline-adopt/SKILL.md",
+      "source": "lucasmarkes/hairline",
+      "sourceType": "github"
+    },
+    "hairline-create": {
+      "commit": "034f4bf9902c6adcf3cf39d82f85e6010cb4e094",
+      "computedHash": "e594dafa7ac7f2c02939ba7863b46ee4789375931bc53267dec8b2b029cea3a4",
+      "installMode": "copy",
+      "skillPath": "skills/hairline-create/SKILL.md",
+      "source": "lucasmarkes/hairline",
+      "sourceType": "github"
+    },
+    "hallmark": {
+      "commit": "04977e15f3dfd6ee4b74c887dac3eb52665d6c92",
+      "computedHash": "e5d4ee5cf0af2dcc81a23ef49b587fbfd71236ff9f9df9da12d3bf347e26e572",
+      "installMode": "copy",
+      "skillPath": "skills/hallmark/SKILL.md",
+      "source": "nutlope/hallmark",
+      "sourceType": "github"
+    },
+    "impeccable": {
+      "commit": "06588f921cfe1dd0d4744976a8ca71edb2955237",
+      "computedHash": "aa961604eb0ff06cbb77a93957b8cdf3d250a9effcd76ef034f8504ef668a340",
+      "skillPath": ".agents/skills/impeccable/SKILL.md",
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
+    },
+    "improve-retention": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "89c620500f4990eb82b037df65cc6ffaf26c4e76fd8d9530b48cbe867db974b8",
+      "installMode": "copy",
+      "skillPath": "improve-retention/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "influence-psychology": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "7d5b732371be72461f6bfe6194903c96d61bb9117c7bd852c141e00dfeec6a79",
+      "installMode": "copy",
+      "skillPath": "influence-psychology/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "interrupt-ui": {
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "computedHash": "3ac09251046a7ba6496eff93aa2745ac723e522c34646716ce618802fe5a7ee6",
+      "installMode": "copy",
+      "skillPath": "skills/interrupt-ui/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "learn-taste": {
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "computedHash": "6aba2dc980c82d320501fe537a73c2499a633198b1df8c62587dd92a998ca5a3",
+      "installMode": "copy",
+      "skillPath": "skills/learn-taste/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "mobile-native": {
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "computedHash": "844f98aeb3c7a0163673eef0a9287c0493d370f1429a7a21ceb2ab7b5b8c886e",
+      "installMode": "copy",
+      "skillPath": "skills/mobile-native/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "mom-test": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "ab98b37deb30820d9c8486c7f5fc88db64040ccd90e2a567cca29655514a5bb7",
+      "installMode": "copy",
+      "skillPath": "mom-test/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "refactoring-ui": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "d995183dd20c1685f8eda5bc6a9f537846354589026d64bc3aac80c2e7e8ce6b",
+      "installMode": "copy",
+      "skillPath": "refactoring-ui/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "remove-animations": {
+      "commit": "8191efe18fc813cc77854c0b7dc10960d18130fa",
+      "computedHash": "70ed2b51a6adedbeed2c89bbf6c02302b968e07a238369e0baf442eba3282a6e",
+      "installMode": "copy",
+      "skillPath": "skills/remove-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "review-animations": {
+      "commit": "1251a9da920a3bb161f5210fa812c0d5e3405712",
+      "computedHash": "50f1de2394b88bb3433eca1e30da6866a4e310963d872a66af20ca77fd77f07d",
+      "installMode": "copy",
+      "skillPath": "skills/review-animations/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
+    "storybrand-messaging": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "85fbdaa0ca48b4c65f36a789cd4192eb6b447100edb47819a9a9e1803e31bf42",
+      "installMode": "copy",
+      "skillPath": "storybrand-messaging/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    },
+    "tdd": {
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
+      "computedHash": "bffd3030bb0bf970d839dbff3e643492a45932d2a33e61edc8f193f4f69159a1",
+      "installMode": "copy",
+      "skillPath": "skills/engineering/tdd/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "unslop": {
+      "commit": "896748a3220f50b16070b065941d9abba9e9b4f3",
+      "computedHash": "304629915f4c8a94e67a467c3b4d2bfe25d092de900a08441aacf0737b7db604",
+      "installMode": "copy",
+      "skillPath": "skills/unslop/SKILL.md",
+      "source": "heydamir/unslop",
+      "sourceType": "github"
+    },
+    "ux-heuristics": {
+      "commit": "436074a61568d7805e94607bdedec4a73784a6da",
+      "computedHash": "42bf5673212445b63ec0db611cfef58429946b9038b8ba9a6d4397d6161ff93c",
+      "installMode": "copy",
+      "skillPath": "ux-heuristics/SKILL.md",
+      "source": "wondelai/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
