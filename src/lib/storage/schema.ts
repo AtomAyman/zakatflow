@@ -262,6 +262,8 @@ export const SETTINGS_TAB: TabSchema = {
         { key: 'retirementBasis', header: 'Retirement: On What', type: 'enum', options: RETIREMENT_BASIS_OPTIONS },
         { key: 'jewelryRule', header: 'Worn Jewelry', type: 'enum', options: JEWELRY_RULE_OPTIONS },
         { key: 'debtRule', header: 'Debts Deducted', type: 'enum', options: DEBT_RULE_OPTIONS },
+        { key: 'hawlPausedSince', header: 'Zakat Year Paused Since', type: 'date' },
+        { key: 'nisabDropReportedOn', header: 'Below Nisab Reported', type: 'date' },
     ],
 };
 
@@ -324,6 +326,7 @@ export const LIABILITIES_TAB: TabSchema = {
         { key: 'currency', header: 'Currency', type: 'string' },
         { key: 'totalAmount', header: 'Total Owed', legacy: ['Total_Amount'], type: 'money' },
         { key: 'monthlyPayment', header: 'Monthly Payment', legacy: ['Monthly_Payment'], type: 'money' },
+        { key: 'monthlyInterest', header: 'Monthly Interest', type: 'money' },
         { key: 'isImmediate', header: 'Due Now', legacy: ['Is_Immediate'], type: 'boolean' },
         // Rate locked when the amount was entered (home-currency value of 1 unit)
         { key: 'lockedRate', header: 'Locked Rate', type: 'number' },
@@ -578,6 +581,8 @@ export function toSettings(record: Record<string, unknown> | undefined): Setting
         retirementBasis: r.retirementBasis as Settings['retirementBasis'],
         jewelryRule: r.jewelryRule as Settings['jewelryRule'],
         debtRule: r.debtRule as Settings['debtRule'],
+        hawlPausedSince: r.hawlPausedSince as string | undefined,
+        nisabDropReportedOn: r.nisabDropReportedOn as string | undefined,
     };
 }
 
@@ -610,6 +615,7 @@ export function toLiability(r: Record<string, unknown>): Liability {
         currency: (r.currency as string) ?? 'USD',
         totalAmount: (r.totalAmount as number) ?? 0,
         monthlyPayment: (r.monthlyPayment as number) ?? 0,
+        monthlyInterest: r.monthlyInterest as number | undefined,
         isImmediate: (r.isImmediate as boolean) ?? false,
         lockedRate: r.lockedRate as number | undefined,
         lockedRateTo: r.lockedRateTo as string | undefined,

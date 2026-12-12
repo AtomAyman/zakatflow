@@ -90,6 +90,11 @@ export interface Settings {
    * value of one unit. Used where no published rate exists, and win over it.
    */
   fxRates?: string;
+  /** YYYY-MM-DD: wealth fell below the Nisab and no Zakat year is running
+   *  until it reaches the Nisab again (see lib/hawl.ts). */
+  hawlPausedSince?: string;
+  /** YYYY-MM-DD: when the user last reported a drop below the Nisab. */
+  nisabDropReportedOn?: string;
 }
 
 export type Country = 'CA' | 'US' | 'UK' | 'Other';
@@ -195,6 +200,9 @@ export interface Liability extends JointOwnership {
   currency: string;
   totalAmount: number;
   monthlyPayment: number;
+  /** Part of monthlyPayment that is interest. Not deducted from Zakatable
+   *  wealth. 0 = confirmed interest-free; unset = not entered. */
+  monthlyInterest?: number;
   isImmediate?: boolean;     // for short-term/immediate debts
   // Exchange rate locked when the amount was entered (same as Asset).
   lockedRate?: number;

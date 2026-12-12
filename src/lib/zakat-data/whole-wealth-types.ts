@@ -84,6 +84,8 @@ export interface ZakatLiabilityInput {
     total: Money;
     dueNow: boolean;
     monthlyPayment?: number;
+    /** Interest part of monthlyPayment: not deducted. */
+    monthlyInterest?: number;
 }
 
 export interface ZakatInput {

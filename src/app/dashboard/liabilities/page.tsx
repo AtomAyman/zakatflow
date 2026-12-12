@@ -5,7 +5,7 @@ import { describeLock, effectiveRates, itemToBase } from '@/lib/zakat-data/curre
 import { useZakatStore } from '@/lib/store';
 import Switch from '@/components/ui/switch';
 import JointOwnershipFields, { EMPTY_JOINT_OWNERSHIP, jointOwnershipFields, jointOwnershipFrom, type JointOwnershipValue } from '@/components/JointOwnershipFields';
-import { ownershipFraction, resolveRules } from '@/lib/zakat-engine';
+import { interestMissing, ownershipFraction, resolveRules } from '@/lib/zakat-engine';
 import {
     Plus,
     Trash2,
@@ -79,6 +79,8 @@ export default function LiabilitiesPage() {
     const [newName, setNewName] = useState('');
     const [newTotal, setNewTotal] = useState('');
     const [newMonthly, setNewMonthly] = useState('');
+    // '' = not entered; '0' = confirmed interest-free
+    const [newInterest, setNewInterest] = useState('');
     const [newCurrency, setNewCurrency] = useState(settings.baseCurrency);
     const [newIsImmediate, setNewIsImmediate] = useState(false);
     const [joint, setJoint] = useState<JointOwnershipValue>(EMPTY_JOINT_OWNERSHIP);
@@ -102,6 +104,7 @@ export default function LiabilitiesPage() {
         setNewName('');
         setNewTotal('');
         setNewMonthly('');
+        setNewInterest('');
         setNewIsImmediate(false);
         setJoint(EMPTY_JOINT_OWNERSHIP);
     };
@@ -120,11 +123,16 @@ export default function LiabilitiesPage() {
         setNewName(liability.name);
         setNewTotal(liability.totalAmount.toString());
         setNewMonthly(liability.monthlyPayment.toString());
+        setNewInterest(liability.monthlyInterest === undefined ? '' : liability.monthlyInterest.toString());
         setNewCurrency(liability.currency);
         setNewIsImmediate(liability.isImmediate || false);
         setJoint(jointOwnershipFrom(liability));
         setShowForm(true);
     };
+
+    const interestField = (): Pick<Liability, 'monthlyInterest'> =>
+        newInterest.trim() === '' ? {} : { monthlyInterest: Math.max(0, Number(newInterest) || 0) };
+    const interestTooHigh = newInterest.trim() !== '' && (Number(newInterest) || 0) > (Number(newMonthly) || 0);
 
     const handleAdd = () => {
         const liability: Liability = {
@@ -135,6 +143,7 @@ export default function LiabilitiesPage() {
             currency: newCurrency,
             totalAmount: Number(newTotal) || 0,
             monthlyPayment: Number(newMonthly) || 0,
+            ...interestField(),
             isImmediate: newIsImmediate,
             ...jointOwnershipFields(joint, false),
         };
@@ -155,6 +164,7 @@ export default function LiabilitiesPage() {
             currency: newCurrency,
             totalAmount: Number(newTotal) || 0,
             monthlyPayment: Number(newMonthly) || 0,
+            ...interestField(),
             isImmediate: newIsImmediate,
             ...jointOwnershipFields(joint, false),
         };
@@ -340,8 +350,22 @@ export default function LiabilitiesPage() {
                                         <p className="text-sm font-semibold text-foreground truncate">
                                             {liability.currency} {liability.monthlyPayment.toLocaleString()}
                                         </p>
+                                        {!!liability.monthlyInterest && (
+                                            <p className="text-[11px] text-muted-foreground mt-0.5">
+                                                incl. {liability.currency} {liability.monthlyInterest.toLocaleString()} interest, not deducted
+                                            </p>
+                                        )}
                                     </div>
                                 </div>
+                                {interestMissing(liability) && (
+                                    <button
+                                        type="button"
+                                        onClick={() => openEditModal(liability)}
+                                        className="mt-3 w-full text-left rounded-md border border-warning/30 bg-brass-soft px-3 py-2 text-xs text-foreground hover:bg-brass-soft/70"
+                                    >
+                                        <span className="font-semibold">Does this payment include interest?</span> Interest isn&apos;t deducted from your Zakat, so add the interest part, or 0 if there&apos;s none.
+                                    </button>
+                                )}
                                 {describeLock(liability, settings.baseCurrency) && (
                                     <p className="mt-3 text-xs text-muted-foreground" title="Converted once, when you entered it. Edit the amount or currency to use a new rate.">
                                         {formatCurrency(inBase(liability.totalAmount, liability))} at {describeLock(liability, settings.baseCurrency)}
@@ -478,6 +502,19 @@ export default function LiabilitiesPage() {
                                     <label className="field-label">Monthly payment</label>
                                     <MoneyInput currency={newCurrency} value={newMonthly} onChange={(e) => setNewMonthly(e.target.value)} placeholder="0" />
                                 </div>
+
+                                {!newIsImmediate && (
+                                    <div className="sm:col-span-2">
+                                        <label className="field-label">Interest part of the monthly payment</label>
+                                        <MoneyInput currency={newCurrency} value={newInterest} onChange={(e) => setNewInterest(e.target.value)} placeholder="Leave blank if you don't know" />
+                                        <p className="field-help mt-1">
+                                            Interest isn&apos;t deducted from your Zakat, only the rest of the payment is. Your lender&apos;s statement shows the split. Enter 0 if the loan is interest-free.
+                                        </p>
+                                        {interestTooHigh && (
+                                            <p className="mt-1 text-xs text-destructive">The interest part can&apos;t be more than the whole monthly payment.</p>
+                                        )}
+                                    </div>
+                                )}
                             </div>
 
                             {/* Ownership: only me / joint */}
@@ -494,7 +531,8 @@ export default function LiabilitiesPage() {
 
                             <button
                                 onClick={editingLiability ? handleUpdate : handleAdd}
-                                className="w-full mt-6 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors"
+                                disabled={interestTooHigh}
+                                className="w-full mt-6 disabled:opacity-50 py-2.5 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:bg-primary-hover transition-colors"
                             >
                                 {editingLiability ? 'Save Changes' : `Add ${activeTabConfig.label.split(' ')[0]}`}
                             </button>

@@ -2,6 +2,7 @@ import {
     type Settings,
     type Asset,
     type Liability,
+    type LiabilityType,
     type DashboardSummary,
     type PriceData,
     type AssetType,
@@ -110,6 +111,20 @@ export function calculateNisab(
 //   - Personal loans due within a year
 //   - One year of commercial loan payments
 
+/** Monthly payment without its interest part: interest isn't deducted
+ *  (backend docs/methodology/fiqh-review-queue.md, D1). */
+export function monthlyPrincipal(l: Liability): number {
+    const interest = l.monthlyInterest && l.monthlyInterest > 0 ? l.monthlyInterest : 0;
+    return Math.max(0, l.monthlyPayment - interest);
+}
+
+const INTEREST_BEARING: LiabilityType[] = ['Mortgage', 'Student_Loan', 'Personal_Loan', 'Commercial_Loan', 'Credit_Balance'];
+
+/** A long-term debt of a kind that usually charges interest, with no interest part entered. */
+export function interestMissing(l: Liability): boolean {
+    return !l.isImmediate && l.monthlyPayment > 0 && l.monthlyInterest === undefined && INTEREST_BEARING.includes(l.type);
+}
+
 export function calculateLiabilityDeduction(
     liabilities: Liability[],
     rule: DebtRule | Madhab,
@@ -120,7 +135,7 @@ export function calculateLiabilityDeduction(
         // Hanafi: deduct 12 months of payments for long-term debts,
         // or total amount for short-term/immediate debts
         return liabilities.reduce((sum, l) => {
-            const converted = itemToBase(l.isImmediate ? l.totalAmount : l.monthlyPayment * 12, l, baseCurrency, exchangeRates);
+            const converted = itemToBase(l.isImmediate ? l.totalAmount : monthlyPrincipal(l) * 12, l, baseCurrency, exchangeRates);
             return sum + converted * ownershipFraction(l);
         }, 0);
     }

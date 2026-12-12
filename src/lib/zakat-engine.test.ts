@@ -3,6 +3,7 @@ import {
     calculateAssetNetValue,
     calculateDashboard,
     calculateLiabilityDeduction,
+    interestMissing,
     calculateNisab,
     getZakatRate,
     ownershipFraction,
@@ -202,6 +203,18 @@ describe('calculateLiabilityDeduction', () => {
 
     it('other madhabs deduct only immediate debts', () => {
         expect(calculateLiabilityDeduction(debts, 'Shafi', 'USD', prices.exchangeRates)).toBe(500);
+    });
+
+    it('the interest part of a monthly payment is not deducted', () => {
+        const withInterest = [liability({ totalAmount: 200000, monthlyPayment: 1000, monthlyInterest: 400 })];
+        expect(calculateLiabilityDeduction(withInterest, 'Hanafi', 'USD', prices.exchangeRates)).toBe(7200);
+    });
+
+    it('flags interest-bearing long-term debts with no interest entered', () => {
+        expect(interestMissing(liability({ type: 'Mortgage', monthlyPayment: 1000 }))).toBe(true);
+        expect(interestMissing(liability({ type: 'Mortgage', monthlyPayment: 1000, monthlyInterest: 0 }))).toBe(false);
+        expect(interestMissing(liability({ type: 'Dowry', monthlyPayment: 1000 }))).toBe(false);
+        expect(interestMissing(liability({ type: 'Credit_Balance', monthlyPayment: 100, isImmediate: true }))).toBe(false);
     });
 });
 

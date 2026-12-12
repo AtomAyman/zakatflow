@@ -188,7 +188,7 @@ export function toZakatLiability(l: Liability, base: string, settings?: Settings
         if (settings.debtRule === 'Twelve_Months' && !madhabTwelve && !dueNow && monthly > 0) {
             // The madhab would skip it; the user's rule deducts 12 months of payments.
             dueNow = true;
-            amount = Math.min(total, monthly * 12);
+            amount = Math.min(total, Math.max(0, monthly - (finite(l.monthlyInterest) ? Math.max(0, l.monthlyInterest) * f : 0)) * 12);
             monthlyPayment = undefined;
         }
     }
@@ -199,6 +199,7 @@ export function toZakatLiability(l: Liability, base: string, settings?: Settings
         total: { amount, currency: (l.currency || base).toUpperCase(), ...lockOf(l, base) },
         dueNow,
         ...(monthlyPayment ? { monthlyPayment } : {}),
+        ...(monthlyPayment && finite(l.monthlyInterest) && l.monthlyInterest >= 0 ? { monthlyInterest: Math.min(l.monthlyInterest * f, monthlyPayment) } : {}),
     };
 }
 

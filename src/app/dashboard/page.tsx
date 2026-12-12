@@ -10,6 +10,7 @@ import ModuleSlot from '@/components/flow/ModuleSlot';
 import YearSelector from '@/components/YearSelector';
 import WealthChart from '@/components/dashboard/WealthChart';
 import HawlRing from '@/components/dashboard/HawlRing';
+import NisabDropCard from '@/components/dashboard/NisabDropCard';
 import FolioFacts from '@/components/dashboard/FolioFacts';
 import { wealthFlow } from '@/lib/wealth-flow';
 import { gregorianToHijri } from '@/lib/hijri-calendar';
@@ -94,6 +95,9 @@ export default function DashboardPage() {
                     <Link href="/dashboard/zakat" className="font-semibold text-primary hover:text-primary-hover">Review</Link>
                 </p>
             )}
+
+            {/* Report a drop below the Nisab during the Zakat year (moves or pauses the Zakat date) */}
+            <NisabDropCard />
 
             {/* Where this year's Zakat stands, and the next step */}
             <ZakatYearCard />

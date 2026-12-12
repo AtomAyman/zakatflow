@@ -273,7 +273,7 @@ export function outstandingInterest(
 /** Gold or silver entered by weight: valued from the metal price, not converted from an amount. */
 const valuedByWeight = (a: Asset) => (a.type === 'Gold' || a.type === 'Silver') && !a.isETF && !!a.weightGrams;
 const assetAmounts = (a: Asset) => [a.grossValue];
-const liabilityAmounts = (l: Liability) => [l.totalAmount, l.monthlyPayment];
+const liabilityAmounts = (l: Liability) => [l.totalAmount, l.monthlyPayment, l.monthlyInterest ?? 0];
 
 /**
  * Lock context: today's published rates and the user's own. Null until prices
