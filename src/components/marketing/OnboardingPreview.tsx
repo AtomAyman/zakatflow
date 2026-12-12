@@ -100,8 +100,8 @@ export function OnboardingPreview() {
                             Your folio is ready.
                         </h3>
                         <p className="mt-3 text-[15px] text-muted-foreground">
-                            You land on your dashboard with a place for each thing you own, and a card offering reminders: &ldquo;Email me 14 days
-                            before my Zakat date&rdquo;.
+                            You land on your dashboard with a place for each thing you own, and a card offering reminders: &ldquo;Email me 30 days before, 7 days
+                            before and on my Zakat date&rdquo;.
                         </p>
                         <button type="button" className={cn(btn.secondary, 'mt-6')} onClick={() => (setFinished(false), go(0))}>
                             Go through it again

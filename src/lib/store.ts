@@ -22,6 +22,7 @@ import { zakatData } from './zakat-data/client';
 import { setPublishedTaxEstimator } from './retirement-tax';
 import type { ChangeOp, LoadResult, Person, RepairReport, StorageFile, SummaryPayload, YearSummary } from './storage/types';
 import { v4 as uuid } from 'uuid';
+import { syncReminders } from './reminders/client';
 
 /**
  * App state. Everything lives in memory only — nothing is written to
@@ -89,7 +90,12 @@ interface ZakatStore {
     saveInterest: (entry: InterestEntry) => Promise<void>;
     deleteInterest: (id: string) => Promise<void>;
     copyYearData: (fromYear: string, toYear: string) => void;
-    saveCurrentSettings: () => Promise<void>;
+    /**
+     * Save settings to the sheet. On the user's own sheet this also updates
+     * their reminder emails; pass confirmReminders when they flipped the
+     * reminders switch themselves.
+     */
+    saveCurrentSettings: (opts?: { confirmReminders?: boolean }) => Promise<void>;
 
     // Year helpers
     getAssetsForYear: (year: string) => Asset[];
@@ -482,11 +488,21 @@ export const useZakatStore = create<ZakatStore>((set, get) => {
                 ...newLiabilities.map((record): ChangeOp => ({ entity: 'liabilities', action: 'upsert', record }))
             );
         },
-        saveCurrentSettings: async () => {
+        saveCurrentSettings: async (opts) => {
             enqueue({ entity: 'settings', action: 'upsert', record: get().settings });
             // A new home currency or a changed rate of the user's: lock items to it.
             lockUnlockedItems();
             await get().flush();
+            // Reminders go to the signed-in user, so only their own sheet drives them.
+            const person = get().person;
+            if (!person || person.kind === 'me') {
+                const status = await syncReminders(get().settings, opts?.confirmReminders === true);
+                if (status === 'opted_out' && get().settings.remindersOptIn) {
+                    // They turned reminders off from an email; make the sheet agree.
+                    set({ settings: { ...get().settings, remindersOptIn: false } });
+                    enqueue({ entity: 'settings', action: 'upsert', record: get().settings });
+                }
+            }
         },
 
         // ── Year helpers ──
