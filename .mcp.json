@@ -6,6 +6,10 @@
       "headers": {
         "x-api-key": "${TWENTY_FIRST_API_KEY:-proxy-injected}"
       }
+    },
+    "context7": {
+      "type": "http",
+      "url": "https://mcp.context7.com/mcp"
     }
   }
 }
