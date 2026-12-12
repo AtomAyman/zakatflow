@@ -1,6 +1,6 @@
 # Fiqh sourcing rules
 
-Zakatfolio tells people how much Zakat they owe. A wrong ruling is a religious harm, not just a bug. These rules apply to every agent and contributor, in all three repos.
+Zakatfolio tells people how much Zakat they owe. A wrong ruling is a religious harm, not just a bug. These rules apply to every agent and contributor, in all three repos. The same text lives in the backend and wasiyyah repos.
 
 ## The rule
 
