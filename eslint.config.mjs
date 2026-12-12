@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored OCR engine (tesseract.js) build files, not our code.
     "public/ocr/**",
+    // Vendored Claude Code skills and hooks, not app code.
+    ".claude/**",
   ]),
 ]);
 
