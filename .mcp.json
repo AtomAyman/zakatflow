@@ -1,5 +1,9 @@
 {
   "mcpServers": {
+    "qaf": {
+      "type": "http",
+      "url": "https://api.qaf.ai/mcp"
+    },
     "21st": {
       "type": "http",
       "url": "https://21st.dev/api/mcp",
